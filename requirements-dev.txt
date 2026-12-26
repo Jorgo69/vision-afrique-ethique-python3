@@ -1,0 +1,12 @@
+# @ Author: Ibra Le Jorgo
+# @ Email: ibralejorgo@gmail.com
+# @ Create Time: Samedi 26 Décembre 2026 13:01
+# @ Description: Outils de vérification, tous gratuits et sous licence libre
+-r requirements.txt
+
+# Typage strict (MIT)
+mypy==2.5.0
+# Qualité du code (MIT)
+ruff==0.17.8
+# Couverture de tests (MIT, s'appuie sur coverage sous Apache-2.0)
+pytest-cov==7.1.0

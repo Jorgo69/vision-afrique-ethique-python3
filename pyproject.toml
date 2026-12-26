@@ -1,0 +1,50 @@
+# @ Author: Ibra Le Jorgo
+# @ Email: ibralejorgo@gmail.com
+# @ Create Time: Samedi 26 Décembre 2026 13:01
+# @ Description: Configuration de mypy, ruff et de la couverture de tests
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+explicit_package_bases = true
+files = ["app.py", "security.py", "core", "services", "api/endpoints"]
+# Anciennes copies conservées telles quelles
+exclude = ' copy\.py$'
+
+# insightface ne fournit pas de types : seule exception autorisée.
+# Son usage est encadré par des Protocol dans services/face_extractor.py.
+[[tool.mypy.overrides]]
+module = ["insightface.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+# Copies anciennes et scripts manuels, hors du périmètre vérifié
+extend-exclude = ["* copy.py", "api/tests", "collections", "test_errors.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "RUF"]
+ignore = [
+    "E501",   # longs messages destinés aux utilisateurs
+    "RUF001", # accents et émojis voulus dans les textes
+    "RUF002",
+    "RUF003",
+    "S105",   # les codes d'erreur contenant TOKEN ne sont pas des mots de passe
+    "UP042",  # passer à StrEnum changerait la conversion en texte des codes
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# Écriture normale de FastAPI pour déclarer les paramètres
+extend-immutable-calls = ["fastapi.File", "fastapi.Form"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "ASYNC230"] # assert et open() sont normaux dans un test
+
+[tool.coverage.run]
+source = ["app", "security", "core", "services", "api"]
+omit = ["* copy.py", "api/tests/*"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true

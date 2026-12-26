@@ -38,3 +38,4 @@ coverage.xml
 README.md
 .dockerignore
 Dockerfile
+donnees-privees/

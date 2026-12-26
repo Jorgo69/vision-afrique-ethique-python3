@@ -98,3 +98,19 @@
 - **Date** : 26/12/2026
 - **Statut** : Acceptée
 - **Quoi** : D-005 (Python strictement typé) et le plan de T-01 sont validés. D-007 reste à confirmer par la mesure (T-02).
+
+## D-013 : Outils de vérification
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (application de D-005)
+- **Quoi** : `mypy --strict`, `ruff` et `pytest-cov`, configurés dans `pyproject.toml`. Gratuits, licence MIT.
+- **Seule exception de typage** : `insightface`, qui ne fournit pas de types. Des `Protocol` fixent ce qu'on en attend.
+- **Règle ruff non activée** : `BLE001` (capture de toute exception). L'activer demande de revoir la gestion d'erreurs, donc le comportement. À reprendre avec T-07.
+- **Copies `* copy.py`** : conservées, mais hors vérifications.
+
+## D-014 : Un seul dépôt, public
+- **Date** : 26/12/2026
+- **Statut** : Acceptée
+- **Écarté** : un second dépôt privé pour travailler, le public ne servant que de vitrine.
+- **Pourquoi** : l'idée n'est pas secrète. Le dépôt privé ne devait protéger que les photos de cahiers, et elles n'iront sur aucun dépôt.
+- **Photos de test réelles** : dans `donnees-privees/`, dossier local ignoré par git. Seuls les résultats chiffrés sont publiés.
+- **Rouvrir si** : il faut partager les photos avec quelqu'un, ou garder une partie du code privée.
