@@ -17,13 +17,13 @@ import pytest
 async def test_root_endpoint(client):
     """
     Teste que l'endpoint racine répond correctement.
-    
+
     Attend :
     - Status 200
     - Un message JSON
     """
     response = await client.get("/")
-    
+
     # Vérifications
     assert response.status_code == 200
     data = response.json()
@@ -40,18 +40,18 @@ async def test_root_endpoint(client):
 async def test_health_endpoint(client, modele_charge):
     """
     Teste que l'endpoint /health répond correctement.
-    
+
     Attend :
     - Status 200
     - model_loaded = True (ou la valeur attendue par votre logique)
     """
     response = await client.get("/health")
-    
+
     # Vérifications
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "healthy"
-    assert data["model_loaded"] == True
+    assert data["model_loaded"] is True
     assert "version" in data
 
 

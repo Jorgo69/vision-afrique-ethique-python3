@@ -29,3 +29,9 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 ## E-003 : le README promet ce qui n'existe pas
 - **Constat (26/12/2026)** : rate limiting absent du code, fichiers LICENSE et CONTRIBUTING absents, « 15 tests passent » faux.
 - **Statut** : ouvert (T-01)
+
+## E-004 : secrets par défaut utilisés en silence
+- **Constat (26/12/2026)** : sans `.env`, l'API démarre avec des secrets écrits dans `core/config.py`, visibles dans le dépôt public.
+- **Risque** : des tokens de production protégés par un secret connu de tous.
+- **Correction prévue** : refuser de démarrer hors développement si les secrets manquent (T-08).
+- **Statut** : ouvert

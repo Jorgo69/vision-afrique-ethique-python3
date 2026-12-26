@@ -16,12 +16,16 @@
 venv/bin/python -m pytest -m "not modele"   # rapides, sans modèle
 venv/bin/python -m pytest -m modele         # avec le modèle de visage
 venv/bin/python -m pytest                   # tout
+venv/bin/python -m pytest --cov             # avec la couverture
+venv/bin/python -m mypy                     # typage strict
+venv/bin/python -m ruff check               # qualité du code
 ```
 
 ## Inventaire
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
 | `conftest.py` | Client HTTP, images, chargement du modèle à la demande | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
+| `test_contrat_api.py` | Statuts et codes d'erreur des trois routes, avec un faux modèle | Ibra Le Jorgo | 26/12/2026 |
 | `test_security.py` | Hachage et vérification des tokens | Ibra Le Jorgo | 26/12/2026 |
 | `test_extraction.py` | `/face/extract` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
 | `test_tokenization.py` | `/face/tokenize` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |

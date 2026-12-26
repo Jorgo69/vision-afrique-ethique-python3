@@ -24,16 +24,16 @@ async def test_extract_features_success(client, sample_image_path):
             "/face/extract",
             files={"image": ("test.jpg", f, "image/jpeg")}
         )
-    
+
     # Vérifications
     assert response.status_code == 200
     data = response.json()
-    
+
     assert data["status"] == "success"
     assert "age" in data
     assert "gender" in data
     assert "embedding" in data
-    
+
     # Vérifications de type
     assert isinstance(data["age"], int)
     assert data["gender"] in ["M", "F"]
@@ -55,20 +55,20 @@ async def test_extract_features_invalid_image(client, invalid_image_bytes):
         "/face/extract",
         files={"image": ("test.jpg", invalid_image_bytes, "image/jpeg")}
     )
-    
+
     # Devrait échouer
     # assert response.status_code in [400, 500]
     # data = response.json()
     # assert "detail" in data
     assert response.status_code == 400
     data = response.json()
-    
+
     # ✅ Format correct : {"detail": {"error": {"code": "...", "message": "..."}}}
     assert "detail" in data
     assert "error" in data["detail"]
     assert "code" in data["detail"]["error"]
     assert "message" in data["detail"]["error"]
-    
+
     # Le code doit être l'un des deux possibles
     assert data["detail"]["error"]["code"] in ["IMAGE_CORRUPTED", "NO_FACE_DETECTED"]
 
@@ -86,7 +86,7 @@ async def test_extract_features_empty_file(client, empty_image_bytes):
         "/face/extract",
         files={"image": ("test.jpg", empty_image_bytes, "image/jpeg")}
     )
-    
+
     assert response.status_code in [400, 500]
 
 
@@ -100,5 +100,5 @@ async def test_extract_features_no_file(client):
     Teste sans envoyer de fichier.
     """
     response = await client.post("/face/extract")
-    
+
     assert response.status_code == 422
