@@ -8,12 +8,14 @@ Exécute les calculs lourds hors de la boucle d'événements (E-005).
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 22:06
+@ Modified time: Samedi 26 Décembre 2026 23:34
 """
 import asyncio
+from collections import Counter
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from contextvars import copy_context
 from functools import partial
 
 from core.config import settings
@@ -24,12 +26,13 @@ _EXECUTEUR = ThreadPoolExecutor(max_workers=settings.ANALYSES_SIMULTANEES, threa
 
 # Demandes acceptées en même temps : celles en cours et celles qui attendent leur tour
 _PLACES = settings.ANALYSES_SIMULTANEES + settings.ANALYSES_EN_ATTENTE
-# Modifié uniquement depuis la boucle d'événements, donc jamais par deux fils à la fois
+# Modifiés uniquement depuis la boucle d'événements, donc jamais par deux fils à la fois
 _prises = 0
+_par_cle: Counter[str] = Counter()
 
 
 class FilePleine(RuntimeError):
-    """Trop de demandes attendent déjà une analyse."""
+    """Trop de demandes attendent déjà une analyse, au total ou pour cet appelant."""
 
 
 def places_prises() -> int:
@@ -38,22 +41,35 @@ def places_prises() -> int:
 
 
 @contextmanager
-def place_d_analyse() -> Iterator[None]:
+def place_d_analyse(appelant: str, adresse: str) -> Iterator[None]:
     """
     Garde une place pour toute la durée d'une demande, et la rend dans tous les cas.
 
     Une seule place par demande, et non par calcul : une demande acceptée va toujours au bout.
 
-    @throws FilePleine s'il n'y a plus de place
+    @param appelant - appareil, ou adresse sans numéro d'appareil
+    @param adresse - adresse réseau, qui limite l'ensemble de ses appareils
+    @throws FilePleine si la file est pleine, ou si l'un des deux a déjà sa part
     """
     global _prises
-    if _prises >= _PLACES:
+    # Des noms différents : sans numéro d'appareil, l'appelant est aussi l'adresse
+    parts = {
+        f"appelant {appelant}": settings.PLACES_PAR_APPELANT,
+        f"total {adresse}": settings.PLACES_PAR_ADRESSE,
+    }
+    if _prises >= _PLACES or any(_par_cle[cle] >= part for cle, part in parts.items()):
         raise FilePleine
     _prises += 1
+    _par_cle.update(parts.keys())
     try:
         yield
     finally:
         _prises -= 1
+        _par_cle.subtract(parts.keys())
+        # Oublier les appelants partis, sinon la liste grandit sans fin
+        for cle in parts:
+            if not _par_cle[cle]:
+                del _par_cle[cle]
 
 
 async def hors_boucle[**P, R](fonction: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
@@ -66,4 +82,7 @@ async def hors_boucle[**P, R](fonction: Callable[P, R], *args: P.args, **kwargs:
     @returns le résultat de la fonction
     @throws toute erreur levée par la fonction, inchangée
     """
-    return await asyncio.get_running_loop().run_in_executor(_EXECUTEUR, partial(fonction, *args, **kwargs))
+    # Copier le contexte : sinon le numéro de la demande se perd en changeant de fil
+    contexte = copy_context()
+    calcul = partial(fonction, *args, **kwargs)
+    return await asyncio.get_running_loop().run_in_executor(_EXECUTEUR, lambda: contexte.run(calcul))

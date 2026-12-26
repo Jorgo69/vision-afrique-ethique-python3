@@ -62,7 +62,7 @@ cp .env.example .env
 # et refuse les secrets d'exemple quand ENVIRONMENT=production
 
 # 5. Lancer l'API
-uvicorn app:app --reload --no-proxy-headers
+uvicorn app:app --reload --no-proxy-headers --no-access-log
 ```
 
 🎉 **L'API tourne maintenant sur http://localhost:8000**
@@ -193,8 +193,10 @@ Toutes les erreurs suivent ce format :
 | `INVALID_TOKEN_FORMAT` | Token mal formé |
 | `TOKEN_VERIFICATION_FAILED` | Pas de correspondance |
 | `MODEL_NOT_LOADED` | Modèle non initialisé |
-| `TOO_MANY_REQUESTS` | Plus de 30 demandes par minute |
+| `TOO_MANY_REQUESTS` | Trop de demandes pour cet appareil ou cette adresse |
 | `SERVER_BUSY` | Trop d'analyses en attente |
+| `INTERNAL_ERROR` | Erreur inattendue |
+| `INVALID_DEVICE_ID` | Numéro d'appareil faux, à redemander |
 
 📖 [Documentation complète des erreurs](./docs/api/API.md#codes-derreur)
 
@@ -251,8 +253,9 @@ docker run -p 8000:8000 --env-file .env faceauth-api
 
 ✅ **Hachage Argon2id** des empreintes dans `/face/tokenize`
 ✅ **Images non conservées** après traitement
+✅ **Journaux sans donnée personnelle** : ni âge, ni genre, ni adresse réseau
 ✅ **Validation stricte** : taille, format, dimensions
-✅ **Envois limités** : 30 demandes par minute et par adresse, 20 analyses en attente
+✅ **Envois limités** : 30 demandes par minute et par appareil, avec un total par adresse
 ✅ **Secrets obligatoires** : démarrage refusé s'ils sont absents, faibles ou publics
 
 ### Ce qui Manque

@@ -5,7 +5,7 @@ L'API refuse de démarrer si les secrets sont absents, faibles ou publics (E-004
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 22:06
+@ Modified time: Samedi 26 Décembre 2026 23:34
 """
 from typing import Literal, Self
 
@@ -54,7 +54,13 @@ class Settings(BaseSettings):
     # --- Envois massifs (F-08) : au-delà, 503 pour la file et 429 pour le débit ---
     # Chaque demande en attente garde son image en mémoire, 10 Mo au plus
     ANALYSES_EN_ATTENTE: int = Field(default=20, ge=0, le=200)
+    # « Appelant » : un appareil, ou une adresse pour les demandes sans numéro d'appareil (D-037)
     DEBIT_PAR_MINUTE: int = Field(default=30, ge=1)
+    PLACES_PAR_APPELANT: int = Field(default=3, ge=1)
+    # Filet pour une adresse entière, tous appareils compris
+    DEBIT_PAR_MINUTE_ADRESSE: int = Field(default=300, ge=1)
+    PLACES_PAR_ADRESSE: int = Field(default=15, ge=1)
+    APPAREILS_PAR_HEURE: int = Field(default=20, ge=1)
 
     model_config = SettingsConfigDict(
         env_file=".env",

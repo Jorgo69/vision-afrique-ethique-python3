@@ -61,8 +61,26 @@ Content-Type: multipart/form-data
 | Formats acceptés | JPEG, PNG, WebP |
 | Dimensions minimales | 200x200 pixels |
 | Dimensions maximales | 50 mégapixels |
-| Limite de débit | 30 demandes par minute et par adresse (`DEBIT_PAR_MINUTE`) |
-| File d'attente | 20 analyses (`ANALYSES_EN_ATTENTE`) |
+| Débit et file d'attente | Voir [Limites et Quotas](#limites-et-quotas) |
+
+### Numéro de Demande
+
+Chaque réponse, même en erreur, porte un en-tête `X-Request-ID`. Gardez-le pour signaler un problème : il permet de retrouver la demande dans les journaux. L'API le crée toujours elle-même et ignore celui que vous envoyez.
+
+### Numéro d'Appareil
+
+Il distingue deux appareils derrière la même adresse. L'en-tête est facultatif.
+
+1. Au premier lancement, l'application appelle `POST /appareils` et garde le `device_id` reçu.
+2. Elle l'envoie ensuite dans `X-Device-ID` à chaque appel.
+3. Si elle reçoit 401 `INVALID_DEVICE_ID`, elle recommence à l'étape 1.
+
+```bash
+curl -X POST http://localhost:8000/appareils
+curl -X POST http://localhost:8000/face/extract -H "X-Device-ID: a1..." -F "image=@photo.jpg"
+```
+
+Ce numéro n'est pas un mot de passe et ne donne accès à rien. Il ne contient aucune information sur le téléphone.
 
 ---
 
@@ -590,17 +608,31 @@ Erreur serveur : impossible de créer le token cryptographique.
 
 ---
 
+##### `INTERNAL_ERROR`
+
+**Message :** "Erreur inattendue". Réessayez, puis signalez le problème avec le `X-Request-ID` de la réponse.
+
+---
+
+#### Appareil (401)
+
+##### `INVALID_DEVICE_ID`
+
+**Message :** "Numéro d'appareil invalide". Demandez-en un nouveau avec `POST /appareils`.
+
+---
+
 #### Envois Massifs (429, 503)
 
 Ces deux réponses portent un en-tête `Retry-After` : le nombre de secondes à attendre avant de réessayer.
 
 ##### `TOO_MANY_REQUESTS` (429)
 
-**Message :** "Trop de demandes". Plus de 30 demandes en une minute depuis la même adresse.
+**Message :** "Trop de demandes". Trop de demandes pour cet appareil ou cette adresse, ou trop d'appareils créés.
 
 ##### `SERVER_BUSY` (503)
 
-**Message :** "Service occupé". Trop d'analyses sont déjà en attente.
+**Message :** "Service occupé". Trop d'analyses sont déjà en attente, au total ou pour vous. Attendez la réponse à une photo avant d'en envoyer plus de 3.
 
 ---
 
@@ -710,9 +742,15 @@ function AgeVerification() {
 
 | Limite | Valeur | Notes |
 |--------|--------|-------|
-| Demandes par minute | 30 | Par adresse, sauf `/` et `/health` |
+| Demandes par minute | 30 | Par appareil, ou par adresse sans `X-Device-ID` |
+| Demandes par minute, total | 300 | Par adresse, tous appareils compris |
+| Analyses en attente | 3 | Par appareil, ou par adresse sans `X-Device-ID` |
+| Analyses en attente, total | 15 | Par adresse, tous appareils compris |
+| Appareils créés par heure | 20 | Par adresse |
 | Taille max image | 10 MB | Compresser si nécessaire |
-| Analyses en attente | 20 | Au-delà : 503 `SERVER_BUSY` |
+| Analyses en attente, toute l'API | 20 | Au-delà : 503 `SERVER_BUSY` |
+
+`/` et `/health` ne sont jamais limités. Toutes ces valeurs se règlent dans `.env`.
 
 ---
 

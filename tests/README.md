@@ -21,6 +21,11 @@ venv/bin/python -m mypy                     # typage strict
 venv/bin/python -m ruff check               # qualité du code
 ```
 
+Sur un PC déjà chargé, plafonner la mémoire : si un test déborde, lui seul s'arrête (E-017).
+```bash
+systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m pytest
+```
+
 ## Inventaire
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
@@ -36,6 +41,9 @@ venv/bin/python -m ruff check               # qualité du code
 | `test_envois_pieges.py` | Images géantes, faux formats, envois énormes sur un vrai serveur | Ibra Le Jorgo | 26/12/2026 |
 | `test_copie_propre.py` | Copie sans métadonnées, réduction | Ibra Le Jorgo | 26/12/2026 |
 | `test_debit.py` | Débit par adresse et file d'attente | Ibra Le Jorgo | 26/12/2026 |
+| `test_suivi.py` | Numéro de demande, journaux sans donnée personnelle | Ibra Le Jorgo | 26/12/2026 |
+| `test_appareil.py` | Numéro d'appareil signé et falsifications | Ibra Le Jorgo | 26/12/2026 |
+| `test_limites_appareil.py` | Limites par appareil et par adresse | Ibra Le Jorgo | 26/12/2026 |
 | `pieges.py` | Fabrique les fichiers piégés | Ibra Le Jorgo | 26/12/2026 |
 | `cahier/` | Tests du module cahier | Ibra Le Jorgo | 26/12/2026 |
 | `bancs/` | Tests des mesures des bancs d'essai | Ibra Le Jorgo | 26/12/2026 |

@@ -20,14 +20,14 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | En cours : banc prêt, photos attendues |
 | T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-13 testées | Fait |
 | T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | À faire |
-| T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export, avec `Idempotency-Key` et suivi du parcours (D-037, à valider) | Parcours complet vert en hurl et curl | À faire |
+| T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export, avec `Idempotency-Key` et suivi du parcours (D-037) | Parcours complet vert en hurl et curl | À faire |
 | T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | À faire |
 | T-07 | `refactor/routes-visage` | Regrouper les trois blocs d'erreurs identiques de `face.py` (339 lignes, plafond 300), activer `BLE001` | Moins de 300 lignes, contrat HTTP inchangé | Fait |
 | T-08 | `fix/secrets-obligatoires` | Refuser de démarrer hors développement sans secrets (E-004) | Démarrage refusé, prouvé par un test | Fait |
 | T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
 | T-10 | `fix/cout-token` | Refuser les tokens dont les réglages Argon2 ne sont pas les nôtres (E-009) | Un token piégé est refusé sans calcul, prouvé par un test | Fait |
 | T-11 | `fix/envois-pieges` | Partie de T-06 qui n'attend pas les photos : dépendances web, images et envois piégés, limites de débit (F-06, F-08) | Chaque attaque est refusée avant de coûter, prouvé par un test | Fait |
-| T-12 | `feat/identite-demandes` | `X-Request-ID`, `X-Device-ID` signé, limites par appareil, journaux sans âge ni genre (D-037) | Deux appareils à la même adresse ne se gênent pas, un appareil inventé est refusé | À valider |
+| T-12 | `feat/identite-demandes` | `X-Request-ID`, `X-Device-ID` signé, limites par appareil, journaux sans âge ni genre (D-037) | Deux appareils à la même adresse ne se gênent pas, un appareil inventé est refusé | Fait |
 
 ## Modules suivants
 - **Module 2, visage** : appliquer D-002 et D-008.
@@ -62,3 +62,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : T-11 phase 2 terminée. Images géantes, passes répétées, faux formats et envois énormes refusés avant de coûter ; copie propre et réduction prêtes pour T-05. 41 nouveaux tests, 325 verts au total, 1 échec attendu (E-001), 18 requêtes hurl vertes, 17 erreurs volontaires sur 17 attrapées. Sur 36 réponses comparées, seul changement voulu : une vraie image au mauvais type annoncé est acceptée. Trouvé et corrigé en chemin : E-014.
 - **26/12/2026** : T-11 terminée. Débit limité à 30 demandes par minute et par adresse, file limitée à 20 en attente. 18 nouveaux tests, 343 verts au total, 1 échec attendu (E-001), 50 requêtes hurl vertes, 12 erreurs volontaires sur 12 attrapées, 36 réponses inchangées. Charge réelle de 45 envois simultanés : 21 traités, 9 refusés en 503, 15 en 429, `/health` en 0,8 s au pire. E-015 trouvé et corrigé en chemin. Reste ouvert : E-013 (Docker).
 - **26/12/2026** : E-013 corrigé, image Docker en Python 3.12, 50 requêtes hurl vertes dessus. T-12 proposée : reconnaître l'appareil et la demande au lieu de la seule adresse.
+- **26/12/2026** : D-037 acceptée. Plan de T-12 écrit, en attente de validation. Deux limites ajoutées à D-037 : 15 places par adresse dans la file et 20 appareils créés par heure et par adresse.
+- **26/12/2026** : plan de T-12 et limites validés. Phase 1 terminée : `X-Request-ID` sur toutes les réponses, même en panne, et une ligne JSON par demande sans donnée personnelle. 11 nouveaux tests, 354 verts au total, 1 échec attendu (E-001), 50 requêtes hurl vertes, 13 erreurs volontaires sur 13 attrapées, 36 réponses inchangées. E-016 trouvé et corrigé.
+- **26/12/2026** : T-12 phase 2 terminée. `POST /appareils` donne un numéro signé, `X-Device-ID` est vérifié avant de lire le contenu, et les journaux relient les appels d'un même appareil sans écrire son numéro. 23 nouveaux tests, 377 verts au total, 1 échec attendu (E-001), 54 requêtes hurl vertes, 13 erreurs volontaires sur 13 attrapées, 36 réponses inchangées.
+- **26/12/2026** : T-12 terminée. Limites par appareil, avec un filet par adresse (D-039). 14 nouveaux tests, 391 verts au total, 1 échec attendu (E-001), 56 requêtes hurl vertes, aussi sur l'image Docker reconstruite. 14 erreurs volontaires sur 14 attrapées, 36 réponses inchangées. E-017 : un de mes tests a fait planter VS Code, corrigé et plafonné.

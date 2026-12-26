@@ -3,13 +3,23 @@ Schémas Pydantic pour la validation et documentation des données.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 13:01
+@ Modified time: Samedi 26 Décembre 2026 23:28
 """
 
 
 from pydantic import BaseModel, ConfigDict, Field
 
 # --- SCHÉMAS DE RÉPONSE ---
+
+class DeviceResponse(BaseModel):
+    """
+    Réponse de l'endpoint /appareils
+    """
+    device_id: str = Field(
+        ...,
+        description="Numéro signé, à renvoyer dans l'en-tête X-Device-ID à chaque appel"
+    )
+
 
 class FaceExtractionResponse(BaseModel):
     """

@@ -57,9 +57,10 @@ def interdire_modele_aux_tests_rapides(
 def compteur_de_debit_neuf(request: pytest.FixtureRequest) -> None:
     """Remet le débit à zéro : tous les tests viennent de la même adresse et se bloqueraient entre eux."""
     if "client" in request.fixturenames:
-        from app import debit
+        from app import DEBITS
 
-        debit.vider()
+        for debit in DEBITS:
+            debit.vider()
 
 
 # ============================================

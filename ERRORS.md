@@ -124,3 +124,20 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Statut** : Corrigé le 26/12/2026 (T-11 phase 3), jamais livré
 - **Constat** : lancé sans option, uvicorn remplace l'adresse d'un appelant local par celle écrite dans `X-Forwarded-For`. La limite de débit se contournait en changeant cet en-tête, sans que notre code le lise.
 - **Correction** : `--no-proxy-headers` au lancement (Dockerfile, README, tests). Un test vérifie sa présence dans le Dockerfile.
+
+## E-016 : l'âge et le genre estimés étaient écrits dans les journaux
+- **Date** : 26/12/2026
+- **Statut** : Corrigé le 26/12/2026 (T-12 phase 1)
+- **Constat** : chaque analyse écrivait `âge=…, genre=…`. Reliées à un numéro de demande ou d'appareil, ces données décriraient une personne.
+- **Correction** : l'analyse écrit seulement « Visage analysé ». Un test cherche âge, genre, token, empreinte et adresse réseau dans les journaux après un parcours complet.
+- **Aussi corrigé** : le texte des erreurs n'est plus écrit pour les pannes, seulement leur type et leur emplacement. `security.py` passe par les journaux au lieu de `print`.
+- **À savoir** : le journal d'accès d'uvicorn écrit l'adresse réseau. Il est coupé par `--no-access-log` (Dockerfile, README).
+
+## E-017 : un test sans fin a saturé la mémoire du PC et fait planter VS Code
+- **Date** : 26/12/2026, 23:24
+- **Statut** : Corrigé le 26/12/2026, jamais livré
+- **Constat** : un test de T-12 phase 2 fournissait un contenu sans fin. Lancé avant que le contrôle existe, il a pris 4,5 Go. Le système a tué VS Code pour libérer la mémoire.
+- **Preuve** : journal du noyau, `Out of memory: Killed process (code)`, avec le processus Python du test en tête de liste.
+- **L'API n'est pas touchée** : un million de morceaux d'un octet la laissent à 204 Mo.
+- **Correction** : contenu fini dans le test. Les tests lourds se lancent maintenant avec un plafond de mémoire (voir `tests/README.md`).
+- **Leçon** : un test doit s'arrêter seul, même quand la protection qu'il vérifie n'existe pas encore.

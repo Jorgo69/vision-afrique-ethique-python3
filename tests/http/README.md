@@ -12,7 +12,7 @@
 **Rôle** : tests de bout en bout, joués avec [hurl](https://hurl.dev) (gratuit, Apache-2.0) contre une API démarrée.
 
 ```bash
-venv/bin/python -m uvicorn app:app --port 8010 --no-proxy-headers
+venv/bin/python -m uvicorn app:app --port 8010 --no-proxy-headers --no-access-log
 # dans un autre terminal, à la racine du projet :
 hurl --test --jobs 1 --file-root . --max-time 120 --variable base_url=http://localhost:8010 tests/http/*.hurl
 ```
@@ -22,6 +22,7 @@ hurl --test --jobs 1 --file-root . --max-time 120 --variable base_url=http://loc
 | `sante.hurl` | `/` et `/health` | Ibra Le Jorgo | 26/12/2026 |
 | `visage.hurl` | Parcours complet avec le vrai modèle | Ibra Le Jorgo | 26/12/2026 |
 | `attaques.hurl` | Entrées hostiles | Ibra Le Jorgo | 26/12/2026 |
+| `appareil.hurl` | Numéro d'appareil | Ibra Le Jorgo | 26/12/2026 |
 | `vitesse.hurl` | Débit limité | Ibra Le Jorgo | 26/12/2026 |
 
 **Historique** : 26/12/2026, création (T-01, phase 3).

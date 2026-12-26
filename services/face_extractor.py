@@ -4,7 +4,7 @@ OPTIMISÉ POUR RENDER: Lazy loading du modèle pour économiser la RAM au démar
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 13:01
+@ Modified time: Samedi 26 Décembre 2026 23:11
 """
 
 import threading
@@ -174,7 +174,8 @@ def extract_features_from_image(image_bytes: bytes) -> Caracteristiques | None:
         "embedding": face.embedding.tolist()    # Vecteur 512D
     }
 
-    logger.info(f"Features extraites: âge={features['age']}, genre={features['gender']}")
+    # Ni âge ni genre ici : reliés à une demande ou un appareil, ils décriraient une personne
+    logger.info("Visage analysé")
     return features
 
 

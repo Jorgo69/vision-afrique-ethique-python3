@@ -3,7 +3,7 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 22:06
+@ Modified time: Samedi 26 Décembre 2026 23:28
 """
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -11,15 +11,19 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
+from limits import RateLimitItemPerHour, RateLimitItemPerMinute
 
-# Import du routeur
-from api.endpoints import face
+# Import du routeur et du texte de présentation
+from api.description import DESCRIPTION
+from api.endpoints import appareil, face
 
 # Import de la configuration et du logger
 from core.config import settings
 from core.logger import setup_logger
-from services.debit import Debit, LimiteDebit
+from services.appareil import ControleAppareil, cle_appelant, cle_creation
+from services.debit import Debit, LimiteDebit, cle_adresse
 from services.face_extractor import preload_model
+from services.suivi import Suivi
 from services.taille_requete import LimiteTaille
 
 logger = setup_logger(__name__)
@@ -128,54 +132,7 @@ class FaceAuthAPI(FastAPI):
 
 app = FaceAuthAPI(
     title="🌍 FaceAuth API",
-    description="""
-## API de Reconnaissance Faciale Privacy-First
-
-**FaceAuth** est un moteur de reconnaissance faciale open source conçu pour :
-
-- ✅ **Protéger la vie privée** : Aucune image ni empreinte conservée après traitement
-- ✅ **Sécuriser les données** : Tokens cryptographiques Argon2 irréversibles
-- ✅ **Faciliter l'intégration** : API REST simple et bien documentée
-- ✅ **Open Source** : Code transparent, auditable par tous
-
----
-
-> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
-
----
-
-### 🚀 Démarrage Rapide
-
-**Workflow en 3 étapes :**
-
-1. **Enregistrement** : Tokeniser un visage avec `POST /face/tokenize`
-2. **Stockage** : Sauvegarder le token en base de données
-3. **Comparaison** : `POST /face/match`, avec la limite ci-dessus
-
----
-
-### 📖 Documentation
-
-- [Guide API complet](https://github.com/Jorgo69/vision-afrique-ethique-python3/blob/dev/docs/api/API.md)
-- [Code source](https://github.com/Jorgo69/vision-afrique-ethique-python3)
-
----
-
-### 🔒 Sécurité
-
-⚠️ **Important avant déploiement :**
-- Changez les secrets dans `.env`
-- Utilisez HTTPS en production
-- Lancez uvicorn avec `--no-proxy-headers`, sinon la limite de débit peut être contournée
-- N'exposez pas `/face/extract` : elle renvoie l'empreinte brute
-- Ne loggez JAMAIS les images
-
----
-
-### 📞 Support
-
-- **GitHub Issues** : [Signaler un bug](https://github.com/Jorgo69/vision-afrique-ethique-python3/issues)
-""",
+    description=DESCRIPTION,
     version="1.0.0",
     lifespan=lifespan,
     contact={
@@ -192,21 +149,43 @@ app = FaceAuthAPI(
             "description": "Endpoints de vérification du statut de l'API"
         },
         {
+            "name": "Appareils",
+            "description": "Numéro qui distingue deux appareils derrière la même adresse"
+        },
+        {
             "name": "Extraction",
             "description": "Extraction de features biométriques (âge, genre, embedding) et génération de tokens sécurisés"
         }
     ]
 )
 
+# Les protections s'ajoutent de la dernière consultée à la première. Une demande rencontre donc :
+# suivi, total de l'adresse, création d'appareil, numéro d'appareil, débit de l'appelant, taille.
+
 # Couper les envois énormes avant de les lire : 1 Mo de marge pour l'enveloppe du formulaire
 app.add_middleware(LimiteTaille, maximum=face.MAX_IMAGE_SIZE + 1024 * 1024)
 
-# Ajouté en dernier, donc consulté en premier : une adresse bloquée ne fait rien lire
-debit = Debit(settings.DEBIT_PAR_MINUTE)
-app.add_middleware(LimiteDebit, debit=debit)
+par_appelant = Debit(RateLimitItemPerMinute(settings.DEBIT_PAR_MINUTE))
+app.add_middleware(LimiteDebit, debit=par_appelant, cle=cle_appelant)
+
+# Avant le débit de l'appelant : un numéro doit être vérifié pour compter à sa place
+app.add_middleware(ControleAppareil)
+
+# Sans cette limite, il suffirait de créer un nouvel appareil toutes les 30 demandes
+creations = Debit(RateLimitItemPerHour(settings.APPAREILS_PAR_HEURE))
+app.add_middleware(LimiteDebit, debit=creations, cle=cle_creation)
+
+par_adresse = Debit(RateLimitItemPerMinute(settings.DEBIT_PAR_MINUTE_ADRESSE))
+app.add_middleware(LimiteDebit, debit=par_adresse, cle=cle_adresse)
+
+DEBITS = (par_appelant, creations, par_adresse)
+
+# Toujours en dernier : il entoure tout, donc même un refus porte un numéro de demande
+app.add_middleware(Suivi)
 
 # Inclusion des routes
 app.include_router(face.router)
+app.include_router(appareil.router)
 
 
 # --- ROUTES DE SANTÉ ---

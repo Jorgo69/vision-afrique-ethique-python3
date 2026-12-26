@@ -287,7 +287,7 @@
 
 ## D-036 : Limites contre les envois massifs
 - **Date** : 26/12/2026
-- **Statut** : Acceptée (T-11, F-08)
+- **Statut** : Acceptée (T-11, F-08). Débit et partage de la file remplacés par D-039 le 26/12/2026, car plusieurs personnes partagent souvent une adresse
 - **Débit** : 30 demandes par minute et par adresse, puis 429. Refusé avant de lire le contenu. Tout est compté sauf `/` et `/health`, donc une nouvelle route est protégée d'office.
 - **File** : une analyse en cours et 20 en attente, puis 503. Une demande garde sa place jusqu'au bout, donc une demande acceptée n'est jamais abandonnée en route.
 - **IPv6** : un réseau /64 compte pour un seul appelant, car un abonné en reçoit un entier.
@@ -298,7 +298,7 @@
 
 ## D-037 : Identifier l'appareil et la demande, pas seulement l'adresse
 - **Date** : 26/12/2026
-- **Statut** : Proposée, à valider (demande de Jorgo). Remplacera la partie « débit » de D-036
+- **Statut** : Acceptée le 26/12/2026 (demande de Jorgo), à faire en T-12 et T-05. Remplacera la partie « débit » de D-036
 - **Pourquoi** : plusieurs personnes partagent souvent une adresse (Wi-Fi, réseau mobile, proxy). Vérifié avec Docker : tous les appels faits depuis la machine arrivent avec la même adresse interne.
 - **`X-Request-ID`** : numéro unique créé par l'API pour chaque demande, renvoyé dans la réponse et écrit dans les journaux.
 - **`X-Device-ID`** : numéro aléatoire donné et signé par l'API au premier lancement de l'application. Jamais le numéro de série du téléphone. Sans signature, il suffirait d'en inventer un nouveau à chaque appel, comme pour E-015.
@@ -307,3 +307,22 @@
 - **Parcours** : étapes franchies et point d'abandon, par appareil. L'API voit ses propres étapes ; les écrans devront être signalés par l'application. Jamais de nom, montant, photo, âge ni genre. Durée de conservation à fixer.
 - **Limite** : un appareil n'est pas une personne. Un téléphone partagé demande des comptes (F-07).
 - **À corriger en même temps** : les journaux écrivent aujourd'hui l'âge et le genre estimés. Reliés à un appareil, ils décriraient une personne.
+
+## D-038 : Forme et durée de vie du numéro d'appareil
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-12 phase 2), précise D-037
+- **Forme** : `a1.<hasard>.<signature>`. `a1` est la version, pour pouvoir changer de format un jour.
+- **Clé** : tirée de `VISION_SECRET_PART1`. Changer ce secret rend tous les numéros faux : chaque application en redemande un, sans perte de donnée.
+- **Pas de date de fin, pas de blocage individuel** : l'API ne garde aucune liste. À revoir quand il y aura une base de données (T-05).
+- **`POST /appareils` accepte un numéro faux** : sinon une application au numéro périmé resterait bloquée.
+- **Réinstaller l'application donne un nouveau numéro** : le suivi repart de zéro, et c'est voulu pour la vie privée.
+
+## D-039 : Limites par appareil, avec un filet par adresse
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-12 phase 3), remplace en partie D-036
+- **Par appareil** : 30 demandes par minute et 3 places dans la file. Changer d'adresse ne remet rien à zéro.
+- **Sans numéro d'appareil** : les mêmes limites, partagées par toute l'adresse.
+- **Par adresse, tous appareils compris** : 300 demandes par minute, 15 places sur 21, 20 nouveaux appareils par heure. Une adresse laisse donc toujours 6 places aux autres.
+- **Ordre des contrôles** : total de l'adresse, création, numéro d'appareil, débit de l'appelant, taille, contenu. Les numéros faux comptent dans le total de l'adresse.
+- **Mesure** : un abuseur avec 20 appareils, 25 s sans pause. Il obtient 19 analyses et 2 498 refus. Un appareil honnête à une autre adresse reçoit ses 7 réponses, la première en 12 s, les autres en 0,6 à 2,3 s.
+- **Limites connues** : un abuseur avec beaucoup d'adresses peut remplir la file. Derrière un proxy non déclaré, tout le monde partagerait les 15 places. Un appareil ne peut pas envoyer plus de 3 photos à la fois : l'application devra attendre la réponse avant d'envoyer la suite.
