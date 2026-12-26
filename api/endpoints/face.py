@@ -7,41 +7,19 @@ Gestion d'erreurs améliorée avec codes standardisés.
 @ Modified time: Samedi 26 Décembre 2026 22:06
 """
 
-from collections.abc import AsyncIterator
-
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
+from api.dependances import reserver_place
 from core.errors import ErrorCode, get_error_response
 from core.models import FaceExtractionResponse, MatchResponse, TokenizeResponse
 from security import hash_embedding, verify_token
 from services.controle_image import ImageRefusee, controler_image
-from services.execution import FilePleine, hors_boucle, place_d_analyse
+from services.execution import hors_boucle
 from services.face_extractor import Caracteristiques, extract_features_from_image
 
 # Limites de sécurité
 MAX_IMAGE_SIZE = 10 * 1024 * 1024  # 10 MB
 ALLOWED_CONTENT_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
-# Délai conseillé quand la file est pleine : le temps qu'une dizaine d'analyses se terminent
-ATTENTE_FILE_PLEINE = 10
-
-
-async def reserver_place() -> AsyncIterator[None]:
-    """
-    Garde une place dans la file jusqu'à la fin de la demande.
-
-    Raises:
-        HTTPException: 503 SERVER_BUSY si trop d'analyses attendent déjà
-    """
-    try:
-        with place_d_analyse():
-            yield
-    except FilePleine as e:
-        raise HTTPException(
-            status_code=503,
-            detail=get_error_response(ErrorCode.SERVER_BUSY),
-            headers={"Retry-After": str(ATTENTE_FILE_PLEINE)},
-        ) from e
-
 
 # Création du routeur
 router = APIRouter(

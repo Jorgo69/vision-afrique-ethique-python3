@@ -23,3 +23,15 @@ header "Retry-After" toInt > 0
 # La surveillance répond toujours
 GET {{base_url}}/health
 HTTP 200
+
+# À la même adresse, un appareil déclaré garde ses propres demandes
+POST {{base_url}}/appareils
+HTTP 201
+[Captures]
+appareil: jsonpath "$.device_id"
+
+POST {{base_url}}/face/tokenize
+X-Device-ID: {{appareil}}
+[MultipartFormData]
+image: file,tests/fixtures/test_face.jpg; image/jpeg
+HTTP 200

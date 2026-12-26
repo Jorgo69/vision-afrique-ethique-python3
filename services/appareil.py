@@ -18,7 +18,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from core.config import settings
 from core.errors import ErrorCode, get_error_response
 from core.logger import appareil_courant
-from services.debit import CHEMINS_LIBRES
+from services.debit import CHEMINS_LIBRES, cle_adresse
 
 ENTETE = b"x-device-id"
 CREATION = "/appareils"
@@ -71,6 +71,25 @@ def forme_courte(numero: str) -> str:
     return _condenser("appareil-journal", numero).hex()[:16]
 
 
+def cle_appelant(scope: Scope) -> str | None:
+    """
+    Désigne l'appelant par son appareil vérifié, sinon par son adresse.
+
+    À utiliser après ControleAppareil, seul à savoir si le numéro est vrai.
+
+    @returns None pour la création d'un appareil, qui a sa propre limite
+    """
+    if scope["path"] == CREATION:
+        return None
+    appareil = scope.get("state", {}).get("appareil")
+    return f"appareil:{appareil}" if appareil else cle_adresse(scope)
+
+
+def cle_creation(scope: Scope) -> str | None:
+    """@returns l'adresse si la demande crée un appareil, sinon None"""
+    return cle_adresse(scope) if scope["path"] == CREATION else None
+
+
 class ControleAppareil:
     """
     Refuse un numéro d'appareil faux avant de lire le contenu. Sans numéro, la demande passe.
@@ -96,6 +115,8 @@ class ControleAppareil:
                 refus = JSONResponse({"detail": get_error_response(ErrorCode.INVALID_DEVICE_ID)}, status_code=401)
                 await refus(scope, receive, send)
                 return
-            appareil_courant.set(forme_courte(recus[0]))
+            repere = forme_courte(recus[0])
+            appareil_courant.set(repere)
+            scope.setdefault("state", {})["appareil"] = repere
 
         await self.app(scope, receive, send)

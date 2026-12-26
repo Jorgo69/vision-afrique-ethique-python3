@@ -287,7 +287,7 @@
 
 ## D-036 : Limites contre les envois massifs
 - **Date** : 26/12/2026
-- **Statut** : Acceptée (T-11, F-08)
+- **Statut** : Acceptée (T-11, F-08). Débit et partage de la file remplacés par D-039 le 26/12/2026, car plusieurs personnes partagent souvent une adresse
 - **Débit** : 30 demandes par minute et par adresse, puis 429. Refusé avant de lire le contenu. Tout est compté sauf `/` et `/health`, donc une nouvelle route est protégée d'office.
 - **File** : une analyse en cours et 20 en attente, puis 503. Une demande garde sa place jusqu'au bout, donc une demande acceptée n'est jamais abandonnée en route.
 - **IPv6** : un réseau /64 compte pour un seul appelant, car un abonné en reçoit un entier.
@@ -316,3 +316,13 @@
 - **Pas de date de fin, pas de blocage individuel** : l'API ne garde aucune liste. À revoir quand il y aura une base de données (T-05).
 - **`POST /appareils` accepte un numéro faux** : sinon une application au numéro périmé resterait bloquée.
 - **Réinstaller l'application donne un nouveau numéro** : le suivi repart de zéro, et c'est voulu pour la vie privée.
+
+## D-039 : Limites par appareil, avec un filet par adresse
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-12 phase 3), remplace en partie D-036
+- **Par appareil** : 30 demandes par minute et 3 places dans la file. Changer d'adresse ne remet rien à zéro.
+- **Sans numéro d'appareil** : les mêmes limites, partagées par toute l'adresse.
+- **Par adresse, tous appareils compris** : 300 demandes par minute, 15 places sur 21, 20 nouveaux appareils par heure. Une adresse laisse donc toujours 6 places aux autres.
+- **Ordre des contrôles** : total de l'adresse, création, numéro d'appareil, débit de l'appelant, taille, contenu. Les numéros faux comptent dans le total de l'adresse.
+- **Mesure** : un abuseur avec 20 appareils, 25 s sans pause. Il obtient 19 analyses et 2 498 refus. Un appareil honnête à une autre adresse reçoit ses 7 réponses, la première en 12 s, les autres en 0,6 à 2,3 s.
+- **Limites connues** : un abuseur avec beaucoup d'adresses peut remplir la file. Derrière un proxy non déclaré, tout le monde partagerait les 15 places. Un appareil ne peut pas envoyer plus de 3 photos à la fois : l'application devra attendre la réponse avant d'envoyer la suite.

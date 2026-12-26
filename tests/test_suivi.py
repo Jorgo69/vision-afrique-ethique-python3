@@ -174,11 +174,11 @@ def test_une_entree_reste_une_seule_ligne():
 async def test_panne_inattendue(client, monkeypatch, lignes):
     """Une panne imprévue donne une réponse standard avec numéro, et sa cause seulement dans les journaux."""
 
-    def tomber():
+    def tomber(*_):
         """Panne hors de tout contrôle prévu."""
         raise KeyError("detail-interne")
 
-    monkeypatch.setattr("api.endpoints.face.place_d_analyse", tomber)
+    monkeypatch.setattr("api.dependances.place_d_analyse", tomber)
     from app import app
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as autre:

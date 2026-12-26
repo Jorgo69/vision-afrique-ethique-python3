@@ -27,7 +27,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
 | T-10 | `fix/cout-token` | Refuser les tokens dont les réglages Argon2 ne sont pas les nôtres (E-009) | Un token piégé est refusé sans calcul, prouvé par un test | Fait |
 | T-11 | `fix/envois-pieges` | Partie de T-06 qui n'attend pas les photos : dépendances web, images et envois piégés, limites de débit (F-06, F-08) | Chaque attaque est refusée avant de coûter, prouvé par un test | Fait |
-| T-12 | `feat/identite-demandes` | `X-Request-ID`, `X-Device-ID` signé, limites par appareil, journaux sans âge ni genre (D-037) | Deux appareils à la même adresse ne se gênent pas, un appareil inventé est refusé | En cours : phases 1 et 2 faites |
+| T-12 | `feat/identite-demandes` | `X-Request-ID`, `X-Device-ID` signé, limites par appareil, journaux sans âge ni genre (D-037) | Deux appareils à la même adresse ne se gênent pas, un appareil inventé est refusé | Fait |
 
 ## Modules suivants
 - **Module 2, visage** : appliquer D-002 et D-008.
@@ -65,3 +65,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : D-037 acceptée. Plan de T-12 écrit, en attente de validation. Deux limites ajoutées à D-037 : 15 places par adresse dans la file et 20 appareils créés par heure et par adresse.
 - **26/12/2026** : plan de T-12 et limites validés. Phase 1 terminée : `X-Request-ID` sur toutes les réponses, même en panne, et une ligne JSON par demande sans donnée personnelle. 11 nouveaux tests, 354 verts au total, 1 échec attendu (E-001), 50 requêtes hurl vertes, 13 erreurs volontaires sur 13 attrapées, 36 réponses inchangées. E-016 trouvé et corrigé.
 - **26/12/2026** : T-12 phase 2 terminée. `POST /appareils` donne un numéro signé, `X-Device-ID` est vérifié avant de lire le contenu, et les journaux relient les appels d'un même appareil sans écrire son numéro. 23 nouveaux tests, 377 verts au total, 1 échec attendu (E-001), 54 requêtes hurl vertes, 13 erreurs volontaires sur 13 attrapées, 36 réponses inchangées.
+- **26/12/2026** : T-12 terminée. Limites par appareil, avec un filet par adresse (D-039). 14 nouveaux tests, 391 verts au total, 1 échec attendu (E-001), 56 requêtes hurl vertes, aussi sur l'image Docker reconstruite. 14 erreurs volontaires sur 14 attrapées, 36 réponses inchangées. E-017 : un de mes tests a fait planter VS Code, corrigé et plafonné.

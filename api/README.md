@@ -14,6 +14,7 @@
 | Élément | Rôle | Auteur | Date |
 |---|---|---|---|
 | `description.py` | Texte affiché en tête de la documentation | Ibra Le Jorgo | 26/12/2026 |
+| `dependances.py` | Vérifications communes aux routes : place dans la file | Ibra Le Jorgo | 26/12/2026 |
 | `endpoints/` | Routes | Ibra Le Jorgo | 11/2025 |
 | `tests/` | Anciens essais manuels, hors de la suite de tests | Ibra Le Jorgo | 11/2025 |
 

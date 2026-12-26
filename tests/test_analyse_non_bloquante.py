@@ -5,6 +5,10 @@ L'API répond pendant une analyse (E-005).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 15:26
 @ Description: Santé disponible, analyses limitées, modèle chargé une seule fois
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Samedi 26 Décembre 2026 23:33
 """
 import asyncio
 import threading
@@ -14,9 +18,10 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 
-async def envoyer(client, contenu):
-    """Envoie une image à analyser."""
-    return await client.post("/face/extract", files={"image": ("a.jpg", contenu, "image/jpeg")})
+async def envoyer(client, contenu, numero=None):
+    """Envoie une image à analyser, depuis un appareil donné ou sans numéro."""
+    entetes = {"X-Device-ID": numero} if numero else {}
+    return await client.post("/face/extract", files={"image": ("a.jpg", contenu, "image/jpeg")}, headers=entetes)
 
 
 async def test_sante_repond_pendant_une_analyse(client, monkeypatch, sample_image_bytes):
@@ -66,7 +71,10 @@ async def test_analyses_limitees(client, monkeypatch, sample_image_bytes):
             return []
 
     monkeypatch.setattr("services.face_extractor._get_model", ModeleCompteur)
-    reponses = await asyncio.gather(*(envoyer(client, sample_image_bytes) for _ in range(5)))
+    from services.appareil import creer_numero
+
+    # 5 appareils différents : un seul n'a droit qu'à 3 places
+    reponses = await asyncio.gather(*(envoyer(client, sample_image_bytes, creer_numero()) for _ in range(5)))
     assert [r.json()["detail"]["error"]["code"] for r in reponses] == ["NO_FACE_DETECTED"] * 5
     assert maximum == 1
 

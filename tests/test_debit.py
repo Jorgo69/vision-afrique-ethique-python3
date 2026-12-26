@@ -5,6 +5,10 @@ Envois massifs (F-08) : débit par adresse et file d'attente limitée.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 22:05
 @ Description: 30 demandes par minute et par adresse, 20 analyses en attente
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Samedi 26 Décembre 2026 23:33
 """
 import asyncio
 import socket
@@ -86,18 +90,19 @@ async def test_changer_de_route_ne_contourne_rien(client):
 )
 def test_adresses_regroupees(premiere, seconde, meme):
     """Un abonné IPv6 possède des milliards d'adresses : elles comptent pour une seule."""
-    from services.debit import Debit
+    from services.debit import cle_adresse
 
-    debit = Debit(1)
-    assert debit.attente(premiere) is None
-    assert (debit.attente(seconde) is not None) is meme
+    cles = [cle_adresse({"client": (adresse, 1)}) for adresse in (premiere, seconde)]
+    assert (cles[0] == cles[1]) is meme
 
 
 def test_compteur_remis_a_zero_apres_une_minute(monkeypatch):
     """Le délai annoncé suffit : passé ce temps, l'adresse passe de nouveau."""
+    from limits import RateLimitItemPerMinute
+
     from services.debit import Debit
 
-    debit, debut = Debit(2), time.time()
+    debit, debut = Debit(RateLimitItemPerMinute(2)), time.time()
     assert debit.attente(ADRESSE) is None and debit.attente(ADRESSE) is None
     delai = debit.attente(ADRESSE)
     assert delai is not None
@@ -159,14 +164,24 @@ def modele_bloque(client, monkeypatch):
     liberer.set()
 
 
-async def envoyer(client, contenu):
-    """Envoie une image à analyser."""
-    return await client.post("/face/extract", files={"image": ("a.jpg", contenu, "image/jpeg")})
+async def envoyer(client, contenu, numero=None):
+    """Envoie une image à analyser, depuis un appareil donné ou sans numéro."""
+    entetes = {"X-Device-ID": numero} if numero else {}
+    return await client.post("/face/extract", files={"image": ("a.jpg", contenu, "image/jpeg")}, headers=entetes)
 
 
 async def test_file_pleine_puis_videe(client, modele_bloque, sample_image_bytes):
     """Une analyse en cours et 20 en attente : la suivante est refusée aussitôt, puis tout reprend."""
-    acceptees = [asyncio.create_task(envoyer(client, sample_image_bytes)) for _ in range(21)]
+    from app import app
+
+    # 7 adresses et 3 places chacune : la file entière est pleine sans qu'un appelant dépasse sa part
+    async def depuis(adresse):
+        """Envoie une image depuis cette adresse."""
+        transport = ASGITransport(app=app, client=(adresse, 1234))
+        async with AsyncClient(transport=transport, base_url="http://test") as autre:
+            return await envoyer(autre, sample_image_bytes)
+
+    acceptees = [asyncio.create_task(depuis(f"10.0.1.{numero % 7}")) for numero in range(21)]
     await asyncio.sleep(0.3)
     assert not any(tache.done() for tache in acceptees)
 
@@ -185,9 +200,9 @@ async def test_place_rendue_apres_une_erreur_ou_un_abandon(client, modele_bloque
     from services import execution
 
     assert (await envoyer(client, b"pas une image")).status_code == 400
-    abandonnees = [asyncio.create_task(envoyer(client, sample_image_bytes)) for _ in range(5)]
+    abandonnees = [asyncio.create_task(envoyer(client, sample_image_bytes)) for _ in range(3)]
     await asyncio.sleep(0.2)
-    assert execution.places_prises() == 5
+    assert execution.places_prises() == 3
     for tache in abandonnees:
         tache.cancel()
     await asyncio.gather(*abandonnees, return_exceptions=True)

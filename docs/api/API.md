@@ -61,8 +61,7 @@ Content-Type: multipart/form-data
 | Formats acceptés | JPEG, PNG, WebP |
 | Dimensions minimales | 200x200 pixels |
 | Dimensions maximales | 50 mégapixels |
-| Limite de débit | 30 demandes par minute et par adresse (`DEBIT_PAR_MINUTE`) |
-| File d'attente | 20 analyses (`ANALYSES_EN_ATTENTE`) |
+| Débit et file d'attente | Voir [Limites et Quotas](#limites-et-quotas) |
 
 ### Numéro de Demande
 
@@ -629,11 +628,11 @@ Ces deux réponses portent un en-tête `Retry-After` : le nombre de secondes à 
 
 ##### `TOO_MANY_REQUESTS` (429)
 
-**Message :** "Trop de demandes". Plus de 30 demandes en une minute depuis la même adresse.
+**Message :** "Trop de demandes". Trop de demandes pour cet appareil ou cette adresse, ou trop d'appareils créés.
 
 ##### `SERVER_BUSY` (503)
 
-**Message :** "Service occupé". Trop d'analyses sont déjà en attente.
+**Message :** "Service occupé". Trop d'analyses sont déjà en attente, au total ou pour vous. Attendez la réponse à une photo avant d'en envoyer plus de 3.
 
 ---
 
@@ -743,9 +742,15 @@ function AgeVerification() {
 
 | Limite | Valeur | Notes |
 |--------|--------|-------|
-| Demandes par minute | 30 | Par adresse, sauf `/` et `/health` |
+| Demandes par minute | 30 | Par appareil, ou par adresse sans `X-Device-ID` |
+| Demandes par minute, total | 300 | Par adresse, tous appareils compris |
+| Analyses en attente | 3 | Par appareil, ou par adresse sans `X-Device-ID` |
+| Analyses en attente, total | 15 | Par adresse, tous appareils compris |
+| Appareils créés par heure | 20 | Par adresse |
 | Taille max image | 10 MB | Compresser si nécessaire |
-| Analyses en attente | 20 | Au-delà : 503 `SERVER_BUSY` |
+| Analyses en attente, toute l'API | 20 | Au-delà : 503 `SERVER_BUSY` |
+
+`/` et `/health` ne sont jamais limités. Toutes ces valeurs se règlent dans `.env`.
 
 ---
 

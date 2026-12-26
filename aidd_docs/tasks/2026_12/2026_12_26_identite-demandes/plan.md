@@ -1,6 +1,6 @@
 ---
 objective: "Chaque demande est identifiable et chaque appareil a ses propres limites, donc deux personnes derrière la même adresse ne se gênent plus."
-status: in-progress
+status: implemented
 ---
 
 # Plan: T-12 Identifier la demande et l'appareil
