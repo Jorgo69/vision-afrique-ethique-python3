@@ -33,7 +33,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 
 | N° | Branche | Contenu | Terminé quand | Statut |
 |---|---|---|---|---|
-| T-13 | `feat/visage-reconnaissance` | Modèle libre, comparaison par ressemblance, empreinte chiffrée (D-002, D-008) | Deux photos différentes d'une même personne sont reconnues, E-001 et E-006 corrigés | Plan à valider |
+| T-13 | `feat/visage-reconnaissance` | Modèle libre, comparaison par ressemblance, empreinte chiffrée (D-002, D-008) | Deux photos différentes d'une même personne sont reconnues, E-001 et E-006 corrigés | En cours, phase 1 sur 3 faite |
 
 ## Modules suivants
 - **Module 3, preuve de vie** : après le module 2.
@@ -74,3 +74,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : plan de T-05 écrit, en attente de validation. Il commence par la saisie manuelle, donc sans attendre les photos. L'envoi de la photo viendra avec T-04. D-040 et D-041 proposées.
 - **26/12/2026** : plan de T-05 validé avec un code de secours, puis module cahier mis en pause. La reconnaissance de visage devient la priorité (D-042).
 - **26/12/2026** : plan de T-13 écrit, en attente de validation. Essai sur 4 visages : SFace et AuraFace reconnaissent une photo recompressée, éclaircie, recadrée ou penchée (0,89 à 0,98), et donnent 0,29 au plus entre personnes différentes. D-043 à D-045 ajoutées.
+- **27/12/2026** : T-13 phase 1 terminée. SFace retenu avec un seuil de 0,40 (D-046) : 1,7 % de refus à tort et 1 inconnu accepté sur 4 300 environ, sur des photos publiques. Visages africains pas encore mesurés.

@@ -353,13 +353,13 @@
 
 ## D-043 : Retirer l'âge, le genre et `/face/extract`
 - **Date** : 26/12/2026
-- **Statut** : Proposée, à valider avec le plan de T-13
+- **Statut** : Acceptée (validée par Jorgo le 26/12/2026)
 - **Pourquoi** : l'âge et le genre viennent de `buffalo_l`, interdit en usage commercial (D-008). Ils ne servent pas à reconnaître. Sans eux, `/face/extract` ne renverrait plus que l'empreinte brute.
 - **Conséquence** : rupture de l'API, sans effet aujourd'hui car rien n'est en ligne.
 
 ## D-044 : Barres de précision de la reconnaissance
 - **Date** : 26/12/2026
-- **Statut** : Proposée, à valider avant la mesure de T-13
+- **Statut** : Acceptée (validée par Jorgo le 26/12/2026, avant la mesure)
 - **Quoi** : une autre personne acceptée 1 fois sur 1 000 au plus, et la bonne personne refusée 5 fois sur 100 au plus.
 - **Visages africains** : résultats donnés à part. Une étude de 2019 trouve environ deux fois plus d'erreurs sur ces visages. Aucun chiffre ne sera annoncé avant de les avoir mesurés avec des volontaires.
 
@@ -369,3 +369,14 @@
 - **Constat** : loi 2017-20, article 394 : traitement des données biométriques interdit sauf exceptions, dont le consentement explicite. Article 407 : autorisation préalable de l'Autorité de protection des données.
 - **Limite** : loi révisée fin 2020, version révisée non lue. Le texte lu est un document scanné.
 - **Conséquence** : rien n'empêche de développer. À régler avant toute mise en ligne avec de vrais utilisateurs.
+
+## D-046 : SFace, avec un seuil de 0,40
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (choix prévu par le plan de T-13)
+- **Quoi** : YuNet trouve le visage, SFace le compare. Même personne à partir de 0,40.
+- **Pourquoi SFace** : précision équivalente à AuraFace sur les mêmes 840 personnes, mais environ 17 fois plus rapide et 3 fois moins de mémoire. Aucune dépendance en plus.
+- **Pourquoi 0,40** : à 0,363, l'erreur est juste sous la barre et la dépasse sur certains groupes. À 0,40, une autre personne est acceptée 1 fois sur 4 300 environ et la bonne personne refusée 1,7 fois sur 100. Les barres de D-044 sont tenues avec de la marge.
+- **Limite 1, visages africains** : non mesurés. LFW les représente mal. Le seuil sera revérifié avec des volontaires.
+- **Limite 2, photos d'entraînement** : le fichier est sous Apache-2.0, mais OpenCV ne dit pas sur quelles photos il a été entraîné. L'article d'origine cite CASIA-WebFace, VGGFace2 et MS-Celeb-1M, sans que rien confirme que ce fichier en vienne. À éclaircir avant un usage commercial.
+- **Repli** : AuraFace, dont les auteurs disent avoir utilisé des données permises en usage commercial.
+- **Détails** : `bancs/visage/README.md`

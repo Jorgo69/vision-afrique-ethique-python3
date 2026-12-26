@@ -14,7 +14,8 @@
 | Dossier | Rôle | Auteur | Date |
 |---|---|---|---|
 | `ocr/` | Comparer les OCR libres sur des pages de cahier (T-02) | Ibra Le Jorgo | 26/12/2026 |
+| `visage/` | Comparer les modèles libres de reconnaissance (T-13) | Ibra Le Jorgo | 26/12/2026 |
 
-**Historique** : 26/12/2026, création pour T-02.
+**Historique** : 26/12/2026, création pour T-02, puis ajout de `visage/` pour T-13.
 
-**Décision** : chaque banc a son propre environnement Python, pour ne pas alourdir celui de l'API.
+**Décision** : un banc a son propre environnement Python s'il demande des outils en plus. `visage/` utilise celui de l'API, qui a déjà tout.

@@ -9,14 +9,14 @@ strict = true
 # Comprend les classes de configuration, dont les champs viennent de l'environnement
 plugins = ["pydantic.mypy"]
 explicit_package_bases = true
-files = ["app.py", "security.py", "core", "services", "api/dependances.py", "api/description.py", "api/endpoints", "cahier", "tests/cahier", "bancs/ocr/mesures.py", "bancs/ocr/chiffres.py", "tests/bancs"]
+files = ["app.py", "security.py", "core", "services", "api/dependances.py", "api/description.py", "api/endpoints", "cahier", "tests/cahier", "bancs/ocr/mesures.py", "bancs/ocr/chiffres.py", "bancs/visage", "tests/bancs"]
 # Anciennes copies conservées telles quelles
 exclude = ' copy\.py$'
 
-# insightface ne fournit pas de types : seule exception autorisée.
-# Son usage est encadré par des Protocol dans services/face_extractor.py.
+# insightface et onnxruntime ne fournissent pas de types : seules exceptions autorisées.
+# insightface est encadré par des Protocol dans services/face_extractor.py.
 [[tool.mypy.overrides]]
-module = ["insightface.*"]
+module = ["insightface.*", "onnxruntime.*"]
 ignore_missing_imports = true
 
 # Any interdit dans le métier (D-005)
