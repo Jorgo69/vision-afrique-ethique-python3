@@ -298,7 +298,7 @@
 
 ## D-037 : Identifier l'appareil et la demande, pas seulement l'adresse
 - **Date** : 26/12/2026
-- **Statut** : Proposée, à valider (demande de Jorgo). Remplacera la partie « débit » de D-036
+- **Statut** : Acceptée le 26/12/2026 (demande de Jorgo), à faire en T-12 et T-05. Remplacera la partie « débit » de D-036
 - **Pourquoi** : plusieurs personnes partagent souvent une adresse (Wi-Fi, réseau mobile, proxy). Vérifié avec Docker : tous les appels faits depuis la machine arrivent avec la même adresse interne.
 - **`X-Request-ID`** : numéro unique créé par l'API pour chaque demande, renvoyé dans la réponse et écrit dans les journaux.
 - **`X-Device-ID`** : numéro aléatoire donné et signé par l'API au premier lancement de l'application. Jamais le numéro de série du téléphone. Sans signature, il suffirait d'en inventer un nouveau à chaque appel, comme pour E-015.
