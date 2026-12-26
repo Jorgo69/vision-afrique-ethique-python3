@@ -35,7 +35,9 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Constat (26/12/2026)** : sans `.env`, l'API démarre avec des secrets écrits dans `core/config.py`, visibles dans le dépôt public.
 - **Risque** : des tokens de production protégés par un secret connu de tous.
 - **Correction prévue** : refuser de démarrer hors développement si les secrets manquent (T-08).
-- **Statut** : ouvert
+- **Aggravant (26/12/2026)** : sans `.env`, l'API se croyait en développement. Un contrôle limité à la production n'aurait donc rien vu. Des secrets d'exemple copiés tels quels passaient aussi.
+- **Correction (26/12/2026)** : aucun secret par défaut, 32 caractères au moins, deux valeurs différentes, exemples publics interdits en production, et `production` comme environnement par défaut.
+- **Statut** : corrigé (T-08)
 
 ## E-005 : toute l'API gèle pendant une analyse
 - **Constat (26/12/2026)** : `/health` répond en 0,08 s au repos, mais attend jusqu'à 16 s pendant une analyse de visage (PC chargé).

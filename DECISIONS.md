@@ -192,3 +192,11 @@
 - **Quoi** : majuscules et espaces ignorés. Les orthographes proches restent séparées.
 - **Limite connue** : deux personnes portant le même nom sont confondues. Il faudra un surnom ou un téléphone.
 - **Pourquoi ne pas fusionner** : attribuer la dette de Hawa à Awa est pire que d'afficher deux lignes.
+
+## D-026 : Refuser de démarrer plutôt que démarrer sans protection
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-08)
+- **Quoi** : sans secrets sûrs, l'API s'arrête avec un message qui dit quoi faire, sans afficher les valeurs reçues. L'environnement par défaut est `production`.
+- **Écarté** : un simple avertissement dans les journaux, car personne ne le lit.
+- **Écarté** : générer un secret au démarrage, car les tokens deviendraient invalides à chaque redémarrage.
+- **Conséquence** : un déploiement sans ses variables d'environnement ne démarre plus. C'est voulu.

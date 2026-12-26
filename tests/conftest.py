@@ -8,12 +8,21 @@ rapides (`-m "not modele"`) ne chargent jamais le modèle.
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 12:46
 """
+import os
 from collections.abc import AsyncIterator
 
 import cv2
 import numpy as np
 import pytest
 from httpx import ASGITransport, AsyncClient
+
+# Secrets propres aux tests, posés avant tout import de l'application :
+# les tests ne lisent jamais ceux du .env, et passent sur une copie neuve du dépôt
+os.environ.update(
+    VISION_SECRET_PART1="secret-un-reserve-aux-tests-automatiques",
+    VISION_SECRET_PART2="secret-deux-reserve-aux-tests-automatiques",
+    ENVIRONMENT="development",
+)
 
 # ============================================
 # MODÈLE : chargé uniquement si le test le demande
