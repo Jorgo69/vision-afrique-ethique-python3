@@ -68,6 +68,7 @@ journey
 2. La recevoir dans `Authorization: Bearer`, jamais dans l'adresse web.
 3. Répondre de la même façon pour un cahier absent et un cahier interdit.
 4. Permettre de changer la clé et de supprimer le cahier entier.
+5. Donner un code de secours à la création. L'utiliser crée une nouvelle clé et bloque l'ancienne. Limiter fortement les essais.
 
 ### `2)` Ne jamais enregistrer deux fois
 
