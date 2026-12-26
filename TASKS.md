@@ -20,13 +20,14 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | En cours : banc prêt, photos attendues |
 | T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-13 testées | Fait |
 | T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | À faire |
-| T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export | Parcours complet vert en hurl et curl | À faire |
+| T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export, avec `Idempotency-Key` et suivi du parcours (D-037, à valider) | Parcours complet vert en hurl et curl | À faire |
 | T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | À faire |
 | T-07 | `refactor/routes-visage` | Regrouper les trois blocs d'erreurs identiques de `face.py` (339 lignes, plafond 300), activer `BLE001` | Moins de 300 lignes, contrat HTTP inchangé | Fait |
 | T-08 | `fix/secrets-obligatoires` | Refuser de démarrer hors développement sans secrets (E-004) | Démarrage refusé, prouvé par un test | Fait |
 | T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
 | T-10 | `fix/cout-token` | Refuser les tokens dont les réglages Argon2 ne sont pas les nôtres (E-009) | Un token piégé est refusé sans calcul, prouvé par un test | Fait |
 | T-11 | `fix/envois-pieges` | Partie de T-06 qui n'attend pas les photos : dépendances web, images et envois piégés, limites de débit (F-06, F-08) | Chaque attaque est refusée avant de coûter, prouvé par un test | Fait |
+| T-12 | `feat/identite-demandes` | `X-Request-ID`, `X-Device-ID` signé, limites par appareil, journaux sans âge ni genre (D-037) | Deux appareils à la même adresse ne se gênent pas, un appareil inventé est refusé | À valider |
 
 ## Modules suivants
 - **Module 2, visage** : appliquer D-002 et D-008.
@@ -60,3 +61,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : T-11 phase 1 terminée. 18 failles connues écartées, essai fait d'abord dans un environnement séparé. 284 tests verts, 1 échec attendu (E-001), 15 requêtes hurl vertes. Trouvé en chemin : E-013. Ajouté à la phase 2 sur demande : nettoyage et compression des images.
 - **26/12/2026** : T-11 phase 2 terminée. Images géantes, passes répétées, faux formats et envois énormes refusés avant de coûter ; copie propre et réduction prêtes pour T-05. 41 nouveaux tests, 325 verts au total, 1 échec attendu (E-001), 18 requêtes hurl vertes, 17 erreurs volontaires sur 17 attrapées. Sur 36 réponses comparées, seul changement voulu : une vraie image au mauvais type annoncé est acceptée. Trouvé et corrigé en chemin : E-014.
 - **26/12/2026** : T-11 terminée. Débit limité à 30 demandes par minute et par adresse, file limitée à 20 en attente. 18 nouveaux tests, 343 verts au total, 1 échec attendu (E-001), 50 requêtes hurl vertes, 12 erreurs volontaires sur 12 attrapées, 36 réponses inchangées. Charge réelle de 45 envois simultanés : 21 traités, 9 refusés en 503, 15 en 429, `/health` en 0,8 s au pire. E-015 trouvé et corrigé en chemin. Reste ouvert : E-013 (Docker).
+- **26/12/2026** : E-013 corrigé, image Docker en Python 3.12, 50 requêtes hurl vertes dessus. T-12 proposée : reconnaître l'appareil et la demande au lieu de la seule adresse.

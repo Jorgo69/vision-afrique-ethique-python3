@@ -295,3 +295,15 @@
 - **Limite connue 1** : une seule adresse peut encore remplir la file, car 30 dépasse 21. Mesuré : 45 envois d'un coup occupent la file 17 s.
 - **Limite connue 2** : des commerçants derrière la même adresse (Wi-Fi partagé, certains réseaux mobiles) partagent les 30 demandes. Une limite par compte règlera les deux (F-07).
 - **À prévoir à la mise en ligne** : derrière un proxy, tout le monde aurait l'adresse du proxy. Il faudra alors déclarer ce proxy, et lui seul, comme fiable.
+
+## D-037 : Identifier l'appareil et la demande, pas seulement l'adresse
+- **Date** : 26/12/2026
+- **Statut** : Proposée, à valider (demande de Jorgo). Remplacera la partie « débit » de D-036
+- **Pourquoi** : plusieurs personnes partagent souvent une adresse (Wi-Fi, réseau mobile, proxy). Vérifié avec Docker : tous les appels faits depuis la machine arrivent avec la même adresse interne.
+- **`X-Request-ID`** : numéro unique créé par l'API pour chaque demande, renvoyé dans la réponse et écrit dans les journaux.
+- **`X-Device-ID`** : numéro aléatoire donné et signé par l'API au premier lancement de l'application. Jamais le numéro de série du téléphone. Sans signature, il suffirait d'en inventer un nouveau à chaque appel, comme pour E-015.
+- **Limites** : 30 demandes par minute et 3 places dans la file par appareil. L'adresse reste un filet large (300 par minute), et limite la création d'appareils. Sans appareil déclaré : règle actuelle.
+- **`Idempotency-Key`** : un envoi répété après une coupure rend la première réponse, sans enregistrer la vente deux fois. Même clé avec un autre contenu : refus. Demande un stockage, donc avec T-05.
+- **Parcours** : étapes franchies et point d'abandon, par appareil. L'API voit ses propres étapes ; les écrans devront être signalés par l'application. Jamais de nom, montant, photo, âge ni genre. Durée de conservation à fixer.
+- **Limite** : un appareil n'est pas une personne. Un téléphone partagé demande des comptes (F-07).
+- **À corriger en même temps** : les journaux écrivent aujourd'hui l'âge et le genre estimés. Reliés à un appareil, ils décriraient une personne.
