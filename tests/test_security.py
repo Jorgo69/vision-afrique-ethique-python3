@@ -5,10 +5,15 @@ Tests unitaires du hachage des empreintes (security.py), sans modèle ni HTTP.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 12:46
 @ Description: Vérifie hash_embedding et verify_token sur des vecteurs fabriqués
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Samedi 26 Décembre 2026 18:12
 """
 import numpy as np
 import pytest
 
+import security
 from core.config import settings
 from security import hash_embedding, verify_token
 
@@ -51,3 +56,38 @@ def test_token_lie_au_secret(empreinte, monkeypatch):
     token = hash_embedding(empreinte)
     monkeypatch.setattr(settings, "VISION_SECRET_PART1", "un_autre_secret_de_test_assez_long")
     assert verify_token(empreinte, token) is False
+
+
+# Sel et condensé de la bonne longueur : seuls les réglages sont piégés
+_FIN = "$" + "A" * 22 + "$" + "A" * 43
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "$argon2id$v=19$m=65536,t=4000,p=4" + _FIN,
+        "$argon2id$v=19$m=4194304,t=2,p=4" + _FIN,
+        "$argon2id$v=19$m=65536,t=2,p=64" + _FIN,
+        "$argon2id$v=19$m=65536,t=20,p=4" + _FIN,
+        "$argon2id$v=16$m=65536,t=2,p=4" + _FIN,
+        "$argon2i$v=19$m=65536,t=2,p=4" + _FIN,
+        "$argon2id$v=19$m=65536,t=2,p=4" + _FIN + "A" * 1000,
+        "$argon2id$v=19$m=65536,t=2,p=4" + _FIN + "\n",
+        "$argon2id$v=19$m=65536,t=2,p=4$é" + _FIN,
+    ],
+    ids=["temps", "memoire", "fils", "temps-x10", "version", "variante", "trop-long", "saut-de-ligne", "accent"],
+)
+def test_token_piege_refuse_sans_calcul(empreinte, monkeypatch, token):
+    """Un token aux réglages étrangers est refusé avant tout calcul Argon2 (E-009)."""
+    calculs = []
+
+    class Espion:
+        """Remplace Argon2 : note chaque calcul au lieu de le faire."""
+
+        def verify(self, *args):
+            """Enregistre l'appel."""
+            calculs.append(args)
+
+    monkeypatch.setattr(security, "ph", Espion())
+    assert verify_token(empreinte, token) is False
+    assert calculs == []

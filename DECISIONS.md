@@ -246,3 +246,10 @@
 - **Quoi** : o, s, l et i deviennent 0, 5 et 1, uniquement dans un groupe qui contient déjà un chiffre, ou pour trois « o » juste après un nombre. Règle fixe, sans IA.
 - **Risque mesuré** : avec PP-OCRv5, les montants inventés passent de 1 à 3. Avec PP-OCRv6 petit ils restent à 0, avec Tesseract à 8.
 - **Conséquence pour T-04** : un montant corrigé doit être signalé comme douteux, jamais accepté en silence.
+
+## D-031 : Le token reçu ne choisit pas le coût du calcul
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-10, E-009)
+- **Quoi** : seuls les tokens portant exactement nos réglages Argon2 sont vérifiés. Les autres reçoivent `match_found: false`, comme un token abîmé.
+- **Écarté** : fixer des maximums de temps et de mémoire. Plus souple, mais inutile tant que l'API crée tous ses tokens avec les mêmes réglages.
+- **Conséquence** : pour changer ces réglages un jour, il faudra accepter les anciens et les nouveaux pendant la transition.

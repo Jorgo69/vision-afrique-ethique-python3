@@ -2,6 +2,9 @@
 # @ Email: ibralejorgo@gmail.com
 # @ Create Time: Samedi 26 Décembre 2026 13:12
 # @ Description: Entrées hostiles : faux fichiers, tokens piégés, requêtes incomplètes
+# @ Modified by: Ibra Le Jorgo
+# @ Email: ibralejorgo@gmail.com
+# @ Modified time: Samedi 26 Décembre 2026 18:12
 
 # Texte déguisé en JPEG
 POST {{base_url}}/face/extract
@@ -45,6 +48,16 @@ HTTP 400
 [Asserts]
 jsonpath "$.detail.error.code" == "INVALID_TOKEN_FORMAT"
 body not contains "<script>"
+
+# Token aux réglages piégés (E-009) : plusieurs minutes de calcul si l'API les acceptait,
+# donc --max-time 120 ferait échouer cette requête
+POST {{base_url}}/face/match
+[MultipartFormData]
+image: file,tests/fixtures/test_face.jpg; image/jpeg
+token_reference: $argon2id$v=19$m=65536,t=4000,p=4$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HTTP 200
+[Asserts]
+jsonpath "$.match_found" == false
 
 # Token absent
 POST {{base_url}}/face/match
