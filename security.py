@@ -3,12 +3,15 @@ Hachage des empreintes de visage et vérification des tokens (voir E-001 pour la
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 13:01
+@ Modified time: Samedi 26 Décembre 2026 18:12
 """
 # Import des bibliothèques de sécurité et de configuration
 
 # hashlib pour les fonctions de hachage standard (comme SHA-256)
 import hashlib
+
+# re pour contrôler la forme des tokens reçus
+import re
 
 # os pour les opérations basiques (non strictement nécessaire ici mais bonne pratique)
 # typing pour les annotations de type
@@ -18,18 +21,30 @@ import numpy as np
 # argon2 pour le hachage coûteux en ressources (résistant à la force brute)
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from argon2.low_level import Type, hash_secret  # ✅ AJOUTÉ
+from argon2.low_level import ARGON2_VERSION, Type, hash_secret  # ✅ AJOUTÉ
 
 # Importation des paramètres de sécurité depuis la configuration centrale
 from core.config import settings
+
+# Réglages Argon2, communs à la création et à la vérification des tokens
+TEMPS = 2         # Nombre d'itérations
+MEMOIRE = 65536   # Mémoire utilisée, en Kio
+PARALLELISME = 4  # Nombre de fils
+
+# Forme exacte de nos tokens : nos réglages, un sel de 16 octets, un condensé de 32 octets.
+# Argon2 lit ses réglages dans le token : sans ce contrôle, l'appelant choisirait le coût (E-009).
+_NOTRE_TOKEN = re.compile(
+    rf"\$argon2id\$v={ARGON2_VERSION}\$m={MEMOIRE},t={TEMPS},p={PARALLELISME}"
+    r"\$[A-Za-z0-9+/]{22}\$[A-Za-z0-9+/]{43}"
+)
 
 # Initialisation de l'instance Argon2
 # C'est l'équivalent de définir les coûts (mémoire, temps, parallélisme) pour le hachage.
 # Ces paramètres peuvent être ajustés en fonction de la performance requise.
 ph = PasswordHasher(
-    time_cost=2,        # Nombre d'itérations
-    memory_cost=65536,  # Utilisation mémoire (kibibytes)
-    parallelism=4       # Degré de parallélisme (nombre de threads)
+    time_cost=TEMPS,
+    memory_cost=MEMOIRE,
+    parallelism=PARALLELISME
 )
 
 # --- FONCTION CLÉ : DOUBLE HACHAGE ---
@@ -78,9 +93,9 @@ def hash_embedding(embedding: list[float]) -> str:
         token_argon2 = hash_secret(
             secret=input_for_argon.encode('utf-8'),
             salt=settings.VISION_SECRET_PART2.encode('utf-8')[:16],  # Argon2 nécessite exactement 16 bytes
-            time_cost=2,
-            memory_cost=65536,
-            parallelism=4,
+            time_cost=TEMPS,
+            memory_cost=MEMOIRE,
+            parallelism=PARALLELISME,
             hash_len=32,
             type=Type.ID  # Argon2id
         )
@@ -101,7 +116,13 @@ def verify_token(embedding: list[float], hashed_token: str) -> bool:
     """
     Vérifie si un embedding brut correspond à un token Argon2 haché.
     (NON REQUIS POUR LA PHASE 2, MAIS PRÊT POUR LA PHASE 3)
+
+    Un token qui n'a pas exactement la forme des nôtres est refusé sans calcul (E-009).
     """
+    # 0. Refuser avant de calculer : les réglages écrits dans le token fixent le coût
+    if not _NOTRE_TOKEN.fullmatch(hashed_token):
+        return False
+
     # 1. Régénérer l'input SHA-256 du nouvel embedding
     embedding_array = np.array(embedding, dtype=np.float32)
     embedding_bytes = embedding_array.tobytes(order='C')

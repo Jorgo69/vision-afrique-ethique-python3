@@ -71,3 +71,12 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Trouvé par** : relecture, alors que tous les tests étaient verts.
 - **Correction** : une seule remplaçante par écriture annulée. Cas ajouté aux tests.
 - **Statut** : corrigé (T-03, phase 3), jamais livré
+
+## E-009 : un token piégé peut bloquer les analyses
+- **Date** : 26/12/2026
+- **Statut** : Corrigé le 26/12/2026 (T-10)
+- **Constat** : `/face/match` reçoit le token de l'appelant, et Argon2 lit dedans combien de temps et de mémoire dépenser.
+- **Mesure sur `verify_token`** : 0,1 s avec un token normal, 4,2 s avec `t=80`, et 562 Mo de mémoire avec `m=512 Mo`. Rien ne limite ces valeurs côté API.
+- **Conséquence** : les calculs passent un par un (D-027), donc une seule demande peut bloquer toutes les analyses, ou épuiser la mémoire.
+- **Correction** : `verify_token` n'accepte que la forme exacte de nos tokens et répond `False` sinon, sans rien calculer.
+- **À savoir** : changer les réglages Argon2 rendra les anciens tokens invalides. Voir D-031.

@@ -25,6 +25,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-07 | `refactor/routes-visage` | Regrouper les trois blocs d'erreurs identiques de `face.py` (339 lignes, plafond 300), activer `BLE001` | Moins de 300 lignes, contrat HTTP inchangé | À faire |
 | T-08 | `fix/secrets-obligatoires` | Refuser de démarrer hors développement sans secrets (E-004) | Démarrage refusé, prouvé par un test | Fait |
 | T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
+| T-10 | `fix/cout-token` | Refuser les tokens dont les réglages Argon2 ne sont pas les nôtres (E-009) | Un token piégé est refusé sans calcul, prouvé par un test | Fait |
 
 ## Modules suivants
 - **Module 2, visage** : appliquer D-002 et D-008.
@@ -51,3 +52,5 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : T-09 terminée. `/health` répond en 0,8 s au pire pendant 6 analyses simultanées. 6 nouveaux tests, 222 verts au total, 1 échec attendu (E-001), 14 requêtes hurl vertes, réponses de l'API inchangées sur 36 cas.
 - **26/12/2026** : T-02, banc d'essai prêt. 4 moteurs libres, vérifiés sur 6 pages artificielles, qui ne servent pas à choisir. Une correction des chiffres (`s00` relu 500) fait gagner 8 à 10 points sur ces pages. Reste à faire : les vraies photos, 5 pour un premier essai, 20 à 30 pour trancher D-007. Seuils D-029 à valider. 38 nouveaux tests, 260 verts au total, 1 échec attendu (E-001), 14 requêtes hurl vertes.
 - **26/12/2026** : seuils D-029 validés (95 % et 80 %). T-02 attend les vraies photos.
+- **26/12/2026** : plan de T-07 écrit, en attente de validation. Faille E-009 trouvée en le préparant, d'où T-10.
+- **26/12/2026** : T-10 terminée. Tokens piégés refusés sans calcul. 9 nouveaux tests vus en échec avant, 269 verts au total, 1 échec attendu (E-001), 15 requêtes hurl vertes, réponses de l'API inchangées sur 36 cas.
