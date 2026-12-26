@@ -307,3 +307,12 @@
 - **Parcours** : étapes franchies et point d'abandon, par appareil. L'API voit ses propres étapes ; les écrans devront être signalés par l'application. Jamais de nom, montant, photo, âge ni genre. Durée de conservation à fixer.
 - **Limite** : un appareil n'est pas une personne. Un téléphone partagé demande des comptes (F-07).
 - **À corriger en même temps** : les journaux écrivent aujourd'hui l'âge et le genre estimés. Reliés à un appareil, ils décriraient une personne.
+
+## D-038 : Forme et durée de vie du numéro d'appareil
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-12 phase 2), précise D-037
+- **Forme** : `a1.<hasard>.<signature>`. `a1` est la version, pour pouvoir changer de format un jour.
+- **Clé** : tirée de `VISION_SECRET_PART1`. Changer ce secret rend tous les numéros faux : chaque application en redemande un, sans perte de donnée.
+- **Pas de date de fin, pas de blocage individuel** : l'API ne garde aucune liste. À revoir quand il y aura une base de données (T-05).
+- **`POST /appareils` accepte un numéro faux** : sinon une application au numéro périmé resterait bloquée.
+- **Réinstaller l'application donne un nouveau numéro** : le suivi repart de zéro, et c'est voulu pour la vie privée.

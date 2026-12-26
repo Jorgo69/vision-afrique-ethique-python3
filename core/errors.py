@@ -4,7 +4,7 @@ Chaque erreur a un code unique et un message clair.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 23:11
+@ Modified time: Samedi 26 Décembre 2026 23:28
 """
 
 from enum import Enum
@@ -35,6 +35,9 @@ class ErrorCode(str, Enum):
     # Erreurs de validation (422)
     MISSING_IMAGE = "MISSING_IMAGE"
     MISSING_TOKEN = "MISSING_TOKEN"
+
+    # Appareil (401)
+    INVALID_DEVICE_ID = "INVALID_DEVICE_ID"
 
     # Envois massifs (429 et 503)
     TOO_MANY_REQUESTS = "TOO_MANY_REQUESTS"
@@ -143,6 +146,11 @@ ERROR_MESSAGES = {
     ErrorCode.MISSING_TOKEN: {
         "message": "Token de référence manquant",
         "details": "Vous devez fournir un token dans le champ 'token_reference' de la requête."
+    },
+
+    ErrorCode.INVALID_DEVICE_ID: {
+        "message": "Numéro d'appareil invalide",
+        "details": "Demandez un nouveau numéro avec POST /appareils, puis envoyez-le dans l'en-tête X-Device-ID."
     },
 
     ErrorCode.TOO_MANY_REQUESTS: {

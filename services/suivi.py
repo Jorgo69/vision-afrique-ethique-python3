@@ -15,7 +15,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from core.errors import ErrorCode, get_error_response
-from core.logger import numero_demande, setup_logger
+from core.logger import appareil_courant, numero_demande, setup_logger
 from services.debit import CHEMINS_LIBRES
 
 logger = setup_logger(__name__)
@@ -47,6 +47,8 @@ class Suivi:
 
         numero = str(uuid.uuid4())
         numero_demande.set(numero)
+        # Repartir de zéro : une connexion gardée ouverte peut servir à un autre appareil
+        appareil_courant.set(None)
         debut = time.perf_counter()
         statut: int | None = None
         code: str | None = None

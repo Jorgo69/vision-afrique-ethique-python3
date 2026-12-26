@@ -22,6 +22,7 @@ hurl --test --jobs 1 --file-root . --max-time 120 --variable base_url=http://loc
 | `sante.hurl` | `/` et `/health` | Ibra Le Jorgo | 26/12/2026 |
 | `visage.hurl` | Parcours complet avec le vrai modèle | Ibra Le Jorgo | 26/12/2026 |
 | `attaques.hurl` | Entrées hostiles | Ibra Le Jorgo | 26/12/2026 |
+| `appareil.hurl` | Numéro d'appareil | Ibra Le Jorgo | 26/12/2026 |
 | `vitesse.hurl` | Débit limité | Ibra Le Jorgo | 26/12/2026 |
 
 **Historique** : 26/12/2026, création (T-01, phase 3).

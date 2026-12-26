@@ -16,6 +16,7 @@
 | `face_extractor.py` | Chargement du modèle et analyse d'un visage | Ibra Le Jorgo | 11/2025 |
 | `execution.py` | Calculs lourds hors de la boucle d'événements, file d'attente limitée | Ibra Le Jorgo | 26/12/2026 |
 | `suivi.py` | Numéro de demande et ligne de fin dans les journaux | Ibra Le Jorgo | 26/12/2026 |
+| `appareil.py` | Crée, signe et vérifie un numéro d'appareil | Ibra Le Jorgo | 26/12/2026 |
 | `debit.py` | Demandes par minute et par adresse | Ibra Le Jorgo | 26/12/2026 |
 | `taille_requete.py` | Coupe un envoi trop gros pendant la réception | Ibra Le Jorgo | 26/12/2026 |
 | `controle_image.py` | Vrai format, dimensions, passes et blocs, sans ouvrir l'image | Ibra Le Jorgo | 26/12/2026 |
@@ -26,4 +27,4 @@
 
 26/12/2026, protection contre les fichiers piégés (T-11).
 
-**Décisions** : D-005, D-034, D-035, D-036 et D-037 dans `DECISIONS.md`.
+**Décisions** : D-005, D-034, D-035, D-036, D-037 et D-038 dans `DECISIONS.md`.

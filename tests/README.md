@@ -37,6 +37,7 @@ venv/bin/python -m ruff check               # qualité du code
 | `test_copie_propre.py` | Copie sans métadonnées, réduction | Ibra Le Jorgo | 26/12/2026 |
 | `test_debit.py` | Débit par adresse et file d'attente | Ibra Le Jorgo | 26/12/2026 |
 | `test_suivi.py` | Numéro de demande, journaux sans donnée personnelle | Ibra Le Jorgo | 26/12/2026 |
+| `test_appareil.py` | Numéro d'appareil signé et falsifications | Ibra Le Jorgo | 26/12/2026 |
 | `pieges.py` | Fabrique les fichiers piégés | Ibra Le Jorgo | 26/12/2026 |
 | `cahier/` | Tests du module cahier | Ibra Le Jorgo | 26/12/2026 |
 | `bancs/` | Tests des mesures des bancs d'essai | Ibra Le Jorgo | 26/12/2026 |

@@ -111,6 +111,7 @@ async def test_ligne_de_fin_utile(client, lignes):
         "niveau": "INFO",
         "source": "services.suivi",
         "demande": reponse.headers[ENTETE],
+        "appareil": None,
         "message": "Demande terminée",
         "methode": "POST",
         "route": "/face/extract",

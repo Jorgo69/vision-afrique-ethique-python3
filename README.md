@@ -196,6 +196,7 @@ Toutes les erreurs suivent ce format :
 | `TOO_MANY_REQUESTS` | Plus de 30 demandes par minute |
 | `SERVER_BUSY` | Trop d'analyses en attente |
 | `INTERNAL_ERROR` | Erreur inattendue |
+| `INVALID_DEVICE_ID` | Numéro d'appareil faux, à redemander |
 
 📖 [Documentation complète des erreurs](./docs/api/API.md#codes-derreur)
 

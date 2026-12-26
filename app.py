@@ -3,7 +3,7 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 23:11
+@ Modified time: Samedi 26 Décembre 2026 23:28
 """
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -14,11 +14,12 @@ from fastapi.openapi.utils import get_openapi
 
 # Import du routeur et du texte de présentation
 from api.description import DESCRIPTION
-from api.endpoints import face
+from api.endpoints import appareil, face
 
 # Import de la configuration et du logger
 from core.config import settings
 from core.logger import setup_logger
+from services.appareil import ControleAppareil
 from services.debit import Debit, LimiteDebit
 from services.face_extractor import preload_model
 from services.suivi import Suivi
@@ -147,6 +148,10 @@ app = FaceAuthAPI(
             "description": "Endpoints de vérification du statut de l'API"
         },
         {
+            "name": "Appareils",
+            "description": "Numéro qui distingue deux appareils derrière la même adresse"
+        },
+        {
             "name": "Extraction",
             "description": "Extraction de features biométriques (âge, genre, embedding) et génération de tokens sécurisés"
         }
@@ -156,7 +161,10 @@ app = FaceAuthAPI(
 # Couper les envois énormes avant de les lire : 1 Mo de marge pour l'enveloppe du formulaire
 app.add_middleware(LimiteTaille, maximum=face.MAX_IMAGE_SIZE + 1024 * 1024)
 
-# Ajouté après la taille, donc consulté avant : une adresse bloquée ne fait rien lire
+# Un numéro d'appareil faux est refusé sans lire le contenu
+app.add_middleware(ControleAppareil)
+
+# Ajouté après les deux autres, donc consulté avant : une adresse bloquée ne fait rien lire
 debit = Debit(settings.DEBIT_PAR_MINUTE)
 app.add_middleware(LimiteDebit, debit=debit)
 
@@ -165,6 +173,7 @@ app.add_middleware(Suivi)
 
 # Inclusion des routes
 app.include_router(face.router)
+app.include_router(appareil.router)
 
 
 # --- ROUTES DE SANTÉ ---

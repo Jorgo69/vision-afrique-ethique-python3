@@ -68,6 +68,21 @@ Content-Type: multipart/form-data
 
 Chaque réponse, même en erreur, porte un en-tête `X-Request-ID`. Gardez-le pour signaler un problème : il permet de retrouver la demande dans les journaux. L'API le crée toujours elle-même et ignore celui que vous envoyez.
 
+### Numéro d'Appareil
+
+Il distingue deux appareils derrière la même adresse. L'en-tête est facultatif.
+
+1. Au premier lancement, l'application appelle `POST /appareils` et garde le `device_id` reçu.
+2. Elle l'envoie ensuite dans `X-Device-ID` à chaque appel.
+3. Si elle reçoit 401 `INVALID_DEVICE_ID`, elle recommence à l'étape 1.
+
+```bash
+curl -X POST http://localhost:8000/appareils
+curl -X POST http://localhost:8000/face/extract -H "X-Device-ID: a1..." -F "image=@photo.jpg"
+```
+
+Ce numéro n'est pas un mot de passe et ne donne accès à rien. Il ne contient aucune information sur le téléphone.
+
 ---
 
 ## Endpoints
@@ -597,6 +612,14 @@ Erreur serveur : impossible de créer le token cryptographique.
 ##### `INTERNAL_ERROR`
 
 **Message :** "Erreur inattendue". Réessayez, puis signalez le problème avec le `X-Request-ID` de la réponse.
+
+---
+
+#### Appareil (401)
+
+##### `INVALID_DEVICE_ID`
+
+**Message :** "Numéro d'appareil invalide". Demandez-en un nouveau avec `POST /appareils`.
 
 ---
 

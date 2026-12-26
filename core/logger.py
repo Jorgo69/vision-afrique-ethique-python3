@@ -3,7 +3,7 @@ Journaux de l'API : une ligne JSON par événement, avec le numéro de la demand
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 23:11
+@ Modified time: Samedi 26 Décembre 2026 23:28
 """
 import json
 import logging
@@ -16,6 +16,8 @@ from core.config import settings
 
 # Numéro de la demande en cours. Chaque demande a le sien, même quand plusieurs avancent en même temps.
 numero_demande: ContextVar[str | None] = ContextVar("numero_demande", default=None)
+# Forme courte du numéro d'appareil, jamais le numéro lui-même : un journal ne doit pas permettre de le copier
+appareil_courant: ContextVar[str | None] = ContextVar("appareil_courant", default=None)
 
 
 class FormatJson(logging.Formatter):
@@ -37,6 +39,7 @@ class FormatJson(logging.Formatter):
             "niveau": record.levelname,
             "source": record.name,
             "demande": numero_demande.get(),
+            "appareil": appareil_courant.get(),
             "message": record.getMessage(),
             **getattr(record, "champs", {}),
         }
