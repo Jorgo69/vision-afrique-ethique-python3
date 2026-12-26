@@ -231,7 +231,7 @@
 
 ## D-029 : Seuils pour décider après les vraies photos
 - **Date** : 26/12/2026
-- **Statut** : Proposée, à valider avant de voir les résultats
+- **Statut** : Acceptée le 26/12/2026, avant tout résultat sur de vraies photos
 - **Quoi**, sur les montants exacts après correction :
   - 95 % ou plus : on construit T-04 comme prévu.
   - De 80 à 95 % : on construit, et chaque montant est confirmé par le commerçant.
