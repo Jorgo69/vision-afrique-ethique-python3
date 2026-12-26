@@ -35,6 +35,7 @@ venv/bin/python -m ruff check               # qualité du code
 | `test_health.py` | `/` et `/health` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
 | `test_envois_pieges.py` | Images géantes, faux formats, envois énormes sur un vrai serveur | Ibra Le Jorgo | 26/12/2026 |
 | `test_copie_propre.py` | Copie sans métadonnées, réduction | Ibra Le Jorgo | 26/12/2026 |
+| `test_debit.py` | Débit par adresse et file d'attente | Ibra Le Jorgo | 26/12/2026 |
 | `pieges.py` | Fabrique les fichiers piégés | Ibra Le Jorgo | 26/12/2026 |
 | `cahier/` | Tests du module cahier | Ibra Le Jorgo | 26/12/2026 |
 | `bancs/` | Tests des mesures des bancs d'essai | Ibra Le Jorgo | 26/12/2026 |

@@ -62,7 +62,7 @@ cp .env.example .env
 # et refuse les secrets d'exemple quand ENVIRONMENT=production
 
 # 5. Lancer l'API
-uvicorn app:app --reload
+uvicorn app:app --reload --no-proxy-headers
 ```
 
 🎉 **L'API tourne maintenant sur http://localhost:8000**
@@ -193,6 +193,8 @@ Toutes les erreurs suivent ce format :
 | `INVALID_TOKEN_FORMAT` | Token mal formé |
 | `TOKEN_VERIFICATION_FAILED` | Pas de correspondance |
 | `MODEL_NOT_LOADED` | Modèle non initialisé |
+| `TOO_MANY_REQUESTS` | Plus de 30 demandes par minute |
+| `SERVER_BUSY` | Trop d'analyses en attente |
 
 📖 [Documentation complète des erreurs](./docs/api/API.md#codes-derreur)
 
@@ -253,11 +255,11 @@ docker run -p 8000:8000 \
 ✅ **Hachage Argon2id** des empreintes dans `/face/tokenize`
 ✅ **Images non conservées** après traitement
 ✅ **Validation stricte** : taille, format, dimensions
+✅ **Envois limités** : 30 demandes par minute et par adresse, 20 analyses en attente
 ✅ **Secrets obligatoires** : démarrage refusé s'ils sont absents, faibles ou publics
 
 ### Ce qui Manque
 
-❌ **Limite de débit** : aucune protection contre les envois massifs
 ❌ **Authentification** : l'API est ouverte à tous
 ❌ **Détection de vivacité** : une photo imprimée n'est pas détectée
 

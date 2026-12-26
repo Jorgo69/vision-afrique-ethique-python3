@@ -1,6 +1,6 @@
 ---
 objective: "Un envoi piégé ou massif est refusé avant de coûter de la mémoire ou du calcul, et les dépendances web n'ont plus de faille connue corrigeable."
-status: in-progress
+status: implemented
 ---
 
 # Plan: T-11 Bloquer les envois piégés et massifs

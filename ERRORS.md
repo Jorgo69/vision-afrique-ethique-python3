@@ -48,6 +48,7 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Mesure après correction** : 6 analyses lancées ensemble, `/health` répond en 0,8 s au pire et les 6 aboutissent.
 - **Trouvé en chemin** : plusieurs premières demandes pouvaient charger le modèle plusieurs fois. Un verrou l'empêche.
 - **Reste à faire** : la file d'attente n'a pas de limite, donc des envois massifs peuvent remplir la mémoire. Prévu en T-06 (F-08).
+- **Fait le 26/12/2026 (T-11 phase 3)** : 20 demandes en attente au plus, 503 au-delà.
 - **Statut** : corrigé (T-09)
 
 ## E-006 : une partie du second secret est lisible dans chaque token
@@ -116,3 +117,9 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Correction** : 30 passes au plus (une photo normale en a une dizaine) et 1 000 blocs au plus. Le même fichier est refusé en 0,03 s.
 - **Aussi corrigé** : un fichier rempli de blocs vides occupait Pillow près de 4 s. Il est refusé en 0,24 s.
 - **Trouvé par** : mesure faite avant d'écrire la correction de E-011.
+
+## E-015 : l'adresse de l'appelant pouvait être inventée
+- **Date** : 26/12/2026
+- **Statut** : Corrigé le 26/12/2026 (T-11 phase 3), jamais livré
+- **Constat** : lancé sans option, uvicorn remplace l'adresse d'un appelant local par celle écrite dans `X-Forwarded-For`. La limite de débit se contournait en changeant cet en-tête, sans que notre code le lise.
+- **Correction** : `--no-proxy-headers` au lancement (Dockerfile, README, tests). Un test vérifie sa présence dans le Dockerfile.

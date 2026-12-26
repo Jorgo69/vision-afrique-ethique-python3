@@ -284,3 +284,14 @@
 - **WebP 50 écarté pour le visage** : l'empreinte change (similarité 0,96), donc `/face/match` échouerait (E-001).
 - **Couleurs** : le profil de couleur est supprimé sans conversion, donc une photo de téléphone récent peut paraître un peu plus terne. Sans effet attendu sur la lecture des montants, à vérifier sur de vraies photos.
 - **Réglage de départ** : WebP 50, dimensions gardées, à confirmer en T-02.
+
+## D-036 : Limites contre les envois massifs
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-11, F-08)
+- **Débit** : 30 demandes par minute et par adresse, puis 429. Refusé avant de lire le contenu. Tout est compté sauf `/` et `/health`, donc une nouvelle route est protégée d'office.
+- **File** : une analyse en cours et 20 en attente, puis 503. Une demande garde sa place jusqu'au bout, donc une demande acceptée n'est jamais abandonnée en route.
+- **IPv6** : un réseau /64 compte pour un seul appelant, car un abonné en reçoit un entier.
+- **Compteurs en mémoire** (`limits`, MIT) : remis à zéro au redémarrage, et propres à chaque processus. Il faudra un stockage commun pour plusieurs serveurs.
+- **Limite connue 1** : une seule adresse peut encore remplir la file, car 30 dépasse 21. Mesuré : 45 envois d'un coup occupent la file 17 s.
+- **Limite connue 2** : des commerçants derrière la même adresse (Wi-Fi partagé, certains réseaux mobiles) partagent les 30 demandes. Une limite par compte règlera les deux (F-07).
+- **À prévoir à la mise en ligne** : derrière un proxy, tout le monde aurait l'adresse du proxy. Il faudra alors déclarer ce proxy, et lui seul, comme fiable.

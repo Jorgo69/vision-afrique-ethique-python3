@@ -6,7 +6,7 @@ rapides (`-m "not modele"`) ne chargent jamais le modèle.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 12:46
+@ Modified time: Samedi 26 Décembre 2026 22:05
 """
 import os
 from collections.abc import AsyncIterator
@@ -51,6 +51,15 @@ def interdire_modele_aux_tests_rapides(
         raise RuntimeError("Test sans marqueur 'modele' : chargement du modèle interdit")
 
     monkeypatch.setattr("services.face_extractor._get_model", refuser)
+
+
+@pytest.fixture(autouse=True)
+def compteur_de_debit_neuf(request: pytest.FixtureRequest) -> None:
+    """Remet le débit à zéro : tous les tests viennent de la même adresse et se bloqueraient entre eux."""
+    if "client" in request.fixturenames:
+        from app import debit
+
+        debit.vider()
 
 
 # ============================================

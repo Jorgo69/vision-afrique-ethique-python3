@@ -37,6 +37,9 @@ numpy==1.26.4
 # Argon2 : Algorithme de hachage sécurisé pour les tokens biométriques
 argon2-cffi==23.1.0
 
+# Limits : Compteur de demandes par adresse, en mémoire (F-08)
+limits==5.8.0
+
 # ============================================
 # CONFIGURATION & VALIDATION
 # ============================================

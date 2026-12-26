@@ -26,7 +26,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-08 | `fix/secrets-obligatoires` | Refuser de démarrer hors développement sans secrets (E-004) | Démarrage refusé, prouvé par un test | Fait |
 | T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
 | T-10 | `fix/cout-token` | Refuser les tokens dont les réglages Argon2 ne sont pas les nôtres (E-009) | Un token piégé est refusé sans calcul, prouvé par un test | Fait |
-| T-11 | `fix/envois-pieges` | Partie de T-06 qui n'attend pas les photos : dépendances web, images et envois piégés, limites de débit (F-06, F-08) | Chaque attaque est refusée avant de coûter, prouvé par un test | En cours : phases 1 et 2 faites |
+| T-11 | `fix/envois-pieges` | Partie de T-06 qui n'attend pas les photos : dépendances web, images et envois piégés, limites de débit (F-06, F-08) | Chaque attaque est refusée avant de coûter, prouvé par un test | Fait |
 
 ## Modules suivants
 - **Module 2, visage** : appliquer D-002 et D-008.
@@ -59,3 +59,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : plan de T-11 écrit, en attente de validation. T-06 garde F-01, F-02, F-03, F-05 et F-07, après T-05. Trouvés en le préparant : E-010, E-011 et E-012. Rappel : rien n'est en ligne, aucun token existant à ménager.
 - **26/12/2026** : T-11 phase 1 terminée. 18 failles connues écartées, essai fait d'abord dans un environnement séparé. 284 tests verts, 1 échec attendu (E-001), 15 requêtes hurl vertes. Trouvé en chemin : E-013. Ajouté à la phase 2 sur demande : nettoyage et compression des images.
 - **26/12/2026** : T-11 phase 2 terminée. Images géantes, passes répétées, faux formats et envois énormes refusés avant de coûter ; copie propre et réduction prêtes pour T-05. 41 nouveaux tests, 325 verts au total, 1 échec attendu (E-001), 18 requêtes hurl vertes, 17 erreurs volontaires sur 17 attrapées. Sur 36 réponses comparées, seul changement voulu : une vraie image au mauvais type annoncé est acceptée. Trouvé et corrigé en chemin : E-014.
+- **26/12/2026** : T-11 terminée. Débit limité à 30 demandes par minute et par adresse, file limitée à 20 en attente. 18 nouveaux tests, 343 verts au total, 1 échec attendu (E-001), 50 requêtes hurl vertes, 12 erreurs volontaires sur 12 attrapées, 36 réponses inchangées. Charge réelle de 45 envois simultanés : 21 traités, 9 refusés en 503, 15 en 429, `/health` en 0,8 s au pire. E-015 trouvé et corrigé en chemin. Reste ouvert : E-013 (Docker).

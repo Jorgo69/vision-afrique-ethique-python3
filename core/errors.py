@@ -4,7 +4,7 @@ Chaque erreur a un code unique et un message clair.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 21:37
+@ Modified time: Samedi 26 Décembre 2026 22:06
 """
 
 from enum import Enum
@@ -34,6 +34,10 @@ class ErrorCode(str, Enum):
     # Erreurs de validation (422)
     MISSING_IMAGE = "MISSING_IMAGE"
     MISSING_TOKEN = "MISSING_TOKEN"
+
+    # Envois massifs (429 et 503)
+    TOO_MANY_REQUESTS = "TOO_MANY_REQUESTS"
+    SERVER_BUSY = "SERVER_BUSY"
 
 
 class APIError:
@@ -133,6 +137,16 @@ ERROR_MESSAGES = {
     ErrorCode.MISSING_TOKEN: {
         "message": "Token de référence manquant",
         "details": "Vous devez fournir un token dans le champ 'token_reference' de la requête."
+    },
+
+    ErrorCode.TOO_MANY_REQUESTS: {
+        "message": "Trop de demandes",
+        "details": "Attendez le nombre de secondes indiqué par l'en-tête Retry-After avant de réessayer."
+    },
+
+    ErrorCode.SERVER_BUSY: {
+        "message": "Service occupé",
+        "details": "Trop d'analyses sont déjà en attente. Réessayez après le délai indiqué par l'en-tête Retry-After."
     }
 }
 

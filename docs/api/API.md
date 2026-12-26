@@ -60,7 +60,9 @@ Content-Type: multipart/form-data
 | Taille max image | 10 MB |
 | Formats acceptés | JPEG, PNG, WebP |
 | Dimensions minimales | 200x200 pixels |
-| Limite de débit | Aucune pour l'instant |
+| Dimensions maximales | 50 mégapixels |
+| Limite de débit | 30 demandes par minute et par adresse (`DEBIT_PAR_MINUTE`) |
+| File d'attente | 20 analyses (`ANALYSES_EN_ATTENTE`) |
 
 ---
 
@@ -588,6 +590,20 @@ Erreur serveur : impossible de créer le token cryptographique.
 
 ---
 
+#### Envois Massifs (429, 503)
+
+Ces deux réponses portent un en-tête `Retry-After` : le nombre de secondes à attendre avant de réessayer.
+
+##### `TOO_MANY_REQUESTS` (429)
+
+**Message :** "Trop de demandes". Plus de 30 demandes en une minute depuis la même adresse.
+
+##### `SERVER_BUSY` (503)
+
+**Message :** "Service occupé". Trop d'analyses sont déjà en attente.
+
+---
+
 ## Exemples d'Intégration
 
 ### Scénario 1 : Authentification Biométrique (cible, inutilisable tant que E-001 est ouvert)
@@ -694,10 +710,9 @@ function AgeVerification() {
 
 | Limite | Valeur | Notes |
 |--------|--------|-------|
-| Requêtes/seconde | 10 | Par IP |
+| Demandes par minute | 30 | Par adresse, sauf `/` et `/health` |
 | Taille max image | 10 MB | Compresser si nécessaire |
-| Timeout | 30s | Pour traitement |
-| Concurrence max | 100 | Connexions simultanées |
+| Analyses en attente | 20 | Au-delà : 503 `SERVER_BUSY` |
 
 ---
 
