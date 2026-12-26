@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # --- Chargement du modèle au premier appel (True) ou au démarrage (False) ---
     LAZY_LOAD_MODEL: bool = True
 
+    # --- Analyses d'image menées en même temps ; les suivantes attendent (E-005) ---
+    ANALYSES_SIMULTANEES: int = Field(default=1, ge=1, le=8)
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

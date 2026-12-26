@@ -7,6 +7,7 @@ OPTIMISÉ POUR RENDER: Lazy loading du modèle pour économiser la RAM au démar
 @ Modified time: Samedi 26 Décembre 2026 13:01
 """
 
+import threading
 from typing import Protocol, TypedDict
 
 import cv2
@@ -51,6 +52,8 @@ class Caracteristiques(TypedDict):
 # Variable globale pour l'instance du modèle
 # Le modèle n'est chargé qu'à la première utilisation (lazy loading)
 INSIGHTFACE_MODEL: ModeleVisage | None = None
+# Empêche deux chargements simultanés, soit environ 400 Mo chacun
+_VERROU_MODELE = threading.Lock()
 
 # Constantes de configuration
 MODEL_NAME = settings.MODEL_NAME
@@ -75,30 +78,36 @@ def _get_model() -> ModeleVisage:
     if INSIGHTFACE_MODEL is not None:
         return INSIGHTFACE_MODEL
 
-    # ⏳ Première utilisation: chargement du modèle
-    logger.info("⏳ Démarrage : Chargement du modèle InsightFace...")
+    # Plusieurs premières demandes peuvent arriver ensemble : une seule charge, les autres attendent
+    with _VERROU_MODELE:
+        # Revérifier : le modèle a pu être chargé pendant l'attente
+        if INSIGHTFACE_MODEL is not None:
+            return INSIGHTFACE_MODEL
 
-    try:
-        # Initialisation et préparation du modèle
-        analyse = insightface.app.FaceAnalysis(
-            name=MODEL_NAME,
-            allowed_modules=ALLOWED_MODULES
-        )
+        # ⏳ Première utilisation: chargement du modèle
+        logger.info("⏳ Démarrage : Chargement du modèle InsightFace...")
 
-        # Préparation: téléchargement des poids et initialisation
-        # ctx_id=-1 force CPU (pas de GPU)
-        # det_size=(640, 640) pour détection optimale
-        analyse.prepare(ctx_id=CONTEXT_ID, det_size=(640, 640))
+        try:
+            # Initialisation et préparation du modèle
+            analyse = insightface.app.FaceAnalysis(
+                name=MODEL_NAME,
+                allowed_modules=ALLOWED_MODULES
+            )
 
-        logger.info("✅ Modèle InsightFace chargé avec succès.")
-        modele: ModeleVisage = analyse
-        # Publier le modèle seulement une fois prêt
-        INSIGHTFACE_MODEL = modele
-        return modele
+            # Préparation: téléchargement des poids et initialisation
+            # ctx_id=-1 force CPU (pas de GPU)
+            # det_size=(640, 640) pour détection optimale
+            analyse.prepare(ctx_id=CONTEXT_ID, det_size=(640, 640))
 
-    except Exception as e:
-        logger.error(f"❌ Erreur critique lors du chargement du modèle : {e}")
-        raise RuntimeError(f"Échec du chargement du modèle InsightFace: {e!s}") from e
+            logger.info("✅ Modèle InsightFace chargé avec succès.")
+            modele: ModeleVisage = analyse
+            # Publier le modèle seulement une fois prêt
+            INSIGHTFACE_MODEL = modele
+            return modele
+
+        except Exception as e:
+            logger.error(f"❌ Erreur critique lors du chargement du modèle : {e}")
+            raise RuntimeError(f"Échec du chargement du modèle InsightFace: {e!s}") from e
 
 
 def extract_features_from_image(image_bytes: bytes) -> Caracteristiques | None:

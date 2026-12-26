@@ -24,7 +24,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | À faire |
 | T-07 | `refactor/routes-visage` | Regrouper les trois blocs d'erreurs identiques de `face.py` (339 lignes, plafond 300), activer `BLE001` | Moins de 300 lignes, contrat HTTP inchangé | À faire |
 | T-08 | `fix/secrets-obligatoires` | Refuser de démarrer hors développement sans secrets (E-004) | Démarrage refusé, prouvé par un test | Fait |
-| T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | À faire |
+| T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
 
 ## Modules suivants
 - **Module 2, visage** : appliquer D-002 et D-008.
@@ -48,3 +48,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : T-03 phase 2 terminée (lignes, cohérence, suggestions). 100 tests pour le cahier, 49 anciens verts, 1 échec attendu (E-001). Couverture du domaine 100 %. 11 bugs volontaires sur 11 attrapés, 4 000 exemples par propriété sans contre-exemple. Défaut E-007 trouvé et corrigé avant livraison. À confirmer : M-13 et D-019.
 - **26/12/2026** : T-03 terminée (page, validation, journal). 148 tests pour le cahier, 49 anciens verts, 1 échec attendu (E-001). Couverture du domaine 100 %, 13 nouveaux bugs volontaires sur 13 attrapés. E-008 trouvé et corrigé. À confirmer sur de vrais cahiers : M-12, D-019, D-024.
 - **26/12/2026** : T-08 terminée. Démarrage refusé sans secrets sûrs, vérifié sur l'API réelle. 19 nouveaux tests, 216 verts au total, 1 échec attendu (E-001), 14 requêtes hurl vertes.
+- **26/12/2026** : T-09 terminée. `/health` répond en 0,8 s au pire pendant 6 analyses simultanées. 6 nouveaux tests, 222 verts au total, 1 échec attendu (E-001), 14 requêtes hurl vertes, réponses de l'API inchangées sur 36 cas.

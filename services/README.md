@@ -14,6 +14,7 @@
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
 | `face_extractor.py` | Chargement du modèle et analyse d'un visage | Ibra Le Jorgo | 11/2025 |
+| `execution.py` | Calculs lourds hors de la boucle d'événements | Ibra Le Jorgo | 26/12/2026 |
 | `face_extractor copy.py` | Ancienne copie, conservée, hors vérifications | Ibra Le Jorgo | 11/2025 |
 
 **Historique** : 26/12/2026, typage strict. insightface n'étant pas typé, `Visage` et `ModeleVisage` fixent ce qu'on en attend.
