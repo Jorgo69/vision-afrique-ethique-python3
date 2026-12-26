@@ -44,7 +44,11 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Cause** : routes `async` qui lancent un calcul long directement dans la boucle d'événements.
 - **Risque** : une seule personne peut bloquer tous les autres utilisateurs. L'OCR du cahier aurait le même défaut.
 - **Correction prévue** : exécuter le calcul hors de la boucle, avec un nombre d'analyses simultanées limité (T-09).
-- **Statut** : ouvert
+- **Correction (26/12/2026)** : analyse et hachage exécutés dans un fil séparé, un seul à la fois par défaut (`ANALYSES_SIMULTANEES`).
+- **Mesure après correction** : 6 analyses lancées ensemble, `/health` répond en 0,8 s au pire et les 6 aboutissent.
+- **Trouvé en chemin** : plusieurs premières demandes pouvaient charger le modèle plusieurs fois. Un verrou l'empêche.
+- **Reste à faire** : la file d'attente n'a pas de limite, donc des envois massifs peuvent remplir la mémoire. Prévu en T-06 (F-08).
+- **Statut** : corrigé (T-09)
 
 ## E-006 : une partie du second secret est lisible dans chaque token
 - **Constat (26/12/2026)** : les 16 premiers caractères de `VISION_SECRET_PART2` servent de sel, et Argon2 écrit le sel en clair (base64) dans le token.

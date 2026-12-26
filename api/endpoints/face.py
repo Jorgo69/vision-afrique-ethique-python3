@@ -12,6 +12,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from core.errors import ErrorCode, get_error_response
 from core.models import FaceExtractionResponse, MatchResponse, TokenizeResponse
 from security import hash_embedding, verify_token
+from services.execution import hors_boucle
 from services.face_extractor import extract_features_from_image
 
 # Limites de sécurité
@@ -94,7 +95,7 @@ async def extract_features(
 
     try:
         # Appel du service d'extraction
-        features = extract_features_from_image(image_bytes)
+        features = await hors_boucle(extract_features_from_image, image_bytes)
 
     except RuntimeError as e:
         # Erreur de modèle non chargé
@@ -174,7 +175,7 @@ async def tokenize_face(
 
     try:
         # Extraction des features
-        features = extract_features_from_image(image_bytes)
+        features = await hors_boucle(extract_features_from_image, image_bytes)
 
     except RuntimeError as e:
         raise HTTPException(
@@ -218,7 +219,7 @@ async def tokenize_face(
     embedding_brut = features["embedding"]
 
     try:
-        security_token = hash_embedding(embedding_brut)
+        security_token = await hors_boucle(hash_embedding, embedding_brut)
 
     except RuntimeError as e:
         raise HTTPException(
@@ -272,7 +273,7 @@ async def match_face_token(
 
     try:
         # Extraction des features
-        features = extract_features_from_image(image_bytes)
+        features = await hors_boucle(extract_features_from_image, image_bytes)
 
     except RuntimeError as e:
         raise HTTPException(
@@ -316,7 +317,7 @@ async def match_face_token(
     embedding_brut_actuel = features["embedding"]
 
     try:
-        is_match = verify_token(embedding_brut_actuel, token_reference)
+        is_match = await hors_boucle(verify_token, embedding_brut_actuel, token_reference)
 
     except Exception as e:
         raise HTTPException(

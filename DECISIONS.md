@@ -200,3 +200,11 @@
 - **Écarté** : un simple avertissement dans les journaux, car personne ne le lit.
 - **Écarté** : générer un secret au démarrage, car les tokens deviendraient invalides à chaque redémarrage.
 - **Conséquence** : un déploiement sans ses variables d'environnement ne démarre plus. C'est voulu.
+
+## D-027 : Calculs lourds dans un fil séparé, un à la fois
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-09)
+- **Quoi** : `services/execution.py` fournit `hors_boucle`, à utiliser aussi pour l'OCR du cahier.
+- **Pourquoi un seul à la fois** : une analyse utilise déjà plusieurs cœurs, et chaque analyse de plus consomme de la mémoire.
+- **Écarté pour l'instant** : une file de tâches avec Redis ou Celery. Plus robuste, mais un service de plus à installer et surveiller.
+- **Rouvrir si** : les attentes deviennent longues, ou s'il faut plusieurs serveurs.

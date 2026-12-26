@@ -26,6 +26,7 @@ venv/bin/python -m ruff check               # qualité du code
 |---|---|---|---|
 | `conftest.py` | Client HTTP, images, chargement du modèle à la demande | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
 | `test_contrat_api.py` | Statuts et codes d'erreur des trois routes, avec un faux modèle | Ibra Le Jorgo | 26/12/2026 |
+| `test_analyse_non_bloquante.py` | L'API répond pendant une analyse | Ibra Le Jorgo | 26/12/2026 |
 | `test_config.py` | Secrets obligatoires, démarrage refusé sinon | Ibra Le Jorgo | 26/12/2026 |
 | `test_security.py` | Hachage et vérification des tokens | Ibra Le Jorgo | 26/12/2026 |
 | `test_extraction.py` | `/face/extract` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
