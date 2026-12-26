@@ -4,7 +4,7 @@ Gestion d'erreurs améliorée avec codes standardisés.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 13:01
+@ Modified time: Samedi 26 Décembre 2026 18:45
 """
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -13,7 +13,7 @@ from core.errors import ErrorCode, get_error_response
 from core.models import FaceExtractionResponse, MatchResponse, TokenizeResponse
 from security import hash_embedding, verify_token
 from services.execution import hors_boucle
-from services.face_extractor import extract_features_from_image
+from services.face_extractor import Caracteristiques, extract_features_from_image
 
 # Limites de sécurité
 MAX_IMAGE_SIZE = 10 * 1024 * 1024  # 10 MB
@@ -66,6 +66,62 @@ async def validate_image(image: UploadFile) -> bytes:
 
 
 # ============================================
+# FONCTION UTILITAIRE : Analyse commune aux trois routes
+# ============================================
+
+async def analyser_image(image: UploadFile) -> Caracteristiques:
+    """
+    Valide puis analyse une image, avec les mêmes codes d'erreur pour toutes les routes.
+
+    Args:
+        image: Fichier envoyé par l'appelant
+
+    Returns:
+        Caracteristiques: L'âge, le genre et l'embedding du visage
+
+    Raises:
+        HTTPException: Si l'image est refusée, l'analyse échoue ou aucun visage n'est trouvé
+    """
+    image_bytes = await validate_image(image)
+
+    try:
+        features = await hors_boucle(extract_features_from_image, image_bytes)
+
+    except RuntimeError as e:
+        # Le service signale ainsi un modèle absent ou une détection en panne
+        raise HTTPException(
+            status_code=500,
+            detail=get_error_response(ErrorCode.MODEL_NOT_LOADED)
+        ) from e
+
+    except ValueError as e:
+        # Le service met le code dans le message : le retrouver pour accuser l'image et non l'API
+        for code in (ErrorCode.IMAGE_CORRUPTED, ErrorCode.IMAGE_TOO_SMALL):
+            if code.value in str(e):
+                raise HTTPException(status_code=400, detail=get_error_response(code)) from e
+        raise HTTPException(
+            status_code=500,
+            detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
+        ) from e
+
+    except Exception as e:
+        # Erreur inattendue : ne rien révéler de sa cause à l'appelant
+        raise HTTPException(
+            status_code=500,
+            detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
+        ) from e
+
+    # Une image valide sans visage n'est pas une panne, mais aucune route ne peut continuer
+    if features is None:
+        raise HTTPException(
+            status_code=400,
+            detail=get_error_response(ErrorCode.NO_FACE_DETECTED)
+        )
+
+    return features
+
+
+# ============================================
 # ROUTE 1 : /extract
 # ============================================
 
@@ -90,53 +146,7 @@ async def extract_features(
     - `MODEL_NOT_LOADED` : Modèle non initialisé
     """
 
-    # Validation de l'image
-    image_bytes = await validate_image(image)
-
-    try:
-        # Appel du service d'extraction
-        features = await hors_boucle(extract_features_from_image, image_bytes)
-
-    except RuntimeError as e:
-        # Erreur de modèle non chargé
-        raise HTTPException(
-            status_code=500,
-            detail=get_error_response(ErrorCode.MODEL_NOT_LOADED)
-        ) from e
-
-    except ValueError as e:
-        # Erreurs de validation d'image
-        error_msg = str(e)
-
-        if "IMAGE_CORRUPTED" in error_msg:
-            raise HTTPException(
-                status_code=400,
-                detail=get_error_response(ErrorCode.IMAGE_CORRUPTED)
-            ) from e
-        elif "IMAGE_TOO_SMALL" in error_msg:
-            raise HTTPException(
-                status_code=400,
-                detail=get_error_response(ErrorCode.IMAGE_TOO_SMALL)
-            ) from e
-        else:
-            raise HTTPException(
-                status_code=500,
-                detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
-            ) from e
-
-    except Exception as e:
-        # Erreur inattendue
-        raise HTTPException(
-            status_code=500,
-            detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
-        ) from e
-
-    # Gestion du cas "aucun visage détecté"
-    if features is None:
-        raise HTTPException(
-            status_code=400,
-            detail=get_error_response(ErrorCode.NO_FACE_DETECTED)
-        )
+    features = await analyser_image(image)
 
     # Retourne les features
     return FaceExtractionResponse(
@@ -170,50 +180,7 @@ async def tokenize_face(
     - `HASHING_FAILED` : Échec de la génération du token
     """
 
-    # Validation de l'image
-    image_bytes = await validate_image(image)
-
-    try:
-        # Extraction des features
-        features = await hors_boucle(extract_features_from_image, image_bytes)
-
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=500,
-            detail=get_error_response(ErrorCode.MODEL_NOT_LOADED)
-        ) from e
-
-    except ValueError as e:
-        error_msg = str(e)
-
-        if "IMAGE_CORRUPTED" in error_msg:
-            raise HTTPException(
-                status_code=400,
-                detail=get_error_response(ErrorCode.IMAGE_CORRUPTED)
-            ) from e
-        elif "IMAGE_TOO_SMALL" in error_msg:
-            raise HTTPException(
-                status_code=400,
-                detail=get_error_response(ErrorCode.IMAGE_TOO_SMALL)
-            ) from e
-        else:
-            raise HTTPException(
-                status_code=500,
-                detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
-            ) from e
-
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
-        ) from e
-
-    # Aucun visage détecté
-    if features is None:
-        raise HTTPException(
-            status_code=400,
-            detail=get_error_response(ErrorCode.NO_FACE_DETECTED)
-        )
+    features = await analyser_image(image)
 
     # Hachage de l'embedding
     embedding_brut = features["embedding"]
@@ -268,50 +235,7 @@ async def match_face_token(
             detail=get_error_response(ErrorCode.INVALID_TOKEN_FORMAT)
         )
 
-    # Validation de l'image
-    image_bytes = await validate_image(image)
-
-    try:
-        # Extraction des features
-        features = await hors_boucle(extract_features_from_image, image_bytes)
-
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=500,
-            detail=get_error_response(ErrorCode.MODEL_NOT_LOADED)
-        ) from e
-
-    except ValueError as e:
-        error_msg = str(e)
-
-        if "IMAGE_CORRUPTED" in error_msg:
-            raise HTTPException(
-                status_code=400,
-                detail=get_error_response(ErrorCode.IMAGE_CORRUPTED)
-            ) from e
-        elif "IMAGE_TOO_SMALL" in error_msg:
-            raise HTTPException(
-                status_code=400,
-                detail=get_error_response(ErrorCode.IMAGE_TOO_SMALL)
-            ) from e
-        else:
-            raise HTTPException(
-                status_code=500,
-                detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
-            ) from e
-
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
-        ) from e
-
-    # Aucun visage détecté
-    if features is None:
-        raise HTTPException(
-            status_code=400,
-            detail=get_error_response(ErrorCode.NO_FACE_DETECTED)
-        )
+    features = await analyser_image(image)
 
     # Vérification du token
     embedding_brut_actuel = features["embedding"]

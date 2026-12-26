@@ -31,7 +31,7 @@ target-version = "py312"
 extend-exclude = ["* copy.py", "api/tests", "collections", "test_errors.py"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "RUF"]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "RUF", "BLE"]
 ignore = [
     "E501",   # longs messages destinés aux utilisateurs
     "RUF001", # accents et émojis voulus dans les textes

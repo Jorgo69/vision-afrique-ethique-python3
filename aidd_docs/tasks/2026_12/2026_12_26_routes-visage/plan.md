@@ -1,6 +1,6 @@
 ---
 objective: "face.py passe sous 300 lignes, une seule fonction traduit les erreurs d'analyse, BLE001 est actif, et aucune réponse de l'API ne change."
-status: pending
+status: implemented
 ---
 
 # Plan: T-07 Regrouper les erreurs des routes visage

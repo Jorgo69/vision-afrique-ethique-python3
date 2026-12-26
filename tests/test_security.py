@@ -91,3 +91,19 @@ def test_token_piege_refuse_sans_calcul(empreinte, monkeypatch, token):
     monkeypatch.setattr(security, "ph", Espion())
     assert verify_token(empreinte, token) is False
     assert calculs == []
+
+
+def test_panne_inconnue_jamais_masquee(empreinte, monkeypatch):
+    """Une panne imprévue remonte, au lieu de passer pour un visage différent."""
+    token = hash_embedding(empreinte)
+
+    class EnPanne:
+        """Remplace Argon2 par une version en panne."""
+
+        def verify(self, *args):
+            """Imite une panne sans rapport avec le token."""
+            raise OSError("panne")
+
+    monkeypatch.setattr(security, "ph", EnPanne())
+    with pytest.raises(OSError, match="panne"):
+        verify_token(empreinte, token)
