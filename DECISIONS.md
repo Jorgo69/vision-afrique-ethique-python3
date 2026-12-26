@@ -350,3 +350,22 @@
 - **Quoi** : 1) reconnaissance de visage réparée, 2) preuve de vie, 3) cahier.
 - **Pourquoi** : la reconnaissance est l'idée principale du projet, et elle ne reconnaît aujourd'hui qu'un fichier identique (E-001).
 - **Cahier en pause** : rien n'est effacé. T-02, T-04, T-05 et le reste de T-06 reprendront sur demande. Le plan de T-05 est validé.
+
+## D-043 : Retirer l'âge, le genre et `/face/extract`
+- **Date** : 26/12/2026
+- **Statut** : Proposée, à valider avec le plan de T-13
+- **Pourquoi** : l'âge et le genre viennent de `buffalo_l`, interdit en usage commercial (D-008). Ils ne servent pas à reconnaître. Sans eux, `/face/extract` ne renverrait plus que l'empreinte brute.
+- **Conséquence** : rupture de l'API, sans effet aujourd'hui car rien n'est en ligne.
+
+## D-044 : Barres de précision de la reconnaissance
+- **Date** : 26/12/2026
+- **Statut** : Proposée, à valider avant la mesure de T-13
+- **Quoi** : une autre personne acceptée 1 fois sur 1 000 au plus, et la bonne personne refusée 5 fois sur 100 au plus.
+- **Visages africains** : résultats donnés à part. Une étude de 2019 trouve environ deux fois plus d'erreurs sur ces visages. Aucun chiffre ne sera annoncé avant de les avoir mesurés avec des volontaires.
+
+## D-045 : Biométrie et loi béninoise
+- **Date** : 26/12/2026
+- **Statut** : Point d'attention, à confirmer avec un juriste
+- **Constat** : loi 2017-20, article 394 : traitement des données biométriques interdit sauf exceptions, dont le consentement explicite. Article 407 : autorisation préalable de l'Autorité de protection des données.
+- **Limite** : loi révisée fin 2020, version révisée non lue. Le texte lu est un document scanné.
+- **Conséquence** : rien n'empêche de développer. À régler avant toute mise en ligne avec de vrais utilisateurs.

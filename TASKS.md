@@ -29,8 +29,13 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-11 | `fix/envois-pieges` | Partie de T-06 qui n'attend pas les photos : dépendances web, images et envois piégés, limites de débit (F-06, F-08) | Chaque attaque est refusée avant de coûter, prouvé par un test | Fait |
 | T-12 | `feat/identite-demandes` | `X-Request-ID`, `X-Device-ID` signé, limites par appareil, journaux sans âge ni genre (D-037) | Deux appareils à la même adresse ne se gênent pas, un appareil inventé est refusé | Fait |
 
+## Reconnaissance de visage (priorité, D-042)
+
+| N° | Branche | Contenu | Terminé quand | Statut |
+|---|---|---|---|---|
+| T-13 | `feat/visage-reconnaissance` | Modèle libre, comparaison par ressemblance, empreinte chiffrée (D-002, D-008) | Deux photos différentes d'une même personne sont reconnues, E-001 et E-006 corrigés | Plan à valider |
+
 ## Modules suivants
-- **Module 2, visage** : appliquer D-002 et D-008.
 - **Module 3, preuve de vie** : après le module 2.
 
 ## Définition de « terminé »
@@ -68,3 +73,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : T-12 terminée. Limites par appareil, avec un filet par adresse (D-039). 14 nouveaux tests, 391 verts au total, 1 échec attendu (E-001), 56 requêtes hurl vertes, aussi sur l'image Docker reconstruite. 14 erreurs volontaires sur 14 attrapées, 36 réponses inchangées. E-017 : un de mes tests a fait planter VS Code, corrigé et plafonné.
 - **26/12/2026** : plan de T-05 écrit, en attente de validation. Il commence par la saisie manuelle, donc sans attendre les photos. L'envoi de la photo viendra avec T-04. D-040 et D-041 proposées.
 - **26/12/2026** : plan de T-05 validé avec un code de secours, puis module cahier mis en pause. La reconnaissance de visage devient la priorité (D-042).
+- **26/12/2026** : plan de T-13 écrit, en attente de validation. Essai sur 4 visages : SFace et AuraFace reconnaissent une photo recompressée, éclaircie, recadrée ou penchée (0,89 à 0,98), et donnent 0,29 au plus entre personnes différentes. D-043 à D-045 ajoutées.
