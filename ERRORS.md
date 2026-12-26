@@ -80,3 +80,28 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Conséquence** : les calculs passent un par un (D-027), donc une seule demande peut bloquer toutes les analyses, ou épuiser la mémoire.
 - **Correction** : `verify_token` n'accepte que la forme exacte de nos tokens et répond `False` sinon, sans rien calculer.
 - **À savoir** : changer les réglages Argon2 rendra les anciens tokens invalides. Voir D-031.
+
+## E-010 : dépendances web avec des failles publiques
+- **Date** : 26/12/2026
+- **Statut** : Corrigé le 26/12/2026 (T-11 phase 1)
+- **Constat** : la base OSV liste 9 failles pour `python-multipart` 0.0.6, 7 pour `starlette` 0.27.0, 1 pour `python-dotenv` et 1 pour `pytest`. Plusieurs permettent de bloquer l'API avec un formulaire piégé.
+- **À savoir** : toutes ne nous touchent pas (certaines visent Windows ou des fonctions non utilisées). `pillow` 12.0.0, installé sans être déclaré, en a aussi beaucoup, mais l'API ne s'en sert pas aujourd'hui.
+- **Correction** : versions corrigées figées dans `requirements.txt`. Dans le `venv`, 8 paquets indirects qui avaient des failles sont aussi à jour (`h11`, `urllib3`, `certifi`, `onnx`…).
+- **Reste** : une faille de `pillow` 13.0.0 sans correctif publié (GHSA-rr9w-vmjp-9cg9), dans `ImageMath`, que l'API n'utilise pas.
+
+## E-011 : un petit fichier peut prendre presque 1 Go
+- **Date** : 26/12/2026
+- **Statut** : Ouvert, à corriger en T-11 phase 2
+- **Mesure** : un PNG de 0,14 Mo (12 000 × 12 000) prend 880 Mo et 4,9 s une fois ouvert. La limite de 10 Mo ne regarde que le fichier compressé.
+
+## E-012 : un envoi énorme est reçu en entier avant d'être refusé
+- **Date** : 26/12/2026
+- **Statut** : Ouvert, à corriger en T-11 phase 2
+- **Mesure** : 200 Mo envoyés sont tous reçus, puis chargés en mémoire (pic de 411 Mo), avant la réponse `IMAGE_TOO_LARGE`.
+
+## E-013 : l'image Docker utilise un Python trop ancien
+- **Date** : 26/12/2026
+- **Statut** : Ouvert
+- **Constat** : le `Dockerfile` part de Python 3.11, mais `services/execution.py` utilise une écriture de Python 3.12 depuis T-09. L'API ne démarrerait pas dans Docker.
+- **Preuve** : ce fichier, analysé avec les règles de Python 3.11, donne une erreur de syntaxe. L'image n'a pas été construite.
+- **Correction prévue** : passer à `python:3.12-slim`, construire l'image et y jouer hurl.

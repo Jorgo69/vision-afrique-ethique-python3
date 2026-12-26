@@ -260,3 +260,18 @@
 - **Quoi** : `analyser_image` valide, analyse et choisit le code d'erreur pour les trois routes visage. Elle reste dans `face.py`.
 - **BLE001 actif** : attraper toutes les erreurs reste permis si on en relance une autre, pas pour continuer en silence. `verify_token` nomme donc les erreurs qu'il attend.
 - **Seul changement** : une panne imprévue pendant la vérification donne maintenant une erreur 422, au lieu de `match_found: false` qui laissait croire à un autre visage.
+
+## D-033 : Dépendances web récentes, modèle de visage inchangé
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-11, E-010)
+- **Quoi** : fastapi, starlette, python-multipart, pydantic, python-dotenv et pytest passent à des versions sans faille connue. insightface, onnxruntime, numpy et opencv ne bougent pas.
+- **Pourquoi figer aussi starlette et pillow** : ils venaient d'autres bibliothèques, sans être déclarés, et personne ne suivait leur version.
+- **Écarts constatés** : les erreurs 422 de champ manquant n'ont plus de lien `url` vers la documentation de pydantic. OpenAPI décrit un peu plus précisément les fichiers et ces erreurs. Tout le reste est identique sur 36 cas.
+- **Nouvelle dépendance indirecte** : `opentelemetry-api`, demandée par fastapi. L'API n'installe rien qui envoie des mesures ailleurs.
+
+## D-034 : Nettoyer les images reçues plutôt que les refuser
+- **Date** : 26/12/2026
+- **Statut** : Acceptée, à faire en T-11 phase 2
+- **Quoi** : l'API lit le vrai format sans croire l'extension, puis réécrit l'image à partir de ses pixels, sans métadonnées ni contenu ajouté.
+- **Exception** : une image géante est refusée, car l'ouvrir est le danger.
+- **Compression** : la photo gardée sera réduite au maximum sans perdre de montant. Le réglage final se fera avec le banc OCR sur de vraies photos.

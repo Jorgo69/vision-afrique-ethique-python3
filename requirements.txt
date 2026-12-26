@@ -2,13 +2,16 @@
 # CORE API FRAMEWORK
 # ============================================
 # FastAPI : Framework Python minimaliste et performant pour créer l'API REST
-fastapi==0.104.1
+fastapi==0.168.5
+
+# Starlette : Base de FastAPI, figée ici car c'est elle qui reçoit les requêtes (E-010)
+starlette==1.11.2
 
 # Uvicorn : Serveur ASGI qui fait tourner l'application FastAPI en production
 uvicorn[standard]==0.24.0
 
 # Python-multipart : Permet à FastAPI de gérer l'upload de fichiers (images)
-python-multipart==0.0.6
+python-multipart==0.0.37
 
 # ============================================
 # RECONNAISSANCE FACIALE (IA)
@@ -21,6 +24,9 @@ onnxruntime==1.18.1
 
 # OpenCV : Traitement d'images (lecture, décodage, transformation)
 opencv-python==4.8.1.78
+
+# Pillow : Lecture du format et des dimensions sans ouvrir l'image (T-11)
+pillow==13.0.0
 
 # NumPy : Manipulation des vecteurs et matrices (embeddings = tableaux numpy)
 numpy==1.26.4
@@ -35,19 +41,19 @@ argon2-cffi==23.1.0
 # CONFIGURATION & VALIDATION
 # ============================================
 # Pydantic : Validation des données et schémas (utilisé par FastAPI)
-pydantic==2.5.2
+pydantic==2.14.4
 
 # Pydantic Settings : Gestion des variables d'environnement (.env)
 pydantic-settings==2.1.0
 
 # Python-dotenv : Chargement des secrets depuis le fichier .env
-python-dotenv==1.0.0
+python-dotenv==1.2.5
 
 # ============================================
 # TESTS
 # ============================================
 # Pytest : Framework de tests automatisés
-pytest==9.0.1
+pytest==9.2.0
 
 # Pytest-asyncio : Support des tests asynchrones pour FastAPI
 pytest-asyncio==1.3.0

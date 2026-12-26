@@ -5,7 +5,7 @@
 > Construite en Afrique, pour le monde entier.
 
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.104-green)](https://fastapi.tiangolo.com)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.168-green)](https://fastapi.tiangolo.com)
 [![License](https://img.shields.io/badge/license-MIT-blue)](https://opensource.org/licenses/MIT)
 
 ---
