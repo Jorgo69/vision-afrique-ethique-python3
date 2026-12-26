@@ -4,7 +4,7 @@ Chaque erreur a un code unique et un message clair.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 22:06
+@ Modified time: Samedi 26 Décembre 2026 23:11
 """
 
 from enum import Enum
@@ -30,6 +30,7 @@ class ErrorCode(str, Enum):
     MODEL_NOT_LOADED = "MODEL_NOT_LOADED"
     EXTRACTION_FAILED = "EXTRACTION_FAILED"
     HASHING_FAILED = "HASHING_FAILED"
+    INTERNAL_ERROR = "INTERNAL_ERROR"
 
     # Erreurs de validation (422)
     MISSING_IMAGE = "MISSING_IMAGE"
@@ -127,6 +128,11 @@ ERROR_MESSAGES = {
     ErrorCode.HASHING_FAILED: {
         "message": "Échec de la génération du token sécurisé",
         "details": "Erreur serveur : impossible de créer le token cryptographique."
+    },
+
+    ErrorCode.INTERNAL_ERROR: {
+        "message": "Erreur inattendue",
+        "details": "Réessayez. Si l'erreur continue, signalez-la avec le numéro de l'en-tête X-Request-ID."
     },
 
     ErrorCode.MISSING_IMAGE: {

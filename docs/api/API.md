@@ -64,6 +64,10 @@ Content-Type: multipart/form-data
 | Limite de débit | 30 demandes par minute et par adresse (`DEBIT_PAR_MINUTE`) |
 | File d'attente | 20 analyses (`ANALYSES_EN_ATTENTE`) |
 
+### Numéro de Demande
+
+Chaque réponse, même en erreur, porte un en-tête `X-Request-ID`. Gardez-le pour signaler un problème : il permet de retrouver la demande dans les journaux. L'API le crée toujours elle-même et ignore celui que vous envoyez.
+
 ---
 
 ## Endpoints
@@ -587,6 +591,12 @@ Erreur serveur : impossible de créer le token cryptographique.
 
 **Solutions :**
 - Contacter l'administrateur
+
+---
+
+##### `INTERNAL_ERROR`
+
+**Message :** "Erreur inattendue". Réessayez, puis signalez le problème avec le `X-Request-ID` de la réponse.
 
 ---
 

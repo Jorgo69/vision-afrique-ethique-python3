@@ -63,4 +63,5 @@ EXPOSE 8000
 # 0.0.0.0 = écoute sur TOUTES les interfaces réseau (important pour Render)
 # --host 0.0.0.0 = accessible depuis l'extérieur
 # --no-proxy-headers = ne pas croire l'adresse écrite dans X-Forwarded-For (elle s'invente)
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]
+# --no-access-log = nos journaux le remplacent, sans l'adresse réseau des utilisateurs
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers", "--no-access-log"]

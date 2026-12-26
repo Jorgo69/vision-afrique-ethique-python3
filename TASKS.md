@@ -27,7 +27,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
 | T-10 | `fix/cout-token` | Refuser les tokens dont les réglages Argon2 ne sont pas les nôtres (E-009) | Un token piégé est refusé sans calcul, prouvé par un test | Fait |
 | T-11 | `fix/envois-pieges` | Partie de T-06 qui n'attend pas les photos : dépendances web, images et envois piégés, limites de débit (F-06, F-08) | Chaque attaque est refusée avant de coûter, prouvé par un test | Fait |
-| T-12 | `feat/identite-demandes` | `X-Request-ID`, `X-Device-ID` signé, limites par appareil, journaux sans âge ni genre (D-037) | Deux appareils à la même adresse ne se gênent pas, un appareil inventé est refusé | Plan à valider |
+| T-12 | `feat/identite-demandes` | `X-Request-ID`, `X-Device-ID` signé, limites par appareil, journaux sans âge ni genre (D-037) | Deux appareils à la même adresse ne se gênent pas, un appareil inventé est refusé | En cours : phase 1 faite |
 
 ## Modules suivants
 - **Module 2, visage** : appliquer D-002 et D-008.
@@ -63,3 +63,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : T-11 terminée. Débit limité à 30 demandes par minute et par adresse, file limitée à 20 en attente. 18 nouveaux tests, 343 verts au total, 1 échec attendu (E-001), 50 requêtes hurl vertes, 12 erreurs volontaires sur 12 attrapées, 36 réponses inchangées. Charge réelle de 45 envois simultanés : 21 traités, 9 refusés en 503, 15 en 429, `/health` en 0,8 s au pire. E-015 trouvé et corrigé en chemin. Reste ouvert : E-013 (Docker).
 - **26/12/2026** : E-013 corrigé, image Docker en Python 3.12, 50 requêtes hurl vertes dessus. T-12 proposée : reconnaître l'appareil et la demande au lieu de la seule adresse.
 - **26/12/2026** : D-037 acceptée. Plan de T-12 écrit, en attente de validation. Deux limites ajoutées à D-037 : 15 places par adresse dans la file et 20 appareils créés par heure et par adresse.
+- **26/12/2026** : plan de T-12 et limites validés. Phase 1 terminée : `X-Request-ID` sur toutes les réponses, même en panne, et une ligne JSON par demande sans donnée personnelle. 11 nouveaux tests, 354 verts au total, 1 échec attendu (E-001), 50 requêtes hurl vertes, 13 erreurs volontaires sur 13 attrapées, 36 réponses inchangées. E-016 trouvé et corrigé.

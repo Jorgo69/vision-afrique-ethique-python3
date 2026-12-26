@@ -8,12 +8,13 @@ Exécute les calculs lourds hors de la boucle d'événements (E-005).
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 22:06
+@ Modified time: Samedi 26 Décembre 2026 23:11
 """
 import asyncio
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from contextvars import copy_context
 from functools import partial
 
 from core.config import settings
@@ -66,4 +67,7 @@ async def hors_boucle[**P, R](fonction: Callable[P, R], *args: P.args, **kwargs:
     @returns le résultat de la fonction
     @throws toute erreur levée par la fonction, inchangée
     """
-    return await asyncio.get_running_loop().run_in_executor(_EXECUTEUR, partial(fonction, *args, **kwargs))
+    # Copier le contexte : sinon le numéro de la demande se perd en changeant de fil
+    contexte = copy_context()
+    calcul = partial(fonction, *args, **kwargs)
+    return await asyncio.get_running_loop().run_in_executor(_EXECUTEUR, lambda: contexte.run(calcul))
