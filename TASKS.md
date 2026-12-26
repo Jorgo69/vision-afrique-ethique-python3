@@ -18,7 +18,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-00 | `docs/suivi-projet` | Branches, registre, métier, tâches | Relu et validé | Fait |
 | T-01 | `fix/socle-tests` | Réparer la suite actuelle, ajouter mypy strict, ruff, couverture ; montrer le défaut de `/match` par un test | Suite verte, défaut du match documenté par un test | Fait |
 | T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | Bloqué : photos nécessaires |
-| T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-08 testées | À faire |
+| T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-12 testées | À faire |
 | T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | À faire |
 | T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export | Parcours complet vert en hurl et curl | À faire |
 | T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | À faire |
@@ -43,3 +43,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : T-01 phase 1 terminée. 24 tests verts et 1 échec attendu (E-001), dont les 15 tests d'origine.
 - **26/12/2026** : T-01 phase 2 terminée. mypy strict : 21 erreurs ramenées à 0. ruff : 0 erreur. 49 tests verts et 1 échec attendu (E-001). Couverture : 85 % (cible 80 %). Réponses de l'API identiques sur 36 cas comparés.
 - **26/12/2026** : T-01 terminée. 49 tests verts, 1 échec attendu (E-001), 14 requêtes hurl vertes, couverture 85 %. Documentation alignée sur le code. Trouvés en chemin : E-005 (API gelée pendant une analyse) et E-006 (sel lisible dans le token).
+- **26/12/2026** : plan de T-03 écrit, en attente de validation. Règles M-09 à M-12 proposées.

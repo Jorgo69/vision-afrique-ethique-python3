@@ -34,6 +34,14 @@ Le système **propose**, le commerçant **valide**. Une valeur illisible est sig
 | M-07 | Date absente, future ou incohérente : `à vérifier`. |
 | M-08 | Rien n'entre dans les comptes sans validation humaine. |
 
+### Règles proposées avec le plan T-03 (26/12/2026), à valider
+| N° | Règle | Exemple |
+|---|---|---|
+| M-09 | Une ligne incohérente peut être validée si le commerçant accepte chaque raison. L'acceptation est conservée. | Rabais : 2 × 15 000 vendu 28 000 |
+| M-10 | Les quantités peuvent être décimales, jusqu'au millième. Un produit non entier est `à vérifier`, jamais arrondi. | 2,5 kg × 333 F = 832,5 F |
+| M-11 | Un remboursement de dette est une ligne à part, pas une vente. | « Awa a payé 5 000 » |
+| M-12 | Si ni payé ni reste ne sont écrits, « tout payé » est suggéré, puis confirmé par le commerçant. | « Riz 30 000 », sans autre mention |
+
 ## Fraude et attaques
 | N° | Scénario | Réponse prévue |
 |---|---|---|

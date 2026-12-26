@@ -114,3 +114,19 @@
 - **Pourquoi** : l'idée n'est pas secrète. Le dépôt privé ne devait protéger que les photos de cahiers, et elles n'iront sur aucun dépôt.
 - **Photos de test réelles** : dans `donnees-privees/`, dossier local ignoré par git. Seuls les résultats chiffrés sont publiés.
 - **Rouvrir si** : il faut partager les photos avec quelqu'un, ou garder une partie du code privée.
+
+## D-015 : Hypothesis (MPL-2.0) et CrossHair (MIT)
+- **Date** : 26/12/2026
+- **Statut** : Proposée
+- **Quoi** : les utiliser en développement pour chercher des contre-exemples aux calculs.
+- **Point d'attention** : Hypothesis est gratuit et libre, mais sous MPL-2.0, absente de la liste de D-010. Il sert seulement aux tests, n'est pas livré avec l'API et n'impose rien à la licence de notre code.
+- **Essai** : CrossHair a trouvé en 1,4 s un bug volontaire qui n'apparaissait que pour la quantité 7.
+- **Limite** : ne rien trouver n'est pas une preuve totale.
+- **Si refusé** : garder CrossHair et écrire à la main des tests sur des valeurs tirées au hasard.
+
+## D-016 : Quantités en millièmes entiers
+- **Date** : 26/12/2026
+- **Statut** : Proposée
+- **Quoi** : 2,5 est stocké 2500.
+- **Écarté** : `float` (0,1 + 0,2 ne donne pas exactement 0,3) et `Decimal` (exact, mais arrondit selon un réglage global et se vérifie moins bien automatiquement).
+- **Limite** : un tiers exact n'est pas représentable.
