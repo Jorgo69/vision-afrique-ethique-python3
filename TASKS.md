@@ -17,11 +17,11 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 |---|---|---|---|---|
 | T-00 | `docs/suivi-projet` | Branches, registre, métier, tâches | Relu et validé | Fait |
 | T-01 | `fix/socle-tests` | Réparer la suite actuelle, ajouter mypy strict, ruff, couverture ; montrer le défaut de `/match` par un test | Suite verte, défaut du match documenté par un test | Fait |
-| T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | En cours : banc prêt, photos attendues |
+| T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | En pause (D-042) : banc prêt, photos attendues |
 | T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-13 testées | Fait |
-| T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | À faire |
-| T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export, avec `Idempotency-Key` et suivi du parcours (D-037) | Parcours complet vert en hurl et curl | À faire |
-| T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | À faire |
+| T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | En pause (D-042) |
+| T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export, avec `Idempotency-Key` et suivi du parcours (D-037) | Parcours complet vert en hurl et curl | En pause, plan validé (D-042) |
+| T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | En pause (D-042) |
 | T-07 | `refactor/routes-visage` | Regrouper les trois blocs d'erreurs identiques de `face.py` (339 lignes, plafond 300), activer `BLE001` | Moins de 300 lignes, contrat HTTP inchangé | Fait |
 | T-08 | `fix/secrets-obligatoires` | Refuser de démarrer hors développement sans secrets (E-004) | Démarrage refusé, prouvé par un test | Fait |
 | T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
@@ -66,3 +66,5 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : plan de T-12 et limites validés. Phase 1 terminée : `X-Request-ID` sur toutes les réponses, même en panne, et une ligne JSON par demande sans donnée personnelle. 11 nouveaux tests, 354 verts au total, 1 échec attendu (E-001), 50 requêtes hurl vertes, 13 erreurs volontaires sur 13 attrapées, 36 réponses inchangées. E-016 trouvé et corrigé.
 - **26/12/2026** : T-12 phase 2 terminée. `POST /appareils` donne un numéro signé, `X-Device-ID` est vérifié avant de lire le contenu, et les journaux relient les appels d'un même appareil sans écrire son numéro. 23 nouveaux tests, 377 verts au total, 1 échec attendu (E-001), 54 requêtes hurl vertes, 13 erreurs volontaires sur 13 attrapées, 36 réponses inchangées.
 - **26/12/2026** : T-12 terminée. Limites par appareil, avec un filet par adresse (D-039). 14 nouveaux tests, 391 verts au total, 1 échec attendu (E-001), 56 requêtes hurl vertes, aussi sur l'image Docker reconstruite. 14 erreurs volontaires sur 14 attrapées, 36 réponses inchangées. E-017 : un de mes tests a fait planter VS Code, corrigé et plafonné.
+- **26/12/2026** : plan de T-05 écrit, en attente de validation. Il commence par la saisie manuelle, donc sans attendre les photos. L'envoi de la photo viendra avec T-04. D-040 et D-041 proposées.
+- **26/12/2026** : plan de T-05 validé avec un code de secours, puis module cahier mis en pause. La reconnaissance de visage devient la priorité (D-042).

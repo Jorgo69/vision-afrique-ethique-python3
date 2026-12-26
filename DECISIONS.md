@@ -33,7 +33,7 @@
 
 ## D-003 : Trois modules, en commençant par le cahier
 - **Date** : 26/12/2026
-- **Statut** : Acceptée
+- **Statut** : Remplacée par D-042 pour l'ordre des modules
 - **Quoi** : garder les trois pistes dans un seul projet : 1) cahier vers données, 2) reconnaissance faciale réparée, 3) preuve de vie.
 - **Pourquoi cet ordre** : le cahier ne touche pas à la biométrie et répond à un usage concret. La preuve de vie dépend du module visage.
 
@@ -326,3 +326,27 @@
 - **Ordre des contrôles** : total de l'adresse, création, numéro d'appareil, débit de l'appelant, taille, contenu. Les numéros faux comptent dans le total de l'adresse.
 - **Mesure** : un abuseur avec 20 appareils, 25 s sans pause. Il obtient 19 analyses et 2 498 refus. Un appareil honnête à une autre adresse reçoit ses 7 réponses, la première en 12 s, les autres en 0,6 à 2,3 s.
 - **Limites connues** : un abuseur avec beaucoup d'adresses peut remplir la file. Derrière un proxy non déclaré, tout le monde partagerait les 15 places. Un appareil ne peut pas envoyer plus de 3 photos à la fois : l'application devra attendre la réponse avant d'envoyer la suite.
+
+## D-040 : Accès au cahier par une clé, sans compte pour l'instant
+- **Date** : 26/12/2026
+- **Statut** : Acceptée le 26/12/2026, avec un code de secours. Module en pause (D-042)
+- **Quoi** : créer un cahier donne une clé au hasard, montrée une seule fois. L'API n'en garde que l'empreinte.
+- **Pour** : gratuit, sans SMS ni mot de passe faible, et suffisant pour interdire le cahier d'un autre (F-07).
+- **Code de secours** : montré à la création, à noter sur papier. L'utiliser donne une nouvelle clé et bloque l'ancienne, donc un téléphone volé n'ouvre plus le cahier.
+- **Contre** : téléphone et code perdus, cahier perdu. Un téléphone partagé partage aussi le cahier.
+- **Écarté pour l'instant** : compte avec numéro de téléphone, car le vérifier demande des SMS payants (D-010).
+
+## D-041 : SQLite pour commencer, avec un historique vérifiable
+- **Date** : 26/12/2026
+- **Statut** : Acceptée le 26/12/2026. Module en pause (D-042)
+- **Quoi** : un fichier SQLite, par SQLAlchemy 2.1 et Alembic 1.20 (MIT). La base refuse toute modification d'une écriture, et chaque écriture porte l'empreinte de la précédente.
+- **Vérifié** : UPDATE et DELETE bloqués. `INSERT OR REPLACE` passait, bloqué par un contrôle du numéro. 20 envois simultanés avec la même clé donnent une seule vente.
+- **Limite** : un seul serveur. Rouvrir quand il en faudra plusieurs.
+- **Vie privée** : une écriture ne s'efface pas seule. Le propriétaire peut supprimer son cahier entier. Effacer le nom d'un seul client reste à décider.
+
+## D-042 : La reconnaissance de visage passe avant le cahier
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (demande de Jorgo), remplace l'ordre de D-003
+- **Quoi** : 1) reconnaissance de visage réparée, 2) preuve de vie, 3) cahier.
+- **Pourquoi** : la reconnaissance est l'idée principale du projet, et elle ne reconnaît aujourd'hui qu'un fichier identique (E-001).
+- **Cahier en pause** : rien n'est effacé. T-02, T-04, T-05 et le reste de T-06 reprendront sur demande. Le plan de T-05 est validé.
