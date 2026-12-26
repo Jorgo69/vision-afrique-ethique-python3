@@ -1,0 +1,100 @@
+<!--
+/**
+ * @ Author: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Create Time: Samedi 26 Décembre 2026 11:45
+ * @ Description: Registre des décisions : on ajoute, on n'efface jamais
+ */
+-->
+
+# Registre des décisions
+
+## Règle du registre
+- Une décision écrite n'est **jamais effacée ni réécrite**.
+- Pour la remplacer : ajouter une nouvelle entrée en bas, qui cite l'ancienne et dit pourquoi elle change.
+- Seule modification permise sur une ancienne entrée : sa ligne **Statut** (`Remplacée par D-XXX`).
+- Avant de proposer une idée, chercher ici si elle a déjà été écartée, et pourquoi.
+- Statuts : `Proposée`, `Acceptée`, `Écartée`, `Remplacée par D-XXX`.
+
+---
+
+## D-001 : Token de visage = hash SHA-256 + Argon2
+- **Date** : novembre 2025 (notée après coup le 26/12/2026)
+- **Statut** : Remplacée par D-002
+- **Pourquoi à l'époque** : ne jamais stocker l'empreinte brute du visage.
+- **Pourquoi abandonnée** : un hash exige une entrée identique au bit près, alors que deux photos d'une même personne diffèrent toujours. Mesuré le 26/12/2026 : la même photo recompressée en JPEG q90 est refusée, malgré une similarité cosinus de 0,999.
+- **Ne pas y revenir sauf si** : on utilise un schéma conçu pour des données bruitées (fuzzy extractor, chiffrement homomorphe).
+
+## D-002 : Visage = empreinte chiffrée + seuil de similarité
+- **Date** : 26/12/2026
+- **Statut** : Proposée (à détailler au début du module visage)
+- **Quoi** : chiffrer l'empreinte au repos, puis comparer par similarité cosinus avec un seuil mesuré.
+- **Conséquence** : l'empreinte redevient déchiffrable par le serveur. La gestion des clés devient critique, et la promesse « irréversible » du README est à retirer.
+
+## D-003 : Trois modules, en commençant par le cahier
+- **Date** : 26/12/2026
+- **Statut** : Acceptée
+- **Quoi** : garder les trois pistes dans un seul projet : 1) cahier vers données, 2) reconnaissance faciale réparée, 3) preuve de vie.
+- **Pourquoi cet ordre** : le cahier ne touche pas à la biométrie et répond à un usage concret. La preuve de vie dépend du module visage.
+
+## D-004 : Branches
+- **Date** : 26/12/2026
+- **Statut** : Acceptée
+- **Quoi** : `main` (production), `staging` (validation), `dev` (intégration). Tout travail se fait sur `feat/*`, `fix/*`, `docs/*`, etc., créées depuis `dev`.
+- **Chemin** : branche dédiée, puis `dev`, puis `staging`, puis `main`, tests verts à chaque étape.
+- **Départ** : `dev` et `staging` partent de `render/deploy/docker`, la branche la plus avancée. `main` est en retard de 7 commits et ne bougera qu'à la première version validée.
+
+## D-005 : Langage = Python strictement typé
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (voir D-012)
+- **Quoi** : `mypy --strict`, Pydantic en mode strict, types dédiés pour les montants et quantités, `Any` interdit dans le métier.
+- **Preuves** : tests de propriétés (Hypothesis) et recherche automatique de contre-exemples (CrossHair) sur le calcul des montants.
+- **Limite connue** : cela réduit fortement les erreurs, mais ce n'est pas une preuve mathématique complète.
+- **Pourquoi pas Rust maintenant** : les outils OCR sont en Python, et le temps de calcul sera surtout dans l'OCR, déjà en code natif.
+- **Rouvrir si** : une mesure montre que notre propre code est le goulot, ou si l'on veut une preuve plus forte du noyau de calcul.
+
+## D-006 : Rattle (langage à vérification formelle)
+- **Date** : 26/12/2026
+- **Statut** : Écartée pour l'instant
+- **Pour** : le compilateur bloque si le code ne respecte pas son contrat. C'est exactement l'esprit recherché.
+- **Contre** : aperçu de recherche non maintenu, sans audit de sécurité, déconseillé en production, limité à Linux x86-64 (d'après la presse, dépôt officiel non consulté).
+- **Rouvrir si** : une version stable, maintenue et auditée sort.
+- **Source** : Help Net Security, article du 21/12/2026
+
+## D-007 : Lecture par petits modèles locaux + règles métier
+- **Date** : 26/12/2026
+- **Statut** : Proposée, à confirmer par la mesure (tâche T-02)
+- **Quoi** : OCR existant exécuté sur CPU, sans service d'IA externe, puis règles de cohérence et lexique propre à chaque commerçant, enrichi par ses corrections.
+- **Candidats** : PP-OCRv5 latin (via RapidOCR/ONNX) et Tesseract.
+- **Risque principal** : aucune mesure trouvée sur l'écriture manuscrite française. Licence des poids à vérifier à la source.
+- **Rouvrir si** : la lecture mesurée est insuffisante. Options : entraîner un petit modèle sur les chiffres, ou proposer un cahier imprimé avec des cases.
+
+## D-008 : Modèle buffalo_l (InsightFace)
+- **Date** : 26/12/2026
+- **Statut** : Écartée pour tout usage commercial sans licence
+- **Pourquoi** : poids réservés à la recherche non commerciale ; seul le code est sous licence MIT.
+- **Alternative à évaluer** : YuNet + SFace, annoncés sous Apache-2.0 (à vérifier).
+- **Source** : https://www.insightface.ai/solutions/face-recognition-licensing
+
+## D-009 : Développement avec le framework jai-
+- **Date** : 26/12/2026
+- **Statut** : Acceptée
+- **Quoi** : `jai-dev:01-plan`, puis `02-implement`, `03-assert`, `05-review`. Les plans vont dans `aidd_docs/`.
+- **Pourquoi** : avancer plus vite et plus sûrement, avec un plan validé avant chaque code.
+- **Limite** : les commits et les push restent faits par Jorgo.
+
+## D-010 : Uniquement des composants gratuits sous licence libre
+- **Date** : 26/12/2026
+- **Statut** : Acceptée
+- **Quoi** : bibliothèques, modèles et services gratuits, sous licence permissive (MIT, Apache-2.0, BSD). Vérifier séparément la licence du code et celle des poids des modèles.
+- **Conséquence** : l'option « payer une licence » de D-008 est fermée. Le modèle `buffalo_l` devra être remplacé dans le module visage.
+
+## D-011 : Commits, PR, fusions et push
+- **Date** : 26/12/2026
+- **Statut** : Acceptée, remplace la ligne « Limite » de D-009
+- **Quoi** : ils peuvent être faits pendant le développement, uniquement sous le compte Jorgo69.
+
+## D-012 : Validation des choix proposés
+- **Date** : 26/12/2026
+- **Statut** : Acceptée
+- **Quoi** : D-005 (Python strictement typé) et le plan de T-01 sont validés. D-007 reste à confirmer par la mesure (T-02).
