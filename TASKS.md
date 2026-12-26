@@ -16,7 +16,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | N° | Branche | Contenu | Terminé quand | Statut |
 |---|---|---|---|---|
 | T-00 | `docs/suivi-projet` | Branches, registre, métier, tâches | Relu et validé | Fait |
-| T-01 | `fix/socle-tests` | Réparer la suite actuelle, ajouter mypy strict, ruff, couverture ; montrer le défaut de `/match` par un test | Suite verte, défaut du match documenté par un test | En cours |
+| T-01 | `fix/socle-tests` | Réparer la suite actuelle, ajouter mypy strict, ruff, couverture ; montrer le défaut de `/match` par un test | Suite verte, défaut du match documenté par un test | Fait |
 | T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | Bloqué : photos nécessaires |
 | T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-08 testées | À faire |
 | T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | À faire |
@@ -24,6 +24,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | À faire |
 | T-07 | `refactor/routes-visage` | Regrouper les trois blocs d'erreurs identiques de `face.py` (339 lignes, plafond 300), activer `BLE001` | Moins de 300 lignes, contrat HTTP inchangé | À faire |
 | T-08 | `fix/secrets-obligatoires` | Refuser de démarrer hors développement sans secrets (E-004) | Démarrage refusé, prouvé par un test | À faire |
+| T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | À faire |
 
 ## Modules suivants
 - **Module 2, visage** : appliquer D-002 et D-008.
@@ -41,3 +42,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : plan de T-01 écrit dans `aidd_docs/`, en attente de validation. Essai sur une copie : 15 tests sur 15 passent une fois l'import réparé, 21 erreurs mypy strict à corriger.
 - **26/12/2026** : T-01 phase 1 terminée. 24 tests verts et 1 échec attendu (E-001), dont les 15 tests d'origine.
 - **26/12/2026** : T-01 phase 2 terminée. mypy strict : 21 erreurs ramenées à 0. ruff : 0 erreur. 49 tests verts et 1 échec attendu (E-001). Couverture : 85 % (cible 80 %). Réponses de l'API identiques sur 36 cas comparés.
+- **26/12/2026** : T-01 terminée. 49 tests verts, 1 échec attendu (E-001), 14 requêtes hurl vertes, couverture 85 %. Documentation alignée sur le code. Trouvés en chemin : E-005 (API gelée pendant une analyse) et E-006 (sel lisible dans le token).

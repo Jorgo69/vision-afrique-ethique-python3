@@ -1,24 +1,36 @@
 # 🌍 FaceAuth API
 
-> **API de reconnaissance faciale open source, sécurisée et privacy-first**
+> **API de vision open source, en reconstruction**
 > 
 > Construite en Afrique, pour le monde entier.
 
-[![Tests](https://img.shields.io/badge/tests-15%20passed-success)](./tests)
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104-green)](https://fastapi.tiangolo.com)
-[![License](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://opensource.org/licenses/MIT)
+
+---
+
+## 🚧 État du projet
+
+Projet en reconstruction, **pas prêt pour la production**. Trois modules sont prévus :
+1. **Cahier vers données** : photographier un cahier de ventes et obtenir des lignes vérifiables ([logique métier](./docs/metier/cahier.md)). À construire.
+2. **Visage** : l'API décrite ci-dessous, à réparer.
+3. **Preuve de vie** : après le module visage.
+
+> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
+
+Suivi : [tâches](./TASKS.md), [décisions](./DECISIONS.md), [erreurs connues](./ERRORS.md).
 
 ---
 
 ## 🎯 Vision
 
 FaceAuth est un **moteur de reconnaissance faciale** conçu pour être :
-- ✅ **Privacy-First** : Aucun stockage d'images ou d'embeddings bruts
+- ✅ **Privacy-First** : Aucune image ni empreinte conservée après traitement
 - ✅ **Sécurisé** : Tokens cryptographiques irréversibles (Argon2)
 - ✅ **Open Source** : Code transparent, auditable par tous
 - ✅ **Modulaire** : Architecture propre et extensible
-- ✅ **Accessible** : Auto-hébergeable ou via API cloud
+- ✅ **Accessible** : Auto-hébergeable
 
 ---
 
@@ -33,8 +45,8 @@ FaceAuth est un **moteur de reconnaissance faciale** conçu pour être :
 ### Installation
 ```bash
 # 1. Cloner le projet
-git clone https://github.com/votre-username/faceauth-api.git
-cd faceauth-api
+git clone https://github.com/Jorgo69/vision-afrique-ethique-python3.git
+cd vision-afrique-ethique-python3
 
 # 2. Créer l'environnement virtuel
 python3 -m venv venv
@@ -58,44 +70,28 @@ uvicorn app:app --reload
 
 ---
 
-## 📋 Cas d'Usage
+## 📋 Utilisation
 
-### 🏦 Paiement Biométrique
-Payez sans carte ni téléphone, juste avec votre visage.
+Aucun usage réel n'est recommandé tant que E-001 est ouvert. L'API sert aujourd'hui à expérimenter :
 ```python
 import requests
 
-# 1. Enregistrement (une seule fois)
-with open("selfie.jpg", "rb") as f:
-    response = requests.post(
-        "http://localhost:8000/face/tokenize",
-        files={"image": f}
-    )
-token = response.json()["token"]
-# Stockez ce token dans votre BDD : users.face_token = token
+URL = "http://localhost:8000"
 
-# 2. Paiement (à chaque fois)
-with open("selfie_paiement.jpg", "rb") as f:
-    response = requests.post(
-        "http://localhost:8000/face/match",
-        files={"image": f},
-        data={"token_reference": token}
-    )
+# Créer un token à partir d'une photo
+with open("photo.jpg", "rb") as f:
+    reponse = requests.post(f"{URL}/face/tokenize", files={"image": ("photo.jpg", f, "image/jpeg")})
+token = reponse.json()["token"]
 
-if response.json()["match_found"]:
-    print("✅ Paiement autorisé !")
-else:
-    print("❌ Identité non vérifiée")
+# Comparer : vrai seulement avec exactement le même fichier
+with open("photo.jpg", "rb") as f:
+    reponse = requests.post(
+        f"{URL}/face/match",
+        files={"image": ("photo.jpg", f, "image/jpeg")},
+        data={"token_reference": token},
+    )
+print(reponse.json()["match_found"])
 ```
-
-### 🏥 Dossier Médical
-Accédez à votre dossier médical sans carte vitale.
-
-### 🔞 Vérification d'Âge
-Widget pour sites web nécessitant une vérification d'âge.
-
-### 🏠 Contrôle d'Accès
-Ouvrez votre porte avec votre visage (Raspberry Pi + caméra).
 
 ---
 
@@ -120,6 +116,8 @@ curl -X POST "http://localhost:8000/face/extract" \
 }
 ```
 
+⚠️ **Cette route renvoie l'empreinte brute du visage**, une donnée biométrique sensible. Ne pas l'exposer publiquement.
+
 ---
 
 ### POST `/face/tokenize`
@@ -141,12 +139,12 @@ curl -X POST "http://localhost:8000/face/tokenize" \
 }
 ```
 
-⚠️ **L'embedding brut n'est JAMAIS retourné** (sécurité).
+L'empreinte brute n'est pas renvoyée par cette route.
 
 ---
 
 ### POST `/face/match`
-Vérifie si un visage correspond à un token.
+Vérifie si un **fichier** correspond à un token (voir la limite E-001 plus haut).
 
 **Requête :**
 ```bash
@@ -194,7 +192,7 @@ Toutes les erreurs suivent ce format :
 | `TOKEN_VERIFICATION_FAILED` | Pas de correspondance |
 | `MODEL_NOT_LOADED` | Modèle non initialisé |
 
-📖 [Documentation complète des erreurs](./docs/API.md#codes-derreur)
+📖 [Documentation complète des erreurs](./docs/api/API.md#codes-derreur)
 
 ---
 
@@ -210,32 +208,24 @@ pytest --cov=services --cov=api --cov=core
 pytest tests/test_extraction.py -v
 ```
 
-**Couverture actuelle : 15 tests, 100% passent** ✅
+Mode d'emploi complet : [tests](./tests/README.md) et [tests HTTP](./tests/http/README.md). Résultats datés : [TASKS.md](./TASKS.md).
 
 ---
 
 ## 📁 Architecture
 ```
-faceauth-api/
-├── api/
-│   └── endpoints/
-│       └── face.py           # Routes FastAPI
-├── core/
-│   ├── config.py             # Configuration
-│   ├── models.py             # Schémas Pydantic
-│   └── errors.py             # Codes d'erreur
-├── services/
-│   └── face_extractor.py     # Logique InsightFace
-├── tests/
-│   ├── test_extraction.py
-│   ├── test_tokenization.py
-│   ├── test_matching.py
-│   └── test_health.py
-├── app.py                    # Point d'entrée
-├── security.py               # Hachage Argon2
-├── requirements.txt
-├── .env.example
-└── README.md
+vision-afrique-ethique/
+├── api/endpoints/     # Routes HTTP
+├── core/              # Configuration, schémas, erreurs
+├── services/          # Analyse d'image
+├── tests/             # Tests automatiques, dont http/ (hurl)
+├── docs/              # Documentation, dont metier/
+├── aidd_docs/         # Plans de développement
+├── app.py             # Point d'entrée
+├── security.py        # Hachage Argon2
+├── DECISIONS.md       # Choix et raisons
+├── TASKS.md           # Progression
+└── ERRORS.md          # Erreurs connues
 ```
 
 ---
@@ -258,11 +248,16 @@ docker run -p 8000:8000 \
 
 ### Ce que Nous Faisons
 
-✅ **Hachage Argon2id** : Résistant aux attaques GPU  
-✅ **Pas de stockage d'images** : Suppression immédiate après traitement  
-✅ **Pas d'embeddings bruts** : Seuls les tokens sont retournés  
-✅ **Rate limiting** : Protection contre les abus  
-✅ **Validation stricte** : Taille, format, dimensions
+✅ **Hachage Argon2id** des empreintes dans `/face/tokenize`
+✅ **Images non conservées** après traitement
+✅ **Validation stricte** : taille, format, dimensions
+
+### Ce qui Manque
+
+❌ **Limite de débit** : aucune protection contre les envois massifs
+❌ **Authentification** : l'API est ouverte à tous
+❌ **Détection de vivacité** : une photo imprimée n'est pas détectée
+❌ **Secrets obligatoires** : sans `.env`, des secrets publics sont utilisés (E-004)
 
 ### Ce que Vous Devez Faire
 
@@ -283,13 +278,11 @@ Nous accueillons toutes les contributions !
 4. **Pushez** (`git push origin feature/AmazingFeature`)
 5. **Ouvrez** une Pull Request
 
-📖 [Guide de contribution](./CONTRIBUTING.md)
-
 ---
 
 ## 📄 Licence
 
-Ce projet est sous licence **MIT**. Voir [LICENSE](./LICENSE) pour plus de détails.
+Ce projet est sous licence **MIT**. Le modèle de visage `buffalo_l` a sa propre licence, **non commerciale** (D-008).
 
 ---
 
@@ -298,9 +291,7 @@ Ce projet est sous licence **MIT**. Voir [LICENSE](./LICENSE) pour plus de déta
 **Ibrahim**  
 Développeur Full-Stack | Bénin 🇧🇯
 
-- GitHub: [@votre-username](https://github.com/votre-username)
-- LinkedIn: [Votre Profil](https://linkedin.com/in/votre-profil)
-- Email: votre.email@example.com
+- GitHub: [@Jorgo69](https://github.com/Jorgo69)
 
 ---
 
@@ -314,13 +305,7 @@ Développeur Full-Stack | Bénin 🇧🇯
 
 ## 🗺️ Roadmap
 
-- [ ] Détection de vivacité (anti-spoofing)
-- [ ] Support GPU (CUDA)
-- [ ] API cloud hébergée
-- [ ] SDK JavaScript
-- [ ] Dashboard d'administration
-- [ ] Détection d'émotions
-- [ ] Support vidéo
+Voir [TASKS.md](./TASKS.md).
 
 ---
 
@@ -330,5 +315,3 @@ Développeur Full-Stack | Bénin 🇧🇯
 ---
 
 📖 **[Documentation API complète](./docs/api/API.md)** - Tous les détails, codes d'erreur et exemples
-
----

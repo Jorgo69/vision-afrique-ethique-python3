@@ -251,10 +251,8 @@ async def match_face_token(
     """
     Vérifie si le visage dans l'image correspond au token de référence.
 
-    **Cas d'usage :**
-    - Authentification biométrique
-    - Vérification d'identité
-    - Contrôle d'accès
+    **Limite connue (E-001) :** seul le fichier identique est reconnu, pas une autre photo
+    de la même personne. Ne pas utiliser pour authentifier.
 
     **Codes d'erreur possibles :**
     - Mêmes codes que `/tokenize`

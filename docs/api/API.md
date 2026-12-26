@@ -5,7 +5,7 @@
 **Version :** 1.0.0  
 **Base URL :** `http://localhost:8000` (développement)  
 **Format :** JSON  
-**Authentification :** Aucune (Phase 1) | API Key (Phase 2)
+**Authentification :** Aucune
 
 ---
 
@@ -60,7 +60,7 @@ Content-Type: multipart/form-data
 | Taille max image | 10 MB |
 | Formats acceptés | JPEG, PNG, WebP |
 | Dimensions minimales | 200x200 pixels |
-| Rate limit | 10 req/sec par IP |
+| Limite de débit | Aucune pour l'instant |
 
 ---
 
@@ -117,7 +117,7 @@ curl http://localhost:8000/health
 
 Extrait les features biométriques d'un visage : âge, genre et embedding (vecteur 512D).
 
-**⚠️ Attention :** L'embedding brut est retourné. Pour la sécurité, utilisez `/face/tokenize` en production.
+**⚠️ Attention :** L'empreinte brute du visage est retournée. Ne pas exposer cette route publiquement.
 
 ##### Paramètres
 
@@ -234,7 +234,7 @@ $data = $response->json();
 
 Génère un token cryptographique sécurisé (Argon2) à partir d'un visage.
 
-**✅ Recommandé pour la production** : Le token est irréversible et peut être stocké en base de données.
+> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
 
 ##### Paramètres
 
@@ -283,7 +283,7 @@ token = response.json()["token"]
 **⚠️ Important :**
 - L'embedding brut n'est **JAMAIS** retourné
 - Le token est **irréversible** (impossible de retrouver l'embedding)
-- Le même visage génère **toujours le même token** (déterministe)
+- Le même **fichier** génère toujours le même token ; une autre photo du même visage en génère un différent
 
 ##### Codes d'Erreur Possibles
 
@@ -299,12 +299,9 @@ Mêmes codes que `/face/extract` + :
 
 #### POST `/face/match`
 
-Vérifie si un visage correspond à un token de référence.
+Vérifie si un fichier image correspond à un token de référence.
 
-**Cas d'usage :**
-- Authentification biométrique
-- Vérification d'identité
-- Contrôle d'accès
+> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
 
 ##### Paramètres
 
@@ -580,7 +577,7 @@ Erreur serveur : impossible de créer le token cryptographique.
 
 ## Exemples d'Intégration
 
-### Scénario 1 : Authentification Biométrique
+### Scénario 1 : Authentification Biométrique (cible, inutilisable tant que E-001 est ouvert)
 
 **Backend (Node.js + Express) :**
 ```javascript
@@ -693,9 +690,7 @@ function AgeVerification() {
 
 ## Support
 
-**Questions :** ouvrez une issue sur [GitHub](https://github.com/votre-username/faceauth-api/issues)  
-**Email :** votre.email@example.com  
-**Discord :** [Rejoindre la communauté](#)
+**Questions :** ouvrez une issue sur [GitHub](https://github.com/Jorgo69/vision-afrique-ethique-python3/issues)
 
 ---
 

@@ -28,10 +28,25 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 
 ## E-003 : le README promet ce qui n'existe pas
 - **Constat (26/12/2026)** : rate limiting absent du code, fichiers LICENSE et CONTRIBUTING absents, « 15 tests passent » faux.
-- **Statut** : ouvert (T-01)
+- **Correction (26/12/2026)** : README, docs/api/API.md et page /docs alignés sur le code. Liens morts retirés.
+- **Statut** : corrigé (T-01, phase 3)
 
 ## E-004 : secrets par défaut utilisés en silence
 - **Constat (26/12/2026)** : sans `.env`, l'API démarre avec des secrets écrits dans `core/config.py`, visibles dans le dépôt public.
 - **Risque** : des tokens de production protégés par un secret connu de tous.
 - **Correction prévue** : refuser de démarrer hors développement si les secrets manquent (T-08).
+- **Statut** : ouvert
+
+## E-005 : toute l'API gèle pendant une analyse
+- **Constat (26/12/2026)** : `/health` répond en 0,08 s au repos, mais attend jusqu'à 16 s pendant une analyse de visage (PC chargé).
+- **Cause** : routes `async` qui lancent un calcul long directement dans la boucle d'événements.
+- **Risque** : une seule personne peut bloquer tous les autres utilisateurs. L'OCR du cahier aurait le même défaut.
+- **Correction prévue** : exécuter le calcul hors de la boucle, avec un nombre d'analyses simultanées limité (T-09).
+- **Statut** : ouvert
+
+## E-006 : une partie du second secret est lisible dans chaque token
+- **Constat (26/12/2026)** : les 16 premiers caractères de `VISION_SECRET_PART2` servent de sel, et Argon2 écrit le sel en clair (base64) dans le token.
+- **Risque** : ce secret n'en est pas un, et le sel est le même pour tout le monde.
+- **Atténuation** : `VISION_SECRET_PART1` n'apparaît pas dans le token.
+- **Correction prévue** : disparaît avec le remplacement du hachage (D-002, module 2).
 - **Statut** : ouvert

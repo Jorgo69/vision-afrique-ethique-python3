@@ -131,10 +131,14 @@ app = FaceAuthAPI(
 
 **FaceAuth** est un moteur de reconnaissance faciale open source conçu pour :
 
-- ✅ **Protéger la vie privée** : Aucun stockage d'images ou d'embeddings bruts
+- ✅ **Protéger la vie privée** : Aucune image ni empreinte conservée après traitement
 - ✅ **Sécuriser les données** : Tokens cryptographiques Argon2 irréversibles
 - ✅ **Faciliter l'intégration** : API REST simple et bien documentée
 - ✅ **Open Source** : Code transparent, auditable par tous
+
+---
+
+> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
 
 ---
 
@@ -144,15 +148,14 @@ app = FaceAuthAPI(
 
 1. **Enregistrement** : Tokeniser un visage avec `POST /face/tokenize`
 2. **Stockage** : Sauvegarder le token en base de données
-3. **Vérification** : Authentifier avec `POST /face/match`
+3. **Comparaison** : `POST /face/match`, avec la limite ci-dessus
 
 ---
 
 ### 📖 Documentation
 
-- [Guide API complet](./docs/API.md) - Tous les détails et exemples
-- [Guide de contribution](./CONTRIBUTING.md) - Comment contribuer
-- [Code source](https://github.com/jorgo69/faceauth-api)
+- [Guide API complet](https://github.com/Jorgo69/vision-afrique-ethique-python3/blob/dev/docs/api/API.md)
+- [Code source](https://github.com/Jorgo69/vision-afrique-ethique-python3)
 
 ---
 
@@ -161,23 +164,21 @@ app = FaceAuthAPI(
 ⚠️ **Important avant déploiement :**
 - Changez les secrets dans `.env`
 - Utilisez HTTPS en production
-- Activez le rate limiting
+- Ajoutez une limite de débit : l'API n'en a pas
+- N'exposez pas `/face/extract` : elle renvoie l'empreinte brute
 - Ne loggez JAMAIS les images
 
 ---
 
 ### 📞 Support
 
-- **GitHub Issues** : [Signaler un bug](https://github.com/jorgo69/faceauth-api/issues)
-- **Email** : support@faceauth.io
-- **Discord** : [Rejoindre la communauté](#)
+- **GitHub Issues** : [Signaler un bug](https://github.com/Jorgo69/vision-afrique-ethique-python3/issues)
 """,
     version="1.0.0",
     lifespan=lifespan,
     contact={
         "name": "FaceAuth Support",
-        "url": "https://github.com/jorgo69/faceauth-api",
-        "email": "votre.email@example.com"
+        "url": "https://github.com/Jorgo69/vision-afrique-ethique-python3"
     },
     license_info={
         "name": "MIT License",

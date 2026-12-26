@@ -1,6 +1,6 @@
 ---
 objective: "La suite de tests, le typage strict et les tests HTTP sont verts, et le défaut de /face/match est documenté par un test, sans changement de comportement de l'API."
-status: in-progress
+status: implemented
 ---
 
 # Plan: T-01 Socle de tests et de typage

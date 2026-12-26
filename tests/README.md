@@ -31,6 +31,7 @@ venv/bin/python -m ruff check               # qualité du code
 | `test_tokenization.py` | `/face/tokenize` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
 | `test_matching.py` | `/face/match`, dont le défaut connu E-001 | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
 | `test_health.py` | `/` et `/health` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
+| `http/` | Tests de bout en bout avec hurl | Ibra Le Jorgo | 26/12/2026 |
 | `fixtures/` | Photo de test | Ibra Le Jorgo | 11/2025 |
 
 ## Historique
