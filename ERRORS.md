@@ -58,3 +58,10 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Correction** : un payé ou un reste supérieur au total rend celui-ci douteux. Cas ajouté aux tests.
 - **Leçon** : 100 % de couverture ne prouve pas que la logique est juste (D-021).
 - **Statut** : corrigé (T-03, phase 2), jamais livré
+
+## E-008 : une écriture pouvait être remplacée deux fois
+- **Constat (26/12/2026)** : un historique falsifié avec deux remplaçantes de la même ligne était accepté, et la vente comptée deux fois.
+- **Portée** : impossible par les opérations normales, seulement en reconstruisant un journal à la main ou depuis une base modifiée.
+- **Trouvé par** : relecture, alors que tous les tests étaient verts.
+- **Correction** : une seule remplaçante par écriture annulée. Cas ajouté aux tests.
+- **Statut** : corrigé (T-03, phase 3), jamais livré

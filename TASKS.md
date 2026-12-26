@@ -18,7 +18,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-00 | `docs/suivi-projet` | Branches, registre, métier, tâches | Relu et validé | Fait |
 | T-01 | `fix/socle-tests` | Réparer la suite actuelle, ajouter mypy strict, ruff, couverture ; montrer le défaut de `/match` par un test | Suite verte, défaut du match documenté par un test | Fait |
 | T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | Bloqué : photos nécessaires |
-| T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-13 testées | En cours |
+| T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-13 testées | Fait |
 | T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | À faire |
 | T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export | Parcours complet vert en hurl et curl | À faire |
 | T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | À faire |
@@ -46,3 +46,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : plan de T-03 écrit, en attente de validation. Règles M-09 à M-12 proposées.
 - **26/12/2026** : T-03 phase 1 terminée (montants et quantités). 35 nouveaux tests, couverture du domaine 100 %, anciens tests verts. CrossHair : aucun contre-exemple en 5 s par contrat, mais verdict « non confirmé », donc pas une preuve. Le bug volontaire est bien trouvé.
 - **26/12/2026** : T-03 phase 2 terminée (lignes, cohérence, suggestions). 100 tests pour le cahier, 49 anciens verts, 1 échec attendu (E-001). Couverture du domaine 100 %. 11 bugs volontaires sur 11 attrapés, 4 000 exemples par propriété sans contre-exemple. Défaut E-007 trouvé et corrigé avant livraison. À confirmer : M-13 et D-019.
+- **26/12/2026** : T-03 terminée (page, validation, journal). 148 tests pour le cahier, 49 anciens verts, 1 échec attendu (E-001). Couverture du domaine 100 %, 13 nouveaux bugs volontaires sur 13 attrapés. E-008 trouvé et corrigé. À confirmer sur de vrais cahiers : M-12, D-019, D-024.

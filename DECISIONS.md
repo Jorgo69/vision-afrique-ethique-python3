@@ -147,7 +147,7 @@
 
 ## D-019 : Une date de plus d'un an est à vérifier
 - **Date** : 26/12/2026
-- **Statut** : Proposée, à confirmer avec de vrais cahiers
+- **Statut** : Acceptée (confirmée le 26/12/2026 avec M-13), à mesurer sur de vrais cahiers
 - **Pourquoi** : une année mal lue est plus probable qu'une photo de cahier vieux de plus d'un an. La ligne n'est pas refusée, seulement signalée.
 - **Rouvrir si** : des commerçants numérisent d'anciens cahiers. La valeur est `AGE_MAXIMAL` dans `coherence.py`.
 
@@ -164,3 +164,31 @@
 - **Quoi** : pour chaque règle métier, introduire des bugs dans une copie et vérifier que la suite les attrape. 500 exemples par propriété au lieu de 100.
 - **Pourquoi** : avec 100 % de couverture et tout au vert, un défaut réel (E-007) et deux bugs volontaires passaient encore.
 - **Outil** : fait avec un script jetable. À automatiser seulement si cela devient régulier.
+
+## D-022 : Une somme inconnue ne s'accepte pas, elle se corrige
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (application de M-08 et M-09)
+- **Quoi** : le commerçant peut accepter un rabais ou un nom manquant, mais pas un total, un payé ou un reste inconnu ou contradictoire.
+- **Pourquoi** : la dette du client serait inventée. Toute vente validée vérifie donc payé + reste = total.
+
+## D-023 : Corriger par annulation et remplacement
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (application de M-06)
+- **Quoi** : l'ancienne écriture reste, une annulation motivée la neutralise, une nouvelle la remplace. L'historique est revérifié à chaque ouverture du journal.
+- **Écarté** : modifier la ligne et garder l'ancienne valeur ailleurs, car les deux finissent par diverger.
+- **Mesure** : 50 000 écritures revérifiées en 40 ms.
+- **Limite** : le journal repère un historique impossible, pas un montant modifié directement en base. À traiter en T-06 (F-03).
+
+## D-024 : Le total de page ne compte que les ventes
+- **Date** : 26/12/2026
+- **Statut** : Proposée, à confirmer avec de vrais cahiers
+- **Pourquoi** : un remboursement n'est pas une vente (M-11).
+- **Alternative possible** : certains commerçants notent peut-être l'argent reçu dans la journée, soit payé + remboursements.
+- **En attendant** : un total différent est signalé et reste acceptable. Rien n'est bloqué.
+
+## D-025 : Regrouper les clients par nom, sans deviner
+- **Date** : 26/12/2026
+- **Statut** : Acceptée, à compléter en T-04
+- **Quoi** : majuscules et espaces ignorés. Les orthographes proches restent séparées.
+- **Limite connue** : deux personnes portant le même nom sont confondues. Il faudra un surnom ou un téléphone.
+- **Pourquoi ne pas fusionner** : attribuer la dette de Hawa à Awa est pire que d'afficher deux lignes.

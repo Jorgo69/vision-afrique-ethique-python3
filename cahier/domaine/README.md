@@ -18,6 +18,12 @@
 | `ligne.py` | Ventes et remboursements, champs absents ou illisibles (M-11) | Ibra Le Jorgo | 26/12/2026 |
 | `coherence.py` | Toutes les raisons de vérifier une ligne (M-02, M-03, M-07, M-10, M-12, M-13) | Ibra Le Jorgo | 26/12/2026 |
 | `suggestion.py` | Valeurs proposées, jamais appliquées (M-05, M-12) | Ibra Le Jorgo | 26/12/2026 |
+| `page.py` | Total de page (M-04) | Ibra Le Jorgo | 26/12/2026 |
+| `validation.py` | Décision humaine sur une ligne ou une page (M-08, M-09) | Ibra Le Jorgo | 26/12/2026 |
+| `journal.py` | Écritures en ajout seul, corrections et dettes (M-06) | Ibra Le Jorgo | 26/12/2026 |
+
+## Enchaînement
+`ligne` → `coherence` et `suggestion` → `page` → `validation` → `journal`
 
 ## Principes
 - Absent, illisible et zéro sont trois choses différentes.
@@ -26,6 +32,6 @@
 - Ne jamais arrondir en silence.
 - Les lignes `post:` des commentaires sont des contrats lus par CrossHair : les modifier change ce qui est vérifié.
 
-**Historique** : 26/12/2026, montants et quantités (T-03, phase 1), puis lignes, cohérence et suggestions (phase 2).
+**Historique** : 26/12/2026, montants et quantités (T-03, phase 1), puis lignes, cohérence et suggestions (phase 2), puis page, validation et journal (phase 3).
 
-**Décisions** : D-005, D-015, D-016, D-018 à D-020.
+**Décisions** : D-005, D-015, D-016, D-018 à D-025.
