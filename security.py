@@ -3,7 +3,7 @@ Hachage des empreintes de visage et vérification des tokens (voir E-001 pour la
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 18:12
+@ Modified time: Samedi 26 Décembre 2026 18:45
 """
 # Import des bibliothèques de sécurité et de configuration
 
@@ -20,7 +20,7 @@ import numpy as np
 
 # argon2 pour le hachage coûteux en ressources (résistant à la force brute)
 from argon2 import PasswordHasher
-from argon2.exceptions import VerifyMismatchError
+from argon2.exceptions import VerificationError, VerifyMismatchError
 from argon2.low_level import ARGON2_VERSION, Type, hash_secret  # ✅ AJOUTÉ
 
 # Importation des paramètres de sécurité depuis la configuration centrale
@@ -143,7 +143,7 @@ def verify_token(embedding: list[float], hashed_token: str) -> bool:
     except VerifyMismatchError:
         # Le hachage ne correspond pas
         return False
-    except Exception as e:
-        # Autre erreur (format, etc.)
+    except (VerificationError, ValueError) as e:
+        # Token illisible par Argon2. Toute autre panne remonte : la masquer ferait croire à un autre visage
         print(f"Erreur de vérification Argon2: {e}")
         return False

@@ -5,6 +5,10 @@ Non-régression du contrat HTTP des trois routes, avec un faux modèle rapide.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 13:01
 @ Description: Fige les statuts et codes d'erreur de extract, tokenize et match
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Samedi 26 Décembre 2026 18:30
 """
 from types import SimpleNamespace
 
@@ -121,3 +125,52 @@ async def test_parcours_valide(client, installer, visage, sample_image_bytes):
 
     refus = await envoyer(client, "/face/match", sample_image_bytes)
     assert refus.json()["match_found"] is False
+
+
+@pytest.mark.parametrize("route", ROUTES)
+@pytest.mark.parametrize("defaut", [{"age": "illisible"}, {"embedding": None}], ids=["valeur", "attribut"])
+async def test_visage_inutilisable(client, installer, visage, sample_image_bytes, route, defaut):
+    """Un visage aux données inutilisables donne une erreur standard, sans détail interne."""
+    vars(visage).update(defaut)
+    installer(FauxModele([visage]))
+    response = await envoyer(client, route, sample_image_bytes)
+    assert (response.status_code, code(response)) == (500, "EXTRACTION_FAILED")
+    assert "illisible" not in response.text
+
+
+@pytest.mark.parametrize(
+    ("route", "fonction", "statut", "attendu"),
+    [
+        ("/face/tokenize", "hash_embedding", 500, "HASHING_FAILED"),
+        ("/face/match", "verify_token", 422, "INVALID_TOKEN_FORMAT"),
+    ],
+)
+async def test_hachage_en_panne(
+    client, installer, visage, sample_image_bytes, monkeypatch, route, fonction, statut, attendu
+):
+    """Une panne du hachage ou de la vérification donne son propre code d'erreur."""
+
+    def en_panne(*args):
+        """Remplace le calcul Argon2."""
+        raise RuntimeError("panne")
+
+    installer(FauxModele([visage]))
+    monkeypatch.setattr(f"api.endpoints.face.{fonction}", en_panne)
+    response = await envoyer(client, route, sample_image_bytes)
+    assert (response.status_code, code(response)) == (statut, attendu)
+    assert "panne" not in response.text
+
+
+@pytest.mark.parametrize("fin", ["", "abime", "é", "\0", "A" * 10_000], ids=["vide", "abime", "accent", "nul", "long"])
+async def test_token_abime_sans_erreur(client, installer, visage, sample_image_bytes, fin):
+    """Un token abîmé qui commence bien ne correspond à personne, sans erreur."""
+    installer(FauxModele([visage]))
+    response = await envoyer(client, "/face/match", sample_image_bytes, data={"token_reference": "$argon2id$" + fin})
+    assert (response.status_code, response.json()["match_found"]) == (200, False)
+
+
+async def test_token_controle_avant_image(client, installer):
+    """Avec un token et une image mauvais, l'erreur du token passe en premier."""
+    installer(None)
+    response = await envoyer(client, "/face/match", b"", data={"token_reference": "abc"})
+    assert (response.status_code, code(response)) == (400, "INVALID_TOKEN_FORMAT")

@@ -22,7 +22,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | À faire |
 | T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export | Parcours complet vert en hurl et curl | À faire |
 | T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | À faire |
-| T-07 | `refactor/routes-visage` | Regrouper les trois blocs d'erreurs identiques de `face.py` (339 lignes, plafond 300), activer `BLE001` | Moins de 300 lignes, contrat HTTP inchangé | À faire |
+| T-07 | `refactor/routes-visage` | Regrouper les trois blocs d'erreurs identiques de `face.py` (339 lignes, plafond 300), activer `BLE001` | Moins de 300 lignes, contrat HTTP inchangé | Fait |
 | T-08 | `fix/secrets-obligatoires` | Refuser de démarrer hors développement sans secrets (E-004) | Démarrage refusé, prouvé par un test | Fait |
 | T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
 | T-10 | `fix/cout-token` | Refuser les tokens dont les réglages Argon2 ne sont pas les nôtres (E-009) | Un token piégé est refusé sans calcul, prouvé par un test | Fait |
@@ -54,3 +54,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : seuils D-029 validés (95 % et 80 %). T-02 attend les vraies photos.
 - **26/12/2026** : plan de T-07 écrit, en attente de validation. Faille E-009 trouvée en le préparant, d'où T-10.
 - **26/12/2026** : T-10 terminée. Tokens piégés refusés sans calcul. 9 nouveaux tests vus en échec avant, 269 verts au total, 1 échec attendu (E-001), 15 requêtes hurl vertes, réponses de l'API inchangées sur 36 cas.
+- **26/12/2026** : T-07 terminée. `face.py` passe de 338 à 262 lignes, BLE001 actif. 15 nouveaux tests, 284 verts au total, 1 échec attendu (E-001), 15 requêtes hurl vertes. 22 erreurs volontaires sur 22 attrapées sur le code d'avant, réponses et OpenAPI identiques sur 36 cas.

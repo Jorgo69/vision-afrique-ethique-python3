@@ -253,3 +253,10 @@
 - **Quoi** : seuls les tokens portant exactement nos réglages Argon2 sont vérifiés. Les autres reçoivent `match_found: false`, comme un token abîmé.
 - **Écarté** : fixer des maximums de temps et de mémoire. Plus souple, mais inutile tant que l'API crée tous ses tokens avec les mêmes réglages.
 - **Conséquence** : pour changer ces réglages un jour, il faudra accepter les anciens et les nouveaux pendant la transition.
+
+## D-032 : Une seule fonction traduit les erreurs d'analyse
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-07)
+- **Quoi** : `analyser_image` valide, analyse et choisit le code d'erreur pour les trois routes visage. Elle reste dans `face.py`.
+- **BLE001 actif** : attraper toutes les erreurs reste permis si on en relance une autre, pas pour continuer en silence. `verify_token` nomme donc les erreurs qu'il attend.
+- **Seul changement** : une panne imprévue pendant la vérification donne maintenant une erreur 422, au lieu de `match_found: false` qui laissait croire à un autre visage.
