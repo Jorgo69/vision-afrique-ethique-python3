@@ -37,3 +37,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 ## Journal
 - **26/12/2026** : audit de l'existant, défaut du match prouvé, `dev` et `staging` créées en local, documents de suivi écrits.
 - **26/12/2026** : plan de T-01 écrit dans `aidd_docs/`, en attente de validation. Essai sur une copie : 15 tests sur 15 passent une fois l'import réparé, 21 erreurs mypy strict à corriger.
+- **26/12/2026** : T-01 phase 1 terminée. 24 tests verts et 1 échec attendu (E-001), dont les 15 tests d'origine.

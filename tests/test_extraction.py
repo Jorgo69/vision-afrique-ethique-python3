@@ -1,6 +1,10 @@
 """
 Tests pour l'endpoint /face/extract
 Vérifie l'extraction de features faciales.
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Samedi 26 Décembre 2026 12:46
 """
 
 import pytest
@@ -9,6 +13,7 @@ import pytest
 # TEST 1 : Extraction Réussie
 # ============================================
 
+@pytest.mark.modele
 @pytest.mark.asyncio
 async def test_extract_features_success(client, sample_image_path):
     """
@@ -40,6 +45,7 @@ async def test_extract_features_success(client, sample_image_path):
 # TEST 2 : Image Invalide
 # ============================================
 
+@pytest.mark.modele
 @pytest.mark.asyncio
 async def test_extract_features_invalid_image(client, invalid_image_bytes):
     """

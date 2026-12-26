@@ -1,6 +1,10 @@
 """
 Tests pour l'endpoint /face/tokenize
 Vérifie la génération de tokens sécurisés.
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Samedi 26 Décembre 2026 12:46
 """
 
 import pytest
@@ -9,6 +13,7 @@ import pytest
 # TEST 1 : Tokenization Réussie
 # ============================================
 
+@pytest.mark.modele
 @pytest.mark.asyncio
 async def test_tokenize_success(client, sample_image_path):
     """
@@ -51,6 +56,7 @@ async def test_tokenize_success(client, sample_image_path):
 # TEST 2 : Token Unique par Image
 # ============================================
 
+@pytest.mark.modele
 @pytest.mark.asyncio
 async def test_tokenize_deterministic(client, sample_image_path):
     """
@@ -81,6 +87,7 @@ async def test_tokenize_deterministic(client, sample_image_path):
 # TEST 3 : Tokenization sans Visage
 # ============================================
 
+@pytest.mark.modele
 @pytest.mark.asyncio
 async def test_tokenize_no_face(client, invalid_image_bytes):
     """

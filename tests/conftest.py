@@ -1,24 +1,47 @@
-"""Configuration commune pour les tests."""
+"""
+Configuration commune pour les tests.
+
+L'application et le modèle ne sont importés qu'à la demande : les tests
+rapides (`-m "not modele"`) ne chargent jamais le modèle.
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Samedi 26 Décembre 2026 12:46
+"""
+from collections.abc import AsyncIterator
+
+import cv2
+import numpy as np
 import pytest
-from httpx import AsyncClient, ASGITransport
-from app import app
-from services.face_extractor import load_insightface_model  # ✅ AJOUTÉ
+from httpx import ASGITransport, AsyncClient
 
 # ============================================
-# SETUP : Charger le modèle avant les tests
+# MODÈLE : chargé uniquement si le test le demande
 # ============================================
 
-@pytest.fixture(scope="session", autouse=True)
-def setup_model():
-    """
-    Charge le modèle InsightFace une fois avant tous les tests.
-    autouse=True : s'exécute automatiquement.
-    """
-    print("\n🔧 Setup : Chargement du modèle InsightFace pour les tests...")
-    load_insightface_model()
-    print("✅ Modèle chargé avec succès !\n")
-    yield  # Les tests s'exécutent ici
-    print("\n🧹 Teardown : Nettoyage après les tests...")
+@pytest.fixture(scope="session")
+def modele_charge() -> None:
+    """Charge le modèle InsightFace une seule fois pour toute la session."""
+    # Import local : importer insightface est lent, les tests rapides s'en passent
+    from services.face_extractor import _get_model
+
+    _get_model()
+
+
+@pytest.fixture(autouse=True)
+def interdire_modele_aux_tests_rapides(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Fait échouer un test sans marqueur `modele` qui utiliserait le modèle."""
+    # Seuls les tests HTTP passent par l'application, donc par le modèle
+    if "client" not in request.fixturenames or request.node.get_closest_marker("modele"):
+        return
+
+    def refuser() -> None:
+        """Remplace le chargement du modèle par une erreur explicite."""
+        raise RuntimeError("Test sans marqueur 'modele' : chargement du modèle interdit")
+
+    monkeypatch.setattr("services.face_extractor._get_model", refuser)
 
 
 # ============================================
@@ -26,12 +49,15 @@ def setup_model():
 # ============================================
 
 @pytest.fixture(scope="session")
-async def client() -> AsyncClient:
+async def client() -> AsyncIterator[AsyncClient]:
     """
     Client de test asynchrone pour l'application FastAPI.
     """
+    # Import local, pour la même raison que dans modele_charge
+    from app import app
+
     async with AsyncClient(
-        transport=ASGITransport(app=app), 
+        transport=ASGITransport(app=app),
         base_url="http://test"
     ) as ac:
         yield ac
@@ -64,3 +90,14 @@ def invalid_image_bytes():
 def empty_image_bytes():
     """Bytes vides."""
     return b""
+
+
+@pytest.fixture
+def image_recompressee_bytes(sample_image_bytes: bytes) -> bytes:
+    """Même photo recompressée en JPEG q90 : invisible à l'œil, octets différents."""
+    image = cv2.imdecode(np.frombuffer(sample_image_bytes, np.uint8), cv2.IMREAD_COLOR)
+    ok, encodee = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    # Un encodage raté fausserait le test qui utilise cette image
+    if not ok:
+        raise RuntimeError("Recompression de l'image de test impossible")
+    return encodee.tobytes()

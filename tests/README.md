@@ -1,0 +1,37 @@
+<!--
+/**
+ * @ Author: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Create Time: Samedi 26 Décembre 2026 12:46
+ * @ Description: Rôle, inventaire et mode d'emploi des tests
+ */
+-->
+
+# tests
+
+**Rôle** : tests automatiques de l'API et du hachage.
+
+## Lancer
+```bash
+venv/bin/python -m pytest -m "not modele"   # rapides, sans modèle
+venv/bin/python -m pytest -m modele         # avec le modèle de visage
+venv/bin/python -m pytest                   # tout
+```
+
+## Inventaire
+| Fichier | Rôle | Auteur | Date |
+|---|---|---|---|
+| `conftest.py` | Client HTTP, images, chargement du modèle à la demande | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
+| `test_security.py` | Hachage et vérification des tokens | Ibra Le Jorgo | 26/12/2026 |
+| `test_extraction.py` | `/face/extract` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
+| `test_tokenization.py` | `/face/tokenize` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
+| `test_matching.py` | `/face/match`, dont le défaut connu E-001 | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
+| `test_health.py` | `/` et `/health` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
+| `fixtures/` | Photo de test | Ibra Le Jorgo | 11/2025 |
+
+## Historique
+- **26/12/2026** : suite réparée (E-002), tests rapides séparés, défaut E-001 documenté.
+
+## Décisions
+- Un test sans marqueur `modele` qui touche au modèle échoue : les tests rapides le restent.
+- E-001 est en `xfail(strict=True)` : le jour où il est corrigé, la suite demande de retirer le marqueur.

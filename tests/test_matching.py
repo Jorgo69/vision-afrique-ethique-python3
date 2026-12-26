@@ -1,6 +1,10 @@
 """
 Tests pour l'endpoint /face/match
 Vérifie la correspondance entre visages et tokens.
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Samedi 26 Décembre 2026 12:46
 """
 
 import pytest
@@ -9,6 +13,7 @@ import pytest
 # TEST 1 : Match Réussi (Même Personne)
 # ============================================
 
+@pytest.mark.modele
 @pytest.mark.asyncio
 async def test_match_same_person(client, sample_image_path):
     """
@@ -120,6 +125,7 @@ async def test_match_no_image(client):
 # TEST 5 : Match avec Image sans Visage
 # ============================================
 
+@pytest.mark.modele
 @pytest.mark.asyncio
 async def test_match_no_face_in_image(client, invalid_image_bytes):
     """
@@ -149,3 +155,40 @@ async def test_match_no_face_in_image(client, invalid_image_bytes):
     # Vérifier que le message est clair
     message_lower = error["message"].lower()
     assert "image" in message_lower or "visage" in message_lower
+
+
+# ============================================
+# TEST 6 : Défaut connu E-001 (voir ERRORS.md et D-002)
+# ============================================
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="E-001 : /match compare un hash exact, il reconnaît un fichier et non une personne",
+)
+@pytest.mark.modele
+@pytest.mark.asyncio
+async def test_match_meme_photo_recompressee(
+    client, sample_image_bytes, image_recompressee_bytes
+):
+    """
+    La même photo, simplement recompressée, devrait être reconnue.
+
+    Échec attendu aujourd'hui. Quand le module visage corrigera le défaut,
+    strict=True fera échouer la suite pour rappeler de retirer le marqueur.
+    """
+    tokenize_response = await client.post(
+        "/face/tokenize",
+        files={"image": ("test.jpg", sample_image_bytes, "image/jpeg")},
+    )
+    # raise_for_status et non assert : une panne ici ne doit pas passer pour le défaut connu
+    tokenize_response.raise_for_status()
+
+    match_response = await client.post(
+        "/face/match",
+        files={"image": ("test.jpg", image_recompressee_bytes, "image/jpeg")},
+        data={"token_reference": tokenize_response.json()["token"]},
+    )
+    match_response.raise_for_status()
+
+    assert match_response.json()["match_found"] is True
