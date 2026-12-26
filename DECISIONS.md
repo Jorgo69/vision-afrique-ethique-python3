@@ -208,3 +208,41 @@
 - **Pourquoi un seul à la fois** : une analyse utilise déjà plusieurs cœurs, et chaque analyse de plus consomme de la mémoire.
 - **Écarté pour l'instant** : une file de tâches avec Redis ou Celery. Plus robuste, mais un service de plus à installer et surveiller.
 - **Rouvrir si** : les attentes deviennent longues, ou s'il faut plusieurs serveurs.
+
+## D-028 : Les OCR comparés, et comment
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-02). Ne tranche pas D-007
+- **Quoi** : PP-OCRv5 latin, PP-OCRv6 petit et moyen (via RapidOCR), et Tesseract français. Tout tourne sur le PC.
+- **Licences** : PP-OCR, RapidOCR, Tesseract et son modèle français en Apache-2.0 ; tesserocr et onnxruntime en MIT.
+- **Mesure principale** : les montants retrouvés au franc près, et non les caractères. Une lettre fausse dans un nom gêne, un zéro perdu change la dette.
+- **Environnement séparé** : `bancs/ocr/venv`, hors de l'API et de Docker, tant que le choix n'est pas fait.
+- **Résultats sur 6 pages artificielles (101 montants), pour vérifier l'outil seulement** :
+
+| Moteur | Montants exacts | Après correction | Inventés après correction | Temps par page | Mémoire |
+|---|---|---|---|---|---|
+| PP-OCRv5 latin | 79,2 % | 87,1 % | 3 | 3,7 s | 524 Mo |
+| PP-OCRv6 petit | 83,2 % | 91,1 % | 0 | 4,3 s | 554 Mo |
+| Tesseract français | 63,4 % | 73,3 % | 8 | 0,7 s | 120 Mo |
+| PP-OCRv6 moyen (1 seule page, facile) | 100 % | 100 % | 0 | 127 s | 747 Mo |
+
+- **Pourquoi ne pas choisir maintenant** : ces pages sont écrites avec des polices, pas à la main. Les vrais cahiers seront sans doute plus durs.
+- **PP-OCRv6 moyen** : trop lent sur ce PC, lancé seulement sur demande.
+- **À surveiller** : les PP-OCR dépassent 500 Mo à eux seuls, sans compter le modèle de visage. L'hébergement devra suivre.
+
+## D-029 : Seuils pour décider après les vraies photos
+- **Date** : 26/12/2026
+- **Statut** : Proposée, à valider avant de voir les résultats
+- **Quoi**, sur les montants exacts après correction :
+  - 95 % ou plus : on construit T-04 comme prévu.
+  - De 80 à 95 % : on construit, et chaque montant est confirmé par le commerçant.
+  - Moins de 80 % : on arrête de compter sur l'OCR seul, et on revoit D-007 (par exemple un cahier à cases, ou une saisie assistée).
+- **À taux égal** : on prend le moteur qui invente le moins de montants.
+- **Pourquoi fixer avant** : pour ne pas ajuster la barre au résultat obtenu.
+
+## D-030 : Corriger les lettres prises pour des chiffres
+- **Date** : 26/12/2026
+- **Statut** : Proposée pour T-04, à confirmer sur de vraies pages
+- **Constat** : sur l'écriture la plus dure, l'OCR lit `s00` pour 500 et `4s oo0` pour 45 000.
+- **Quoi** : o, s, l et i deviennent 0, 5 et 1, uniquement dans un groupe qui contient déjà un chiffre, ou pour trois « o » juste après un nombre. Règle fixe, sans IA.
+- **Risque mesuré** : avec PP-OCRv5, les montants inventés passent de 1 à 3. Avec PP-OCRv6 petit ils restent à 0, avec Tesseract à 8.
+- **Conséquence pour T-04** : un montant corrigé doit être signalé comme douteux, jamais accepté en silence.

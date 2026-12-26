@@ -34,6 +34,7 @@ venv/bin/python -m ruff check               # qualité du code
 | `test_matching.py` | `/face/match`, dont le défaut connu E-001 | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
 | `test_health.py` | `/` et `/health` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
 | `cahier/` | Tests du module cahier | Ibra Le Jorgo | 26/12/2026 |
+| `bancs/` | Tests des mesures des bancs d'essai | Ibra Le Jorgo | 26/12/2026 |
 | `http/` | Tests de bout en bout avec hurl | Ibra Le Jorgo | 26/12/2026 |
 | `fixtures/` | Photo de test | Ibra Le Jorgo | 11/2025 |
 
