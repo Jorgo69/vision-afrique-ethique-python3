@@ -7,7 +7,7 @@
 python_version = "3.12"
 strict = true
 explicit_package_bases = true
-files = ["app.py", "security.py", "core", "services", "api/endpoints"]
+files = ["app.py", "security.py", "core", "services", "api/endpoints", "cahier", "tests/cahier"]
 # Anciennes copies conservées telles quelles
 exclude = ' copy\.py$'
 
@@ -16,6 +16,11 @@ exclude = ' copy\.py$'
 [[tool.mypy.overrides]]
 module = ["insightface.*"]
 ignore_missing_imports = true
+
+# Any interdit dans le métier (D-005)
+[[tool.mypy.overrides]]
+module = ["cahier.*"]
+disallow_any_explicit = true
 
 [tool.ruff]
 line-length = 110
@@ -39,10 +44,11 @@ ignore = [
 extend-immutable-calls = ["fastapi.File", "fastapi.Form"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101", "ASYNC230"] # assert et open() sont normaux dans un test
+# assert, open() et le lancement de CrossHair sont normaux dans un test
+"tests/*" = ["S101", "S603", "ASYNC230"]
 
 [tool.coverage.run]
-source = ["app", "security", "core", "services", "api"]
+source = ["app", "security", "core", "services", "api", "cahier"]
 omit = ["* copy.py", "api/tests/*"]
 branch = true
 

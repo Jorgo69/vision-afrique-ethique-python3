@@ -14,5 +14,6 @@
 | Dossier | Rôle | Date |
 |---|---|---|
 | `tasks/2026_12/2026_12_26_socle-tests/` | Plan de T-01 en 3 phases | 26/12/2026 |
+| `tasks/2026_12/2026_12_26_cahier-domaine/` | Plan de T-03 en 3 phases | 26/12/2026 |
 
 **Décisions** : elles restent dans `DECISIONS.md` à la racine.

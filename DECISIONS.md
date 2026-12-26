@@ -114,3 +114,81 @@
 - **Pourquoi** : l'idée n'est pas secrète. Le dépôt privé ne devait protéger que les photos de cahiers, et elles n'iront sur aucun dépôt.
 - **Photos de test réelles** : dans `donnees-privees/`, dossier local ignoré par git. Seuls les résultats chiffrés sont publiés.
 - **Rouvrir si** : il faut partager les photos avec quelqu'un, ou garder une partie du code privée.
+
+## D-015 : Hypothesis (MPL-2.0) et CrossHair (MIT)
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (voir D-017)
+- **Quoi** : les utiliser en développement pour chercher des contre-exemples aux calculs.
+- **Point d'attention** : Hypothesis est gratuit et libre, mais sous MPL-2.0, absente de la liste de D-010. Il sert seulement aux tests, n'est pas livré avec l'API et n'impose rien à la licence de notre code.
+- **Essai** : CrossHair a trouvé en 1,4 s un bug volontaire qui n'apparaissait que pour la quantité 7.
+- **Limite** : ne rien trouver n'est pas une preuve totale.
+- **Si refusé** : garder CrossHair et écrire à la main des tests sur des valeurs tirées au hasard.
+
+## D-016 : Quantités en millièmes entiers
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (voir D-017)
+- **Quoi** : 2,5 est stocké 2500.
+- **Écarté** : `float` (0,1 + 0,2 ne donne pas exactement 0,3) et `Decimal` (exact, mais arrondit selon un réglage global et se vérifie moins bien automatiquement).
+- **Limite** : un tiers exact n'est pas représentable.
+
+## D-017 : Validation du plan T-03
+- **Date** : 26/12/2026
+- **Statut** : Acceptée
+- **Quoi** : plan T-03, règles M-09 à M-12, D-015 et D-016 validés.
+- **Licences** : D-010 est précisée. La MPL-2.0 est admise pour les outils de développement ; pour ce qui est livré, on garde MIT, Apache-2.0 et BSD.
+- **À confirmer sur le terrain** : M-12, un cahier sans mention de paiement veut-il vraiment dire « payé » ?
+
+## D-018 : Absent et illisible sont deux états distincts
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (plan T-03, phase 2)
+- **Quoi** : un champ est lu, `ABSENT` ou `ILLISIBLE`. Jamais `None`, jamais zéro par défaut.
+- **Pourquoi** : « reste » absent veut souvent dire « rien à payer », alors qu'un reste illisible peut cacher une dette.
+- **Écarté** : `None` pour les deux cas, car la différence serait perdue dès la lecture.
+
+## D-019 : Une date de plus d'un an est à vérifier
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (confirmée le 26/12/2026 avec M-13), à mesurer sur de vrais cahiers
+- **Pourquoi** : une année mal lue est plus probable qu'une photo de cahier vieux de plus d'un an. La ligne n'est pas refusée, seulement signalée.
+- **Rouvrir si** : des commerçants numérisent d'anciens cahiers. La valeur est `AGE_MAXIMAL` dans `coherence.py`.
+
+## D-020 : Se taire plutôt que deviner
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (application de M-05)
+- **Quoi** : une valeur n'est suggérée que si les autres champs n'en permettent qu'une seule. Le domaine n'offre aucune fonction pour l'appliquer.
+- **Exception assumée** : si quantité × prix contredit le total et que le paiement ne tranche pas, on suggère le produit. L'erreur la plus courante attendue est le zéro oublié. À mesurer sur de vraies photos.
+- **Pourquoi** : une mauvaise suggestion acceptée machinalement fausse les comptes sans laisser de doute.
+
+## D-021 : Tester les tests
+- **Date** : 26/12/2026
+- **Statut** : Acceptée
+- **Quoi** : pour chaque règle métier, introduire des bugs dans une copie et vérifier que la suite les attrape. 500 exemples par propriété au lieu de 100.
+- **Pourquoi** : avec 100 % de couverture et tout au vert, un défaut réel (E-007) et deux bugs volontaires passaient encore.
+- **Outil** : fait avec un script jetable. À automatiser seulement si cela devient régulier.
+
+## D-022 : Une somme inconnue ne s'accepte pas, elle se corrige
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (application de M-08 et M-09)
+- **Quoi** : le commerçant peut accepter un rabais ou un nom manquant, mais pas un total, un payé ou un reste inconnu ou contradictoire.
+- **Pourquoi** : la dette du client serait inventée. Toute vente validée vérifie donc payé + reste = total.
+
+## D-023 : Corriger par annulation et remplacement
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (application de M-06)
+- **Quoi** : l'ancienne écriture reste, une annulation motivée la neutralise, une nouvelle la remplace. L'historique est revérifié à chaque ouverture du journal.
+- **Écarté** : modifier la ligne et garder l'ancienne valeur ailleurs, car les deux finissent par diverger.
+- **Mesure** : 50 000 écritures revérifiées en 40 ms.
+- **Limite** : le journal repère un historique impossible, pas un montant modifié directement en base. À traiter en T-06 (F-03).
+
+## D-024 : Le total de page ne compte que les ventes
+- **Date** : 26/12/2026
+- **Statut** : Proposée, à confirmer avec de vrais cahiers
+- **Pourquoi** : un remboursement n'est pas une vente (M-11).
+- **Alternative possible** : certains commerçants notent peut-être l'argent reçu dans la journée, soit payé + remboursements.
+- **En attendant** : un total différent est signalé et reste acceptable. Rien n'est bloqué.
+
+## D-025 : Regrouper les clients par nom, sans deviner
+- **Date** : 26/12/2026
+- **Statut** : Acceptée, à compléter en T-04
+- **Quoi** : majuscules et espaces ignorés. Les orthographes proches restent séparées.
+- **Limite connue** : deux personnes portant le même nom sont confondues. Il faudra un surnom ou un téléphone.
+- **Pourquoi ne pas fusionner** : attribuer la dette de Hawa à Awa est pire que d'afficher deux lignes.
