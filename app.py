@@ -3,7 +3,7 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 13:01
+@ Modified time: Samedi 26 Décembre 2026 22:06
 """
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -18,7 +18,9 @@ from api.endpoints import face
 # Import de la configuration et du logger
 from core.config import settings
 from core.logger import setup_logger
+from services.debit import Debit, LimiteDebit
 from services.face_extractor import preload_model
+from services.taille_requete import LimiteTaille
 
 logger = setup_logger(__name__)
 
@@ -164,7 +166,7 @@ app = FaceAuthAPI(
 ⚠️ **Important avant déploiement :**
 - Changez les secrets dans `.env`
 - Utilisez HTTPS en production
-- Ajoutez une limite de débit : l'API n'en a pas
+- Lancez uvicorn avec `--no-proxy-headers`, sinon la limite de débit peut être contournée
 - N'exposez pas `/face/extract` : elle renvoie l'empreinte brute
 - Ne loggez JAMAIS les images
 
@@ -195,6 +197,13 @@ app = FaceAuthAPI(
         }
     ]
 )
+
+# Couper les envois énormes avant de les lire : 1 Mo de marge pour l'enveloppe du formulaire
+app.add_middleware(LimiteTaille, maximum=face.MAX_IMAGE_SIZE + 1024 * 1024)
+
+# Ajouté en dernier, donc consulté en premier : une adresse bloquée ne fait rien lire
+debit = Debit(settings.DEBIT_PAR_MINUTE)
+app.add_middleware(LimiteDebit, debit=debit)
 
 # Inclusion des routes
 app.include_router(face.router)

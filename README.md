@@ -5,7 +5,7 @@
 > Construite en Afrique, pour le monde entier.
 
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.104-green)](https://fastapi.tiangolo.com)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.168-green)](https://fastapi.tiangolo.com)
 [![License](https://img.shields.io/badge/license-MIT-blue)](https://opensource.org/licenses/MIT)
 
 ---
@@ -62,7 +62,7 @@ cp .env.example .env
 # et refuse les secrets d'exemple quand ENVIRONMENT=production
 
 # 5. Lancer l'API
-uvicorn app:app --reload
+uvicorn app:app --reload --no-proxy-headers
 ```
 
 🎉 **L'API tourne maintenant sur http://localhost:8000**
@@ -186,12 +186,15 @@ Toutes les erreurs suivent ce format :
 |------|-------------|
 | `NO_FACE_DETECTED` | Aucun visage détecté |
 | `IMAGE_TOO_LARGE` | Image > 10 MB |
+| `IMAGE_DIMENSIONS_TOO_LARGE` | Image > 50 mégapixels |
 | `IMAGE_CORRUPTED` | Fichier illisible |
 | `INVALID_IMAGE_FORMAT` | Format non supporté |
 | `IMAGE_TOO_SMALL` | Dimensions < 200x200 |
 | `INVALID_TOKEN_FORMAT` | Token mal formé |
 | `TOKEN_VERIFICATION_FAILED` | Pas de correspondance |
 | `MODEL_NOT_LOADED` | Modèle non initialisé |
+| `TOO_MANY_REQUESTS` | Plus de 30 demandes par minute |
+| `SERVER_BUSY` | Trop d'analyses en attente |
 
 📖 [Documentation complète des erreurs](./docs/api/API.md#codes-derreur)
 
@@ -252,11 +255,11 @@ docker run -p 8000:8000 \
 ✅ **Hachage Argon2id** des empreintes dans `/face/tokenize`
 ✅ **Images non conservées** après traitement
 ✅ **Validation stricte** : taille, format, dimensions
+✅ **Envois limités** : 30 demandes par minute et par adresse, 20 analyses en attente
 ✅ **Secrets obligatoires** : démarrage refusé s'ils sont absents, faibles ou publics
 
 ### Ce qui Manque
 
-❌ **Limite de débit** : aucune protection contre les envois massifs
 ❌ **Authentification** : l'API est ouverte à tous
 ❌ **Détection de vivacité** : une photo imprimée n'est pas détectée
 

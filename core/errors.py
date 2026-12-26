@@ -4,7 +4,7 @@ Chaque erreur a un code unique et un message clair.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 13:01
+@ Modified time: Samedi 26 Décembre 2026 22:06
 """
 
 from enum import Enum
@@ -17,6 +17,7 @@ class ErrorCode(str, Enum):
     # Erreurs d'image (400)
     NO_FACE_DETECTED = "NO_FACE_DETECTED"
     IMAGE_TOO_LARGE = "IMAGE_TOO_LARGE"
+    IMAGE_DIMENSIONS_TOO_LARGE = "IMAGE_DIMENSIONS_TOO_LARGE"
     IMAGE_CORRUPTED = "IMAGE_CORRUPTED"
     INVALID_IMAGE_FORMAT = "INVALID_IMAGE_FORMAT"
     IMAGE_TOO_SMALL = "IMAGE_TOO_SMALL"
@@ -33,6 +34,10 @@ class ErrorCode(str, Enum):
     # Erreurs de validation (422)
     MISSING_IMAGE = "MISSING_IMAGE"
     MISSING_TOKEN = "MISSING_TOKEN"
+
+    # Envois massifs (429 et 503)
+    TOO_MANY_REQUESTS = "TOO_MANY_REQUESTS"
+    SERVER_BUSY = "SERVER_BUSY"
 
 
 class APIError:
@@ -77,6 +82,11 @@ ERROR_MESSAGES = {
     ErrorCode.IMAGE_TOO_LARGE: {
         "message": "Image trop volumineuse",
         "details": "Taille maximale autorisée : 10 MB. Compressez l'image ou réduisez sa résolution."
+    },
+
+    ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE: {
+        "message": "Dimensions de l'image trop grandes",
+        "details": "Maximum : 50 mégapixels, par exemple 8660 x 5773. Réduisez les dimensions ou reprenez la photo."
     },
 
     ErrorCode.IMAGE_CORRUPTED: {
@@ -127,6 +137,16 @@ ERROR_MESSAGES = {
     ErrorCode.MISSING_TOKEN: {
         "message": "Token de référence manquant",
         "details": "Vous devez fournir un token dans le champ 'token_reference' de la requête."
+    },
+
+    ErrorCode.TOO_MANY_REQUESTS: {
+        "message": "Trop de demandes",
+        "details": "Attendez le nombre de secondes indiqué par l'en-tête Retry-After avant de réessayer."
+    },
+
+    ErrorCode.SERVER_BUSY: {
+        "message": "Service occupé",
+        "details": "Trop d'analyses sont déjà en attente. Réessayez après le délai indiqué par l'en-tête Retry-After."
     }
 }
 

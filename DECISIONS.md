@@ -260,3 +260,38 @@
 - **Quoi** : `analyser_image` valide, analyse et choisit le code d'erreur pour les trois routes visage. Elle reste dans `face.py`.
 - **BLE001 actif** : attraper toutes les erreurs reste permis si on en relance une autre, pas pour continuer en silence. `verify_token` nomme donc les erreurs qu'il attend.
 - **Seul changement** : une panne imprévue pendant la vérification donne maintenant une erreur 422, au lieu de `match_found: false` qui laissait croire à un autre visage.
+
+## D-033 : Dépendances web récentes, modèle de visage inchangé
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-11, E-010)
+- **Quoi** : fastapi, starlette, python-multipart, pydantic, python-dotenv et pytest passent à des versions sans faille connue. insightface, onnxruntime, numpy et opencv ne bougent pas.
+- **Pourquoi figer aussi starlette et pillow** : ils venaient d'autres bibliothèques, sans être déclarés, et personne ne suivait leur version.
+- **Écarts constatés** : les erreurs 422 de champ manquant n'ont plus de lien `url` vers la documentation de pydantic. OpenAPI décrit un peu plus précisément les fichiers et ces erreurs. Tout le reste est identique sur 36 cas.
+- **Nouvelle dépendance indirecte** : `opentelemetry-api`, demandée par fastapi. L'API n'installe rien qui envoie des mesures ailleurs.
+
+## D-034 : Nettoyer les images reçues plutôt que les refuser
+- **Date** : 26/12/2026
+- **Statut** : Acceptée, à faire en T-11 phase 2
+- **Quoi** : l'API lit le vrai format sans croire l'extension, puis réécrit l'image à partir de ses pixels, sans métadonnées ni contenu ajouté.
+- **Exception** : une image géante est refusée, car l'ouvrir est le danger.
+- **Compression** : la photo gardée sera réduite au maximum sans perdre de montant. Le réglage final se fera avec le banc OCR sur de vraies photos.
+
+## D-035 : Copie propre pour la photo du cahier, pas pour le visage
+- **Date** : 26/12/2026
+- **Statut** : Acceptée, précise D-034
+- **Quoi** : toutes les images sont contrôlées. `copier_proprement` est prête pour la photo du cahier (T-05), mais les routes visage ne l'appellent pas.
+- **Pourquoi** : la photo du visage n'est jamais gardée, et le décodeur ne transmet au modèle que des pixels. La copie sans perte donne exactement la même empreinte, mais coûte environ 2 s de plus pour 12 mégapixels.
+- **WebP 50 écarté pour le visage** : l'empreinte change (similarité 0,96), donc `/face/match` échouerait (E-001).
+- **Couleurs** : le profil de couleur est supprimé sans conversion, donc une photo de téléphone récent peut paraître un peu plus terne. Sans effet attendu sur la lecture des montants, à vérifier sur de vraies photos.
+- **Réglage de départ** : WebP 50, dimensions gardées, à confirmer en T-02.
+
+## D-036 : Limites contre les envois massifs
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (T-11, F-08)
+- **Débit** : 30 demandes par minute et par adresse, puis 429. Refusé avant de lire le contenu. Tout est compté sauf `/` et `/health`, donc une nouvelle route est protégée d'office.
+- **File** : une analyse en cours et 20 en attente, puis 503. Une demande garde sa place jusqu'au bout, donc une demande acceptée n'est jamais abandonnée en route.
+- **IPv6** : un réseau /64 compte pour un seul appelant, car un abonné en reçoit un entier.
+- **Compteurs en mémoire** (`limits`, MIT) : remis à zéro au redémarrage, et propres à chaque processus. Il faudra un stockage commun pour plusieurs serveurs.
+- **Limite connue 1** : une seule adresse peut encore remplir la file, car 30 dépasse 21. Mesuré : 45 envois d'un coup occupent la file 17 s.
+- **Limite connue 2** : des commerçants derrière la même adresse (Wi-Fi partagé, certains réseaux mobiles) partagent les 30 demandes. Une limite par compte règlera les deux (F-07).
+- **À prévoir à la mise en ligne** : derrière un proxy, tout le monde aurait l'adresse du proxy. Il faudra alors déclarer ce proxy, et lui seul, comme fiable.

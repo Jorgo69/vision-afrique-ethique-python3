@@ -4,7 +4,7 @@
 # @ Description: Entrées hostiles : faux fichiers, tokens piégés, requêtes incomplètes
 # @ Modified by: Ibra Le Jorgo
 # @ Email: ibralejorgo@gmail.com
-# @ Modified time: Samedi 26 Décembre 2026 18:12
+# @ Modified time: Samedi 26 Décembre 2026 21:46
 
 # Texte déguisé en JPEG
 POST {{base_url}}/face/extract
@@ -26,6 +26,30 @@ jsonpath "$.detail.error.code" == "INVALID_IMAGE_FORMAT"
 POST {{base_url}}/face/extract
 [MultipartFormData]
 image: file,tests/__init__.py; image/jpeg
+HTTP 400
+[Asserts]
+jsonpath "$.detail.error.code" == "IMAGE_CORRUPTED"
+
+# GIF renommé en JPEG
+POST {{base_url}}/face/extract
+[MultipartFormData]
+image: file,tests/fixtures/pieges/gif_deguise.jpg; image/jpeg
+HTTP 400
+[Asserts]
+jsonpath "$.detail.error.code" == "INVALID_IMAGE_FORMAT"
+
+# Image géante dans un petit fichier (E-011)
+POST {{base_url}}/face/extract
+[MultipartFormData]
+image: file,tests/fixtures/pieges/geante.png; image/jpeg
+HTTP 400
+[Asserts]
+jsonpath "$.detail.error.code" == "IMAGE_DIMENSIONS_TOO_LARGE"
+
+# JPEG à 500 passes (E-014)
+POST {{base_url}}/face/extract
+[MultipartFormData]
+image: file,tests/fixtures/pieges/passes.jpg; image/jpeg
 HTTP 400
 [Asserts]
 jsonpath "$.detail.error.code" == "IMAGE_CORRUPTED"
