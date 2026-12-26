@@ -58,7 +58,8 @@ pip install -r requirements.txt
 
 # 4. Configurer les secrets
 cp .env.example .env
-# Éditez .env et changez les secrets
+# Éditez .env : l'API refuse de démarrer sans deux secrets de 32 caractères
+# et refuse les secrets d'exemple quand ENVIRONMENT=production
 
 # 5. Lancer l'API
 uvicorn app:app --reload
@@ -237,8 +238,8 @@ docker build -t faceauth-api .
 
 # Run
 docker run -p 8000:8000 \
-  -e VISION_SECRET_PART1=your_secret_1 \
-  -e VISION_SECRET_PART2=your_secret_2 \
+  -e VISION_SECRET_PART1="$(openssl rand -base64 32)" \
+  -e VISION_SECRET_PART2="$(openssl rand -base64 32)" \
   faceauth-api
 ```
 
@@ -251,13 +252,13 @@ docker run -p 8000:8000 \
 ✅ **Hachage Argon2id** des empreintes dans `/face/tokenize`
 ✅ **Images non conservées** après traitement
 ✅ **Validation stricte** : taille, format, dimensions
+✅ **Secrets obligatoires** : démarrage refusé s'ils sont absents, faibles ou publics
 
 ### Ce qui Manque
 
 ❌ **Limite de débit** : aucune protection contre les envois massifs
 ❌ **Authentification** : l'API est ouverte à tous
 ❌ **Détection de vivacité** : une photo imprimée n'est pas détectée
-❌ **Secrets obligatoires** : sans `.env`, des secrets publics sont utilisés (E-004)
 
 ### Ce que Vous Devez Faire
 

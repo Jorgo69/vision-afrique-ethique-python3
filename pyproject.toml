@@ -6,6 +6,8 @@
 [tool.mypy]
 python_version = "3.12"
 strict = true
+# Comprend les classes de configuration, dont les champs viennent de l'environnement
+plugins = ["pydantic.mypy"]
 explicit_package_bases = true
 files = ["app.py", "security.py", "core", "services", "api/endpoints", "cahier", "tests/cahier"]
 # Anciennes copies conservées telles quelles
@@ -44,8 +46,8 @@ ignore = [
 extend-immutable-calls = ["fastapi.File", "fastapi.Form"]
 
 [tool.ruff.lint.per-file-ignores]
-# assert, open() et le lancement de CrossHair sont normaux dans un test
-"tests/*" = ["S101", "S603", "ASYNC230"]
+# assert, faux secrets, open() et le lancement de CrossHair sont normaux dans un test
+"tests/*" = ["S101", "S106", "S603", "ASYNC230"]
 
 [tool.coverage.run]
 source = ["app", "security", "core", "services", "api", "cahier"]

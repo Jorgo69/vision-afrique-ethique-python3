@@ -1,39 +1,108 @@
-# Import de BaseSettings et Field pour la gestion des variables d'environnement
-from pydantic import Field
+"""
+Configuration de l'API, lue dans les variables d'environnement ou le fichier .env.
+
+L'API refuse de démarrer si les secrets sont absents, faibles ou publics (E-004).
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Samedi 26 Décembre 2026 15:24
+"""
+from typing import Literal, Self
+
+from pydantic import Field, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+LONGUEUR_MINIMALE = 32
+# Débuts des secrets écrits dans le dépôt, qui est public : tout le monde les connaît
+DEBUTS_PUBLICS = ("dev_secret_part", "votre_chaine_aleatoire", "une_autre_chaine", "remplace_par")
+AIDE = (
+    "Créez deux secrets différents dans .env (modèle : .env.example), chacun avec :\n"
+    '  python3 -c "import secrets; print(secrets.token_urlsafe(32))"'
+)
+
+
+class ConfigurationRefusee(RuntimeError):
+    """La configuration ne permet pas un démarrage sûr. Le message ne contient aucun secret."""
 
 
 class Settings(BaseSettings):
     """
-    Classe Pydantic pour lire et valider les variables d'environnement.
-    Optimisée pour les déploiements avec peu de mémoire (ex: Render gratuit).
+    Variables d'environnement validées.
 
-    LAZY LOADING: Le modèle InsightFace n'est chargé qu'au premier appel API,
-    pas au démarrage de l'application. Cela économise ~400MB à startup.
+    Le modèle InsightFace n'est chargé qu'au premier appel si LAZY_LOAD_MODEL
+    vaut True, ce qui économise environ 400 Mo au démarrage.
     """
 
-    # --- Secrets du projet ---
-    VISION_SECRET_PART1: str = Field(default="dev_secret_part1_minimum_32_chars_long")
-    VISION_SECRET_PART2: str = Field(default="dev_secret_part2_minimum_32_chars_long")
+    # --- Secrets : aucune valeur par défaut, et jamais affichés (repr=False) ---
+    VISION_SECRET_PART1: str = Field(repr=False)
+    VISION_SECRET_PART2: str = Field(repr=False)
 
     # --- Configuration du modèle ---
     MODEL_NAME: str = "buffalo_l"
     MODEL_CONTEXT_ID: int = -1  # -1 pour CPU
 
     # --- Environnement ---
-    ENVIRONMENT: str = Field(default="development")
+    # Par défaut le plus strict : un oubli ne doit pas désactiver les contrôles
+    ENVIRONMENT: Literal["development", "production"] = "production"
 
-    # --- OPTIMIZATION: Lazy Loading ---
-    # Si True, charge le modèle à la première utilisation (économise 400MB au démarrage)
-    # Si False, charge au startup (ancien comportement)
-    LAZY_LOAD_MODEL: bool = Field(default=True)
+    # --- Chargement du modèle au premier appel (True) ou au démarrage (False) ---
+    LAZY_LOAD_MODEL: bool = True
 
-    # Configuration du modèle Pydantic pour la lecture des fichiers
     model_config = SettingsConfigDict(
         env_file=".env",
-        env_file_encoding='utf-8',
-        extra='ignore'
+        env_file_encoding="utf-8",
+        extra="ignore",
     )
 
-# Création de l'instance 'settings' qui sera importée dans toute l'application
-settings = Settings()
+    @field_validator("VISION_SECRET_PART1", "VISION_SECRET_PART2")
+    @classmethod
+    def _secret_assez_long(cls, secret: str) -> str:
+        """
+        Refuse un secret court, vide ou fait d'espaces.
+
+        @param secret - valeur reçue
+        @returns la valeur inchangée
+        @throws ValueError si elle est trop faible
+        """
+        if len(secret.strip()) < LONGUEUR_MINIMALE:
+            raise ValueError(f"doit contenir au moins {LONGUEUR_MINIMALE} caractères")
+        return secret
+
+    @model_validator(mode="after")
+    def _secrets_utilisables(self) -> Self:
+        """
+        Refuse deux secrets identiques, et tout secret public en production.
+
+        @returns la configuration inchangée
+        @throws ValueError si les secrets ne protègent rien
+        """
+        secrets = (self.VISION_SECRET_PART1, self.VISION_SECRET_PART2)
+        if secrets[0] == secrets[1]:
+            raise ValueError("les deux secrets doivent être différents")
+        publics = any(secret.strip().lower().startswith(DEBUTS_PUBLICS) for secret in secrets)
+        if publics and self.ENVIRONMENT == "production":
+            raise ValueError("un des secrets est un exemple publié dans le dépôt, interdit en production")
+        return self
+
+
+def charger_settings(env_file: str | None = ".env") -> Settings:
+    """
+    Lit et valide la configuration.
+
+    @param env_file - fichier à lire, ou None pour les seules variables d'environnement
+    @returns la configuration validée
+    @throws ConfigurationRefusee avec les problèmes et la marche à suivre, sans aucune valeur reçue
+    """
+    try:
+        return Settings(_env_file=env_file)
+    except ValidationError as erreur:
+        # Garder seulement le nom et la raison : pydantic affiche sinon la valeur, donc le secret
+        problemes = [
+            f"- {'.'.join(map(str, detail['loc'])) or 'secrets'} : {detail['msg'].removeprefix('Value error, ')}"
+            for detail in erreur.errors(include_url=False, include_input=False, include_context=False)
+        ]
+    raise ConfigurationRefusee("\n".join(["Démarrage refusé, configuration non sûre :", *problemes, AIDE]))
+
+
+# Instance importée dans toute l'application : une configuration refusée arrête le démarrage ici
+settings = charger_settings()
