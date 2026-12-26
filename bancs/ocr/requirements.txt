@@ -1,0 +1,11 @@
+# @ Author: Ibra Le Jorgo
+# @ Email: ibralejorgo@gmail.com
+# @ Create Time: Samedi 26 Décembre 2026 15:34
+# @ Description: Moteurs OCR comparés, dans un environnement séparé de l'API
+
+# PP-OCR v5 et v6 (Apache-2.0, code et modèles)
+rapidocr==3.10.1
+onnxruntime==1.32.0
+# Tesseract, bibliothèque incluse (MIT ; Tesseract et son modèle français : Apache-2.0)
+tesserocr==2.13.0
+pillow==13.0.0

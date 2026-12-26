@@ -97,3 +97,6 @@ logs/
 # PHOTOS RÉELLES DE CAHIERS : NE JAMAIS COMMITER (D-014)
 # ============================================
 donnees-privees/
+
+# Modèles OCR et polices, téléchargés par bancs/ocr/preparer.py
+bancs/ocr/modeles/

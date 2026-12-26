@@ -17,7 +17,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 |---|---|---|---|---|
 | T-00 | `docs/suivi-projet` | Branches, registre, métier, tâches | Relu et validé | Fait |
 | T-01 | `fix/socle-tests` | Réparer la suite actuelle, ajouter mypy strict, ruff, couverture ; montrer le défaut de `/match` par un test | Suite verte, défaut du match documenté par un test | Fait |
-| T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | Bloqué : photos nécessaires |
+| T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | En cours : banc prêt, photos attendues |
 | T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-13 testées | Fait |
 | T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | À faire |
 | T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export | Parcours complet vert en hurl et curl | À faire |
@@ -49,3 +49,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : T-03 terminée (page, validation, journal). 148 tests pour le cahier, 49 anciens verts, 1 échec attendu (E-001). Couverture du domaine 100 %, 13 nouveaux bugs volontaires sur 13 attrapés. E-008 trouvé et corrigé. À confirmer sur de vrais cahiers : M-12, D-019, D-024.
 - **26/12/2026** : T-08 terminée. Démarrage refusé sans secrets sûrs, vérifié sur l'API réelle. 19 nouveaux tests, 216 verts au total, 1 échec attendu (E-001), 14 requêtes hurl vertes.
 - **26/12/2026** : T-09 terminée. `/health` répond en 0,8 s au pire pendant 6 analyses simultanées. 6 nouveaux tests, 222 verts au total, 1 échec attendu (E-001), 14 requêtes hurl vertes, réponses de l'API inchangées sur 36 cas.
+- **26/12/2026** : T-02, banc d'essai prêt. 4 moteurs libres, vérifiés sur 6 pages artificielles, qui ne servent pas à choisir. Une correction des chiffres (`s00` relu 500) fait gagner 8 à 10 points sur ces pages. Reste à faire : les vraies photos, 5 pour un premier essai, 20 à 30 pour trancher D-007. Seuils D-029 à valider. 38 nouveaux tests, 260 verts au total, 1 échec attendu (E-001), 14 requêtes hurl vertes.
