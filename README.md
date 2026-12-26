@@ -239,11 +239,8 @@ vision-afrique-ethique/
 # Build
 docker build -t faceauth-api .
 
-# Run
-docker run -p 8000:8000 \
-  -e VISION_SECRET_PART1="$(openssl rand -base64 32)" \
-  -e VISION_SECRET_PART2="$(openssl rand -base64 32)" \
-  faceauth-api
+# Run : secrets lus dans .env, car en changer rend les anciens tokens inutilisables
+docker run -p 8000:8000 --env-file .env faceauth-api
 ```
 
 ---

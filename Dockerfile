@@ -1,9 +1,9 @@
 # ============================================
 # ÉTAPE 1 : Image de base
 # ============================================
-# On part de l'image officielle Python 3.11
+# On part de l'image officielle Python 3.12, la version minimale du code (E-013)
 # "slim" = version légère sans les outils inutiles (gagne de la place)
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 # ============================================
 # ÉTAPE 2 : Configuration du conteneur

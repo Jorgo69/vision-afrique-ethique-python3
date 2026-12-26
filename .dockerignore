@@ -40,3 +40,17 @@ README.md
 Dockerfile
 donnees-privees/
 bancs/
+
+# Inutile pour faire tourner l'API
+tests/
+docs/
+aidd_docs/
+images/
+client/
+collections/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+* copy.py
+**/* copy.py

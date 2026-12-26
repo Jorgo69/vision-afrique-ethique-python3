@@ -104,10 +104,11 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 
 ## E-013 : l'image Docker utilise un Python trop ancien
 - **Date** : 26/12/2026
-- **Statut** : Ouvert
+- **Statut** : Corrigé le 26/12/2026
 - **Constat** : le `Dockerfile` part de Python 3.11, mais `services/execution.py` utilise une écriture de Python 3.12 depuis T-09. L'API ne démarrerait pas dans Docker.
 - **Preuve** : ce fichier, analysé avec les règles de Python 3.11, donne une erreur de syntaxe. L'image n'a pas été construite.
 - **Correction prévue** : passer à `python:3.12-slim`, construire l'image et y jouer hurl.
+- **Correction** : `python:3.12-slim`. Panne reproduite avec l'ancienne image, puis 50 requêtes hurl vertes sur la nouvelle. Tests, documents et photos ne sont plus copiés dans l'image.
 
 ## E-014 : un petit JPEG peut occuper l'analyse pendant des heures
 - **Date** : 26/12/2026
