@@ -42,6 +42,27 @@ Le système **propose**, le commerçant **valide**. Une valeur illisible est sig
 | M-11 | Un remboursement de dette est une ligne à part, pas une vente. | « Awa a payé 5 000 » |
 | M-12 | Si ni payé ni reste ne sont écrits, « tout payé » est suggéré, puis confirmé par le commerçant. | « Riz 30 000 », sans autre mention |
 
+### Règle ajoutée pendant la phase 2 (26/12/2026), à confirmer
+| N° | Règle | Exemple |
+|---|---|---|
+| M-13 | Une dette ou un remboursement sans nom de client est `à vérifier`. Une vente entièrement payée n'a pas besoin de nom. | « Riz 30 000, reste 10 000 », mais qui doit ? |
+
+### Précisions
+- **Date (M-07)** : « incohérente » veut dire après le jour d'envoi, ou plus d'un an avant (D-019).
+- **Total** : obligatoire pour une vente. Quantité, prix et article sont facultatifs, mais signalés s'ils sont illisibles.
+- **Payé et reste** : si un seul des deux est écrit, l'autre est suggéré et la ligne reste `à vérifier`.
+
+### Quand le système suggère, et quand il se tait (D-020)
+| Situation | Suggestion |
+|---|---|
+| 2 × 15 000, total écrit 3 000 | Total 30 000 |
+| Total illisible, calculable d'une seule façon | Ce total |
+| Total sûr, prix ou quantité illisible | La valeur, si elle tombe juste |
+| Rien sur le paiement | Tout payé (M-12) |
+| 2 × 15 000, total 28 000, payé 28 000 | Aucune : c'est sans doute un rabais (M-09) |
+| Produit et paiement donnent deux totaux différents | Aucune : impossible de savoir lequel est faux |
+| Déjà payé plus que le total écrit | Aucune valeur tirée de ce total (E-007) |
+
 ## Fraude et attaques
 | N° | Scénario | Réponse prévue |
 |---|---|---|

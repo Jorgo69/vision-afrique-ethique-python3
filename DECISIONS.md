@@ -137,3 +137,30 @@
 - **Quoi** : plan T-03, règles M-09 à M-12, D-015 et D-016 validés.
 - **Licences** : D-010 est précisée. La MPL-2.0 est admise pour les outils de développement ; pour ce qui est livré, on garde MIT, Apache-2.0 et BSD.
 - **À confirmer sur le terrain** : M-12, un cahier sans mention de paiement veut-il vraiment dire « payé » ?
+
+## D-018 : Absent et illisible sont deux états distincts
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (plan T-03, phase 2)
+- **Quoi** : un champ est lu, `ABSENT` ou `ILLISIBLE`. Jamais `None`, jamais zéro par défaut.
+- **Pourquoi** : « reste » absent veut souvent dire « rien à payer », alors qu'un reste illisible peut cacher une dette.
+- **Écarté** : `None` pour les deux cas, car la différence serait perdue dès la lecture.
+
+## D-019 : Une date de plus d'un an est à vérifier
+- **Date** : 26/12/2026
+- **Statut** : Proposée, à confirmer avec de vrais cahiers
+- **Pourquoi** : une année mal lue est plus probable qu'une photo de cahier vieux de plus d'un an. La ligne n'est pas refusée, seulement signalée.
+- **Rouvrir si** : des commerçants numérisent d'anciens cahiers. La valeur est `AGE_MAXIMAL` dans `coherence.py`.
+
+## D-020 : Se taire plutôt que deviner
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (application de M-05)
+- **Quoi** : une valeur n'est suggérée que si les autres champs n'en permettent qu'une seule. Le domaine n'offre aucune fonction pour l'appliquer.
+- **Exception assumée** : si quantité × prix contredit le total et que le paiement ne tranche pas, on suggère le produit. L'erreur la plus courante attendue est le zéro oublié. À mesurer sur de vraies photos.
+- **Pourquoi** : une mauvaise suggestion acceptée machinalement fausse les comptes sans laisser de doute.
+
+## D-021 : Tester les tests
+- **Date** : 26/12/2026
+- **Statut** : Acceptée
+- **Quoi** : pour chaque règle métier, introduire des bugs dans une copie et vérifier que la suite les attrape. 500 exemples par propriété au lieu de 100.
+- **Pourquoi** : avec 100 % de couverture et tout au vert, un défaut réel (E-007) et deux bugs volontaires passaient encore.
+- **Outil** : fait avec un script jetable. À automatiser seulement si cela devient régulier.

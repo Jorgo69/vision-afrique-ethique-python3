@@ -9,5 +9,6 @@ Réglages communs des tests du cahier.
 from hypothesis import settings
 
 # Un PC chargé ralentit certains exemples : la durée ne doit pas faire échouer un test juste
-settings.register_profile("cahier", deadline=None)
+# 500 exemples au lieu de 100 : E-007 était passé une première fois entre les mailles
+settings.register_profile("cahier", deadline=None, max_examples=500)
 settings.load_profile("cahier")
