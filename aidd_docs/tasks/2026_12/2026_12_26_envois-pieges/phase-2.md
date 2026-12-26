@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 ---
 
 # Instruction: Images et fichiers piégés
@@ -11,12 +11,16 @@ status: pending
 ├── app.py                      ✏️ branche la limite de taille
 ├── core/errors.py              ✏️ IMAGE_DIMENSIONS_TOO_LARGE
 ├── services/
-│   ├── controle_image.py       ✅ vrai format et dimensions sans ouvrir l'image, puis copie propre
+│   ├── controle_image.py       ✅ vrai format, dimensions et passes sans ouvrir l'image
+│   ├── copie_propre.py         ✅ copie sans métadonnées, réduite si demandé
 │   ├── taille_requete.py       ✅ coupe un envoi trop gros pendant la réception
 │   └── README.md               ✏️ inventaire
 ├── api/endpoints/face.py       ✏️ contrôle dans validate_image
 └── tests/
+    ├── pieges.py               ✅ fabrique les fichiers piégés
     ├── test_envois_pieges.py   ✅ images géantes, faux types, envois énormes
+    ├── test_copie_propre.py    ✅ métadonnées, sens, réduction, octets quelconques
+    ├── fixtures/pieges/        ✅ trois petits fichiers piégés pour hurl
     └── http/attaques.hurl      ✏️ mêmes attaques sur l'API réelle
 ```
 
@@ -91,3 +95,9 @@ Les écarts ne suivent pas la compression (WebP 80 fait moins bien que WebP 20) 
 | 2 | L'image piégée est refusée sans appel au décodeur, une photo de 50 Mpx passe, un GIF renommé en JPEG est refusé |
 | 3 | Une photo avec GPS et un script ajouté à la fin en ressort sans l'un ni l'autre, avec les mêmes pixels et dans le bon sens |
 | 4 | La copie réduite est plus légère que l'originale, et le réglage retenu est noté avec sa mesure |
+
+## Écarts avec le plan
+
+- **Ajout** : limite de passes et de blocs (E-014), car la limite de dimensions ne suffit pas.
+- **Copie propre non branchée sur le visage** : mesurée, sans effet sur l'empreinte mais inutile et lente (D-035).
+- **Fichier séparé** `copie_propre.py` : contrôler et réécrire sont deux rôles différents.

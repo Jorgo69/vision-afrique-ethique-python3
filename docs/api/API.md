@@ -206,6 +206,7 @@ $data = $response->json();
 |-----------|-------------|-------------|
 | 400 | `NO_FACE_DETECTED` | Aucun visage dans l'image |
 | 400 | `IMAGE_TOO_LARGE` | Image > 10 MB |
+| 400 | `IMAGE_DIMENSIONS_TOO_LARGE` | Image > 50 mégapixels |
 | 400 | `IMAGE_CORRUPTED` | Fichier illisible |
 | 400 | `INVALID_IMAGE_FORMAT` | Format non supporté |
 | 400 | `IMAGE_TOO_SMALL` | Dimensions < 200x200 |
@@ -448,6 +449,18 @@ Compressez l'image ou réduisez sa résolution.
 **Solutions :**
 - Compresser l'image (JPEG qualité 85%)
 - Réduire la résolution (1920x1080 max recommandé)
+
+---
+
+##### `IMAGE_DIMENSIONS_TOO_LARGE`
+
+**Message :** "Dimensions de l'image trop grandes"
+
+**Détails :**
+```
+Maximum : 50 mégapixels, par exemple 8660 x 5773.
+Réduisez les dimensions ou reprenez la photo.
+```
 
 ---
 

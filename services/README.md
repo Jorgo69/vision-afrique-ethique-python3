@@ -15,8 +15,13 @@
 |---|---|---|---|
 | `face_extractor.py` | Chargement du modèle et analyse d'un visage | Ibra Le Jorgo | 11/2025 |
 | `execution.py` | Calculs lourds hors de la boucle d'événements | Ibra Le Jorgo | 26/12/2026 |
+| `taille_requete.py` | Coupe un envoi trop gros pendant la réception | Ibra Le Jorgo | 26/12/2026 |
+| `controle_image.py` | Vrai format, dimensions, passes et blocs, sans ouvrir l'image | Ibra Le Jorgo | 26/12/2026 |
+| `copie_propre.py` | Copie sans métadonnées, réduite si demandé. Pas encore utilisée par une route, prévue pour T-05 | Ibra Le Jorgo | 26/12/2026 |
 | `face_extractor copy.py` | Ancienne copie, conservée, hors vérifications | Ibra Le Jorgo | 11/2025 |
 
 **Historique** : 26/12/2026, typage strict. insightface n'étant pas typé, `Visage` et `ModeleVisage` fixent ce qu'on en attend.
 
-**Décisions** : D-005 dans `DECISIONS.md`.
+26/12/2026, protection contre les fichiers piégés (T-11).
+
+**Décisions** : D-034, D-035 et D-005 dans `DECISIONS.md`.

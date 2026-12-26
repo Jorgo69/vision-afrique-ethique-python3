@@ -275,3 +275,12 @@
 - **Quoi** : l'API lit le vrai format sans croire l'extension, puis réécrit l'image à partir de ses pixels, sans métadonnées ni contenu ajouté.
 - **Exception** : une image géante est refusée, car l'ouvrir est le danger.
 - **Compression** : la photo gardée sera réduite au maximum sans perdre de montant. Le réglage final se fera avec le banc OCR sur de vraies photos.
+
+## D-035 : Copie propre pour la photo du cahier, pas pour le visage
+- **Date** : 26/12/2026
+- **Statut** : Acceptée, précise D-034
+- **Quoi** : toutes les images sont contrôlées. `copier_proprement` est prête pour la photo du cahier (T-05), mais les routes visage ne l'appellent pas.
+- **Pourquoi** : la photo du visage n'est jamais gardée, et le décodeur ne transmet au modèle que des pixels. La copie sans perte donne exactement la même empreinte, mais coûte environ 2 s de plus pour 12 mégapixels.
+- **WebP 50 écarté pour le visage** : l'empreinte change (similarité 0,96), donc `/face/match` échouerait (E-001).
+- **Couleurs** : le profil de couleur est supprimé sans conversion, donc une photo de téléphone récent peut paraître un peu plus terne. Sans effet attendu sur la lecture des montants, à vérifier sur de vraies photos.
+- **Réglage de départ** : WebP 50, dimensions gardées, à confirmer en T-02.

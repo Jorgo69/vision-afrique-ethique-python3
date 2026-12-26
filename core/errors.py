@@ -4,7 +4,7 @@ Chaque erreur a un code unique et un message clair.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 13:01
+@ Modified time: Samedi 26 Décembre 2026 21:37
 """
 
 from enum import Enum
@@ -17,6 +17,7 @@ class ErrorCode(str, Enum):
     # Erreurs d'image (400)
     NO_FACE_DETECTED = "NO_FACE_DETECTED"
     IMAGE_TOO_LARGE = "IMAGE_TOO_LARGE"
+    IMAGE_DIMENSIONS_TOO_LARGE = "IMAGE_DIMENSIONS_TOO_LARGE"
     IMAGE_CORRUPTED = "IMAGE_CORRUPTED"
     INVALID_IMAGE_FORMAT = "INVALID_IMAGE_FORMAT"
     IMAGE_TOO_SMALL = "IMAGE_TOO_SMALL"
@@ -77,6 +78,11 @@ ERROR_MESSAGES = {
     ErrorCode.IMAGE_TOO_LARGE: {
         "message": "Image trop volumineuse",
         "details": "Taille maximale autorisée : 10 MB. Compressez l'image ou réduisez sa résolution."
+    },
+
+    ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE: {
+        "message": "Dimensions de l'image trop grandes",
+        "details": "Maximum : 50 mégapixels, par exemple 8660 x 5773. Réduisez les dimensions ou reprenez la photo."
     },
 
     ErrorCode.IMAGE_CORRUPTED: {

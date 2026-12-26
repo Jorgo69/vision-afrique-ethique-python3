@@ -4,7 +4,7 @@ Gestion d'erreurs améliorée avec codes standardisés.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 18:45
+@ Modified time: Samedi 26 Décembre 2026 21:37
 """
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -12,6 +12,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from core.errors import ErrorCode, get_error_response
 from core.models import FaceExtractionResponse, MatchResponse, TokenizeResponse
 from security import hash_embedding, verify_token
+from services.controle_image import ImageRefusee, controler_image
 from services.execution import hors_boucle
 from services.face_extractor import Caracteristiques, extract_features_from_image
 
@@ -40,27 +41,23 @@ async def validate_image(image: UploadFile) -> bytes:
     Raises:
         HTTPException: Si l'image est invalide
     """
-    # Validation 1 : Type de contenu
-    if image.content_type not in ALLOWED_CONTENT_TYPES:
-        raise HTTPException(
-            status_code=400,
-            detail=get_error_response(ErrorCode.INVALID_IMAGE_FORMAT)
-        )
-
-    # Validation 2 : Taille
     image_bytes = await image.read()
-
-    if len(image_bytes) == 0:
-        raise HTTPException(
-            status_code=400,
-            detail=get_error_response(ErrorCode.IMAGE_CORRUPTED)
-        )
 
     if len(image_bytes) > MAX_IMAGE_SIZE:
         raise HTTPException(
             status_code=400,
             detail=get_error_response(ErrorCode.IMAGE_TOO_LARGE)
         )
+
+    try:
+        # Hors de la boucle : un fichier piégé peut être long à parcourir
+        await hors_boucle(controler_image, image_bytes)
+    except ImageRefusee as e:
+        # Le contenu décide. Le type annoncé ne sert qu'à mieux expliquer un refus.
+        illisible = e.code is ErrorCode.IMAGE_CORRUPTED
+        mauvais_type = illisible and image.content_type not in ALLOWED_CONTENT_TYPES
+        code = ErrorCode.INVALID_IMAGE_FORMAT if mauvais_type else e.code
+        raise HTTPException(status_code=400, detail=get_error_response(code)) from e
 
     return image_bytes
 
@@ -140,6 +137,7 @@ async def extract_features(
     **Codes d'erreur possibles :**
     - `NO_FACE_DETECTED` : Aucun visage dans l'image
     - `IMAGE_TOO_LARGE` : Image > 10MB
+    - `IMAGE_DIMENSIONS_TOO_LARGE` : Image > 50 mégapixels
     - `IMAGE_CORRUPTED` : Image illisible
     - `INVALID_IMAGE_FORMAT` : Format non supporté
     - `IMAGE_TOO_SMALL` : Dimensions < 200x200

@@ -3,7 +3,7 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Samedi 26 Décembre 2026 13:01
+@ Modified time: Samedi 26 Décembre 2026 21:37
 """
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -19,6 +19,7 @@ from api.endpoints import face
 from core.config import settings
 from core.logger import setup_logger
 from services.face_extractor import preload_model
+from services.taille_requete import LimiteTaille
 
 logger = setup_logger(__name__)
 
@@ -195,6 +196,9 @@ app = FaceAuthAPI(
         }
     ]
 )
+
+# Couper les envois énormes avant de les lire : 1 Mo de marge pour l'enveloppe du formulaire
+app.add_middleware(LimiteTaille, maximum=face.MAX_IMAGE_SIZE + 1024 * 1024)
 
 # Inclusion des routes
 app.include_router(face.router)

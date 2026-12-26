@@ -186,6 +186,7 @@ Toutes les erreurs suivent ce format :
 |------|-------------|
 | `NO_FACE_DETECTED` | Aucun visage détecté |
 | `IMAGE_TOO_LARGE` | Image > 10 MB |
+| `IMAGE_DIMENSIONS_TOO_LARGE` | Image > 50 mégapixels |
 | `IMAGE_CORRUPTED` | Fichier illisible |
 | `INVALID_IMAGE_FORMAT` | Format non supporté |
 | `IMAGE_TOO_SMALL` | Dimensions < 200x200 |
