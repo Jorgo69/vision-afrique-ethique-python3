@@ -1,0 +1,39 @@
+<!--
+/**
+ * @ Author: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Create Time: Samedi 26 Décembre 2026 11:45
+ * @ Description: Plan, tâches et progression
+ */
+-->
+
+# Tâches et progression
+
+Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raison). Une tâche abandonnée reste dans la liste.
+
+## Socle et module 1 : cahier vers données
+
+| N° | Branche | Contenu | Terminé quand | Statut |
+|---|---|---|---|---|
+| T-00 | `docs/suivi-projet` | Branches, registre, métier, tâches | Relu et validé | Fait |
+| T-01 | `fix/socle-tests` | Réparer la suite actuelle, ajouter mypy strict, ruff, couverture ; montrer le défaut de `/match` par un test | Suite verte, défaut du match documenté par un test | En cours |
+| T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | Bloqué : photos nécessaires |
+| T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-08 testées | À faire |
+| T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | À faire |
+| T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export | Parcours complet vert en hurl et curl | À faire |
+| T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | À faire |
+
+## Modules suivants
+- **Module 2, visage** : appliquer D-002 et D-008.
+- **Module 3, preuve de vie** : après le module 2.
+
+## Définition de « terminé »
+1. Test écrit **avant** le code, et vu en échec.
+2. Tests unitaires, intégration, bout en bout (hurl, curl) et non-régression verts.
+3. Cas d'attaque et de fraude du module testés.
+4. `mypy --strict` et `ruff` sans erreur.
+5. `DECISIONS.md`, `TASKS.md`, `ERRORS.md` et README des dossiers à jour.
+
+## Journal
+- **26/12/2026** : audit de l'existant, défaut du match prouvé, `dev` et `staging` créées en local, documents de suivi écrits.
+- **26/12/2026** : plan de T-01 écrit dans `aidd_docs/`, en attente de validation. Essai sur une copie : 15 tests sur 15 passent une fois l'import réparé, 21 erreurs mypy strict à corriger.
