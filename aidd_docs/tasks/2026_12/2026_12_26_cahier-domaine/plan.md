@@ -1,6 +1,6 @@
 ---
 objective: "Le cœur métier du cahier applique les règles M-01 à M-12, sans OCR, web ni base de données, et aucun contre-exemple n'est trouvé sur ses calculs."
-status: pending
+status: in-progress
 ---
 
 # Plan: T-03 Cœur métier du cahier

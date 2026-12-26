@@ -117,7 +117,7 @@
 
 ## D-015 : Hypothesis (MPL-2.0) et CrossHair (MIT)
 - **Date** : 26/12/2026
-- **Statut** : Proposée
+- **Statut** : Acceptée (voir D-017)
 - **Quoi** : les utiliser en développement pour chercher des contre-exemples aux calculs.
 - **Point d'attention** : Hypothesis est gratuit et libre, mais sous MPL-2.0, absente de la liste de D-010. Il sert seulement aux tests, n'est pas livré avec l'API et n'impose rien à la licence de notre code.
 - **Essai** : CrossHair a trouvé en 1,4 s un bug volontaire qui n'apparaissait que pour la quantité 7.
@@ -126,7 +126,14 @@
 
 ## D-016 : Quantités en millièmes entiers
 - **Date** : 26/12/2026
-- **Statut** : Proposée
+- **Statut** : Acceptée (voir D-017)
 - **Quoi** : 2,5 est stocké 2500.
 - **Écarté** : `float` (0,1 + 0,2 ne donne pas exactement 0,3) et `Decimal` (exact, mais arrondit selon un réglage global et se vérifie moins bien automatiquement).
 - **Limite** : un tiers exact n'est pas représentable.
+
+## D-017 : Validation du plan T-03
+- **Date** : 26/12/2026
+- **Statut** : Acceptée
+- **Quoi** : plan T-03, règles M-09 à M-12, D-015 et D-016 validés.
+- **Licences** : D-010 est précisée. La MPL-2.0 est admise pour les outils de développement ; pour ce qui est livré, on garde MIT, Apache-2.0 et BSD.
+- **À confirmer sur le terrain** : M-12, un cahier sans mention de paiement veut-il vraiment dire « payé » ?

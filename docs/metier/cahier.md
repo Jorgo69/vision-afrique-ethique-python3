@@ -34,7 +34,7 @@ Le système **propose**, le commerçant **valide**. Une valeur illisible est sig
 | M-07 | Date absente, future ou incohérente : `à vérifier`. |
 | M-08 | Rien n'entre dans les comptes sans validation humaine. |
 
-### Règles proposées avec le plan T-03 (26/12/2026), à valider
+### Règles ajoutées avec le plan T-03 (validées le 26/12/2026, voir D-017)
 | N° | Règle | Exemple |
 |---|---|---|
 | M-09 | Une ligne incohérente peut être validée si le commerçant accepte chaque raison. L'acceptation est conservée. | Rabais : 2 × 15 000 vendu 28 000 |

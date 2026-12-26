@@ -10,3 +10,7 @@ mypy==2.5.0
 ruff==0.17.8
 # Couverture de tests (MIT, s'appuie sur coverage sous Apache-2.0)
 pytest-cov==7.1.0
+# Tests par propriétés (MPL-2.0, développement seulement, voir D-015)
+hypothesis==6.179.0
+# Recherche de contre-exemples (MIT)
+crosshair-tool==0.0.118
