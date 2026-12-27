@@ -509,3 +509,12 @@
 - **Pas de comparaison d'images** : il faudrait garder la photo, et deux pages d'un même cahier se ressemblent trop.
 - **Limite** : un commerçant qui revend exactement la même chose au même client le même jour verra l'alerte. Il l'accepte.
 - **Noms proches** : « Kofi » propose « Koffi » s'il est le seul à une lettre près. Rien pour les noms de trois lettres, comme Awa.
+
+## D-061 : Page du cahier servie par l'API
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (demande de Jorgo d'aller jusqu'au bout)
+- **Adresse** : `/application/`, la même que l'API. Aucun autre site ne peut donc l'appeler avec la clé (pas de CORS).
+- **Sans bibliothèque** : du JavaScript simple, rien à installer ni à construire, léger sur un réseau lent.
+- **Clé dans le téléphone** (`localStorage`) : un script glissé dans la page pourrait la lire. D'où une règle stricte (`Content-Security-Policy`) qui refuse tout script venu d'ailleurs, et aucun texte inséré comme du HTML.
+- **Code de secours seul** : `POST /cahiers/recuperation` rend l'identifiant et une nouvelle clé. L'identifiant était trop long pour un papier. Le code est tiré au hasard sur 100 bits, et 10 essais par heure sont permis : le deviner n'est pas possible.
+- **Limites** : les fichiers de la page comptent seulement pour l'adresse, pas pour l'appelant.

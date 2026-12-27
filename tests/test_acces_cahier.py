@@ -5,6 +5,10 @@ Accès au cahier : clé, code de secours, suppression (F-07, T-05).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:19
 @ Description: Croisements entre cahiers, secrets jamais gardés ni journalisés
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 11:04
 """
 import re
 from itertools import product
@@ -183,3 +187,27 @@ async def test_texte_trop_gros(client: AsyncClient) -> None:
     for contenu in (b"x" * (256 * 1024 + 1), morceaux()):
         reponse = await client.post("/cahiers/x/recuperation", content=contenu)
         assert code(reponse) == (413, "REQUEST_TOO_LARGE")
+
+
+async def test_retrouver_avec_le_seul_code(client):
+    """Le papier suffit : il donne le bon cahier et une clé neuve, et l'ancienne ne marche plus."""
+    a, b = [(await client.post("/cahiers")).json() for _ in range(2)]
+    code = a["code_secours"].lower().replace("-", " ")
+    retrouve = (await client.post("/cahiers/recuperation", json={"code_secours": code})).json()
+    assert retrouve["id"] == a["id"] and set(retrouve) == {"id", "cle"}
+    for cahier, cle, statut in ((a, retrouve["cle"], 200), (a, a["cle"], 404), (b, b["cle"], 200), (b, retrouve["cle"], 404)):
+        reponse = await client.get(f"/cahiers/{cahier['id']}/pages", headers={"Authorization": f"Bearer {cle}"})
+        assert reponse.status_code == statut
+    # Ancien code remplacé : le papier d'avant ne vaut plus rien
+    entetes = {"Authorization": f"Bearer {retrouve['cle']}"}
+    await client.post(f"/cahiers/{a['id']}/secours", headers=entetes)
+    for faux in (a["code_secours"], "", "FAUX", a["id"]):
+        refus = await client.post("/cahiers/recuperation", json={"code_secours": faux})
+        assert (refus.status_code, refus.json()["detail"]["error"]["code"]) == (404, "NOTEBOOK_NOT_FOUND")
+
+
+async def test_retrouver_est_limite(client):
+    """Dix essais par heure, partagés avec l'autre route de récupération."""
+    for n in range(10):
+        await client.post(f"/cahiers/{'x/' if n % 2 else ''}recuperation", json={"code_secours": "FAUX"})
+    assert (await client.post("/cahiers/recuperation", json={"code_secours": "FAUX"})).status_code == 429

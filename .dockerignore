@@ -48,7 +48,8 @@ tests/
 docs/
 aidd_docs/
 images/
-client/
+client/*
+!client/cahier/
 collections/
 .hypothesis/
 .mypy_cache/

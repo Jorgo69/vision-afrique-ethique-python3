@@ -5,6 +5,10 @@ Entrées et sorties des routes du cahier.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:19
 @ Description: Formes strictes : un champ inconnu est refusé
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 11:04
 """
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -30,6 +34,12 @@ class NouvelleCle(BaseModel):
     """Nouvelle clé d'accès. L'ancienne ne marche plus."""
 
     cle: str
+
+
+class CahierRetrouve(NouvelleCle):
+    """Réponse de POST /cahiers/recuperation."""
+
+    id: str = Field(description="Identifiant du cahier, à mettre dans l'adresse des demandes")
 
 
 class NouveauSecours(BaseModel):
