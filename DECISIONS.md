@@ -408,3 +408,18 @@
 - **Ressemblance exacte** : jamais renvoyée. Elle aiderait à fabriquer un faux visage, essai après essai.
 - **Token non lié à une personne** : l'API ne sait pas à qui il appartient. L'application doit empêcher de l'échanger dans sa base.
 - **Rupture de l'API** : `INVALID_TOKEN` (400) remplace `INVALID_TOKEN_FORMAT`. Un token abîmé recevait `match_found: false`, il reçoit maintenant cette erreur. `HASHING_FAILED` et `TOKEN_VERIFICATION_FAILED` retirés. Les anciens tokens Argon2 sont refusés, aucun n'est utilisé.
+
+## D-050 : Preuve de vie par mouvement de la tête
+- **Date** : 27/12/2026
+- **Statut** : Proposée, à valider avec le plan de T-14
+- **Quoi** : l'API donne 4 ordres au hasard (face, gauche, droite). L'application envoie une photo par ordre. Elles doivent suivre les ordres et montrer la même personne.
+- **Pourquoi** : une photo plate qu'on incline ne tourne pas comme une tête. Aucun nouveau modèle, donc aucune licence douteuse.
+- **Écarté pour l'instant** : MiniFASNet, qui repère papier et écran. Code libre, mais origine des photos d'entraînement inconnue. À reprendre en phase 3 si la mesure le justifie.
+- **Limite** : n'arrête pas une vidéo, plusieurs photos sous différents angles, un masque ou une fausse caméra.
+
+## D-051 : Barres de la preuve de vie
+- **Date** : 27/12/2026
+- **Statut** : Proposée, à valider avant la mesure de T-14
+- **Quoi** : 0 photo imprimée et 0 photo sur écran acceptées sur 60 essais chacune. Vraie personne refusée 10 fois sur 100 au plus.
+- **À savoir** : 0 sur 60 prouve seulement que le taux est sous 6 % environ. Les laboratoires font 150 essais par type.
+- **Vidéo sur écran** : mesurée et publiée, sans barre.
