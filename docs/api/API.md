@@ -5,7 +5,7 @@
 **Version :** 1.0.0  
 **Base URL :** `http://localhost:8000` (développement)  
 **Format :** JSON  
-**Authentification :** Aucune
+**Authentification :** aucune pour le visage, `Authorization: Bearer <clé>` pour un cahier
 
 ---
 
@@ -16,6 +16,8 @@
    - [Health Checks](#health-checks)
    - [Tokenization](#tokenization)
    - [Matching](#matching)
+   - [Cahier](#cahier)
+   - [Parcours](#parcours)
 3. [Codes d'Erreur](#codes-derreur)
 4. [Exemples d'Intégration](#exemples-dintégration)
 5. [Limites et Quotas](#limites-et-quotas)
@@ -349,6 +351,89 @@ Mêmes codes que `/face/tokenize` + :
 |-----------|-------------|-------------|
 | 400 | `INVALID_TOKEN` | Token abîmé, modifié, ou créé avec une clé inconnue |
 | 422 | `MISSING_TOKEN` | Paramètre manquant |
+
+---
+
+## Cahier
+
+Le système propose, le commerçant décide : rien n'entre dans les comptes sans validation.
+
+### Ouvrir
+
+`POST /cahiers` répond `id`, `cle` et `code_secours`. **Ils ne sont montrés qu'une fois.** L'application garde la clé ; le commerçant note le code sur papier.
+
+| Route | Rôle |
+|---|---|
+| `POST /cahiers` | Crée un cahier |
+| `POST /cahiers/{id}/cle` | Change la clé |
+| `POST /cahiers/{id}/secours` | Donne un nouveau code de secours |
+| `POST /cahiers/{id}/recuperation` | Téléphone perdu : le code de secours donne une nouvelle clé |
+| `DELETE /cahiers/{id}` | Efface tout le cahier, sans retour possible |
+
+### En-têtes
+
+- `Authorization: Bearer <clé>` : partout, sauf création et récupération.
+- `Idempotency-Key` : obligatoire pour toute route ci-dessous qui change quelque chose. Une valeur nouvelle par action, **la même quand on renvoie** après une coupure : l'action n'est faite qu'une fois.
+
+### Saisir et valider
+
+| Route | Rôle |
+|---|---|
+| `POST /cahiers/{id}/pages` | Saisit une page (100 lignes au plus) |
+| `GET /cahiers/{id}/pages`, `GET …/pages/{page}` | Relit les pages en attente |
+| `PUT …/pages/{page}` | Remplace la page, avec sa `version` |
+| `DELETE …/pages/{page}` | Jette une page en attente |
+| `POST …/pages/{page}/validation` | Fait entrer toute la page dans les comptes, ou rien |
+
+```json
+{"lignes": [{"type": "vente", "date": "2026-12-27", "client": "Awa", "article": "riz",
+             "quantite": "2", "prix": 15000, "total": 3000, "paye": 3000, "reste": 0}]}
+```
+
+Chaque ligne revient avec ses `constats` et ses `suggestions` (ici un total de 30 000). Un constat `a_corriger: true` demande une nouvelle valeur. Les autres s'acceptent à la validation, une liste par ligne :
+
+```json
+{"version": 2, "acceptes": [[]], "raisons_page": []}
+```
+
+### Lire et corriger
+
+| Route | Rôle |
+|---|---|
+| `GET …/ecritures?apres=0&limite=100` | Journal, par morceaux. `suivant` donne la suite |
+| `POST …/ecritures/{n}/correction` | Annule la ligne et ajoute la bonne, avec un `motif` |
+| `POST …/ecritures/{n}/annulation` | Retire la ligne des comptes, avec un `motif` |
+| `GET …/dettes` | Ce que doit chaque client. Négatif : il a une avance |
+| `GET …/export.csv` | Lignes actives, pour un tableur |
+
+### Refus à prévoir
+
+| Statut | Code | Que faire |
+|---|---|---|
+| 404 | `PAGE_NOT_FOUND` | Page jetée, ou d'un autre cahier |
+| 409 | `PAGE_CHANGED` | Relire la page, la montrer de nouveau |
+| 409 | `PAGE_ALREADY_VALIDATED` | Lire `/ecritures` |
+| 422 | `VALIDATION_REFUSED` | Corriger ou accepter les constats cités |
+| 422 | `IDEMPOTENCY_KEY_REUSED` | Prendre une nouvelle valeur pour cette action |
+
+Tous les champs et tous les codes sont dans `/docs`.
+
+---
+
+## Parcours
+
+Pour savoir où les gens s'arrêtent. **Demander d'abord l'accord de l'utilisateur**, puis envoyer `X-Suivi-Parcours: oui` et `X-Device-ID` avec chaque demande. Sans ces deux en-têtes, rien n'est gardé.
+
+- `POST /parcours` : écrans ouverts, 50 au plus par envoi. Réponse : `{"gardes": 2}`.
+- `DELETE /parcours` : l'utilisateur change d'avis, tout est effacé.
+
+```json
+{"ecrans": [{"ecran": "ecran_accueil", "il_y_a_s": 60, "duree_ms": 4000}, {"ecran": "ecran_saisie"}]}
+```
+
+Écrans possibles : `ecran_accueil`, `ecran_creation`, `ecran_code_secours`, `ecran_saisie`, `ecran_photo`, `ecran_controle`, `ecran_validation`, `ecran_dettes`, `ecran_journal`, `ecran_preuve_de_vie`, `camera_refusee`, `sortie`.
+
+L'API note elle-même ce qu'elle voit (page saisie, page validée…). Détails : [parcours/README.md](../../parcours/README.md).
 
 ---
 

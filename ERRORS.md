@@ -148,3 +148,10 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Statut** : Corrigé le 27/12/2026 (T-13 phase 2)
 - **Constat** : sur une photo de groupe, l'API choisissait un visage sans le dire. Une photo floue était acceptée comme une autre.
 - **Correction** : refus `MULTIPLE_FACES`, `FACE_TOO_SMALL` et `FACE_BLURRY`, chacun avec un conseil (D-047).
+
+## E-019 : un caractère impossible dans un texte faisait tomber la demande en 500
+- **Date** : 27/12/2026 (vu en testant T-05 phase 3)
+- **Statut** : Corrigé le 27/12/2026, jamais livré
+- **Constat** : un nom contenant la moitié d'un caractère (`"\ud800"`) était bien refusé, mais la réponse de refus recopiait ce texte et ne pouvait pas s'écrire.
+- **Aussi** : ces refus répétaient le contenu envoyé, donc des noms et des montants.
+- **Correction** : `api/erreurs_saisie.py` nomme seulement le champ et la raison.

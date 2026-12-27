@@ -450,3 +450,41 @@
 - **Quoi** : page de capture, protocole et calcul des taux sont prêts. Les barres de D-051 ne sont **pas encore vérifiées** : il faut de vraies personnes, des photos imprimées et des écrans.
 - **MiniFASNet** : pas branché. Sans vraies attaques, impossible de savoir s'il aide. À reprendre seulement si les barres ne sont pas tenues.
 - **Point à surveiller** : la mesure du sens varie d'environ 0,07 quand une photo est agrandie. Une tête tournée juste à la limite (0,30) peut être refusée, d'où la consigne d'environ 40 degrés.
+
+## D-055 : Reprise du cahier, et protection du journal
+- **Date** : 27/12/2026
+- **Statut** : Acceptée. Lève la pause de D-042 : la reconnaissance et la preuve de vie sont livrées
+- **Sceau** : ajouté au plan. Sans lui, effacer les dernières écritures ne se voyait pas, car les empreintes restantes sont justes.
+- **Clé des empreintes** : tirée de `VISION_SECRET_PART1`, pour ne pas demander un troisième secret. Conséquence : il ne doit plus changer une fois des cahiers créés.
+- **Suppression** : un cahier entier seulement. Ses données sont vraiment effacées du fichier, pas seulement masquées.
+- **Non détecté** : le fichier entier remplacé par une ancienne copie.
+
+## D-056 : Accès au cahier et envois répétés
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (précise D-040)
+- **Secrets** : clé de 43 caractères, code de secours de 20 caractères sans lettres confondues. L'API n'en garde que l'empreinte.
+- **Le code de secours reste valable après usage**. S'il changeait à chaque fois, une réponse perdue sur le réseau ferait perdre le cahier. On peut en demander un nouveau avec la clé.
+- **Refus** : 404 identique pour un cahier absent et un cahier interdit.
+- **Limites** : 20 cahiers créés et 10 essais de code par heure et par adresse. Compter par cahier aurait permis à un inconnu de bloquer le propriétaire.
+- **`Idempotency-Key`** : exigée pour ce qui touche aux comptes. Pas pour créer un cahier ou changer une clé, car il faudrait garder ces secrets en clair pour répondre pareil.
+- **Taille** : 256 Ko au plus hors photos, réponse 413 `REQUEST_TOO_LARGE`.
+
+## D-057 : Saisir, valider et lire un cahier
+- **Date** : 27/12/2026
+- **Statut** : Acceptée
+- **Noms des champs en français** dans les réponses du cahier (`cle`, `code_secours`, `lignes`). Les codes d'erreur restent en anglais, comme pour le visage.
+- **Version de page** : valider ou modifier exige la version affichée. Si la page a changé entre-temps, réponse 409 et rien n'est enregistré.
+- **Limites** : 100 lignes par page, 100 pages en attente, 20 000 écritures par cahier. Relire 20 000 écritures prend 1,3 s, car toute la chaîne est vérifiée à chaque lecture.
+- **Heure** : celle du serveur, dans `FUSEAU` (Bénin par défaut). Jamais celle du téléphone.
+- **Refus 422** : ils nomment le champ en cause sans répéter ce qui a été envoyé, car c'est souvent un nom ou un montant.
+- **Export** : une cellule qui ressemble à une formule est précédée d'une apostrophe. Un client nommé « =… » s'affiche donc avec cette apostrophe.
+
+## D-058 : Suivi du parcours avec accord
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (précise D-037)
+- **Accord** : en-tête `X-Suivi-Parcours: oui` sur chaque demande. L'API ne retient donc pas qui a accepté. `DELETE /parcours` efface tout pour l'appareil.
+- **Conservation** : 90 jours, réglable avec `PARCOURS_JOURS`. L'effacement se fait à la première demande de chaque jour.
+- **Repère à part** : différent de celui des écritures du cahier, et heure arrondie à la minute. Sinon la base relierait un parcours à un cahier.
+- **Pas bloquant** : l'étape est notée après la réponse. Une panne du suivi laisse la vente passer et s'écrit dans les journaux.
+- **Plafond** : 5 000 étapes par appareil, pour ne pas remplir le disque.
+- **Rapport** : en ligne de commande, jamais par une route.

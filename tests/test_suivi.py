@@ -8,7 +8,7 @@ Numéro de demande et journaux sans donnée personnelle (D-037).
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:27
+@ Modified time: Dimanche 27 Décembre 2026 10:26
 """
 import asyncio
 import json
@@ -24,29 +24,6 @@ from httpx import ASGITransport, AsyncClient
 from tests.conftest import FauxModele
 
 ENTETE = "x-request-id"
-
-
-@pytest.fixture
-def lignes(client):
-    """Journaux écrits pendant le test, tels qu'ils sortent de l'API."""
-    from core.logger import FormatJson
-
-    recues: list[str] = []
-
-    class Memoire(logging.Handler):
-        """Garde chaque ligne mise en forme."""
-
-        def emit(self, record):
-            """Met la ligne en forme aussitôt, comme le ferait la vraie sortie."""
-            recues.append(self.format(record))
-
-    memoire = Memoire()
-    memoire.setFormatter(FormatJson())
-    # Seulement nos journaux : pas ceux de httpx, qui écrit l'adresse appelée par le test
-    memoire.addFilter(lambda record: not record.name.startswith("httpx"))
-    logging.getLogger().addHandler(memoire)
-    yield recues
-    logging.getLogger().removeHandler(memoire)
 
 
 @pytest.fixture
