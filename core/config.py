@@ -9,7 +9,7 @@ L'API refuse de démarrer si les secrets sont absents, faibles ou publics (E-004
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:22
+@ Modified time: Dimanche 27 Décembre 2026 10:34
 """
 from base64 import urlsafe_b64decode
 from typing import Literal, Self
@@ -80,6 +80,9 @@ class Settings(BaseSettings):
     BASE_DONNEES: str = Field(default="donnees/cahiers.db", min_length=1)
     # Décide du jour d'envoi d'une page : une vente du matin ne doit pas paraître écrite le lendemain
     FUSEAU: str = "Africa/Porto-Novo"
+
+    # --- Durée de conservation du parcours, en jours (D-037) ---
+    PARCOURS_JOURS: int = Field(default=90, ge=1, le=365)
 
     # --- Analyses d'image menées en même temps ; les suivantes attendent (E-005) ---
     ANALYSES_SIMULTANEES: int = Field(default=1, ge=1, le=8)

@@ -8,7 +8,7 @@ Crée et vérifie les numéros d'appareil (D-037).
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:28
+@ Modified time: Dimanche 27 Décembre 2026 10:34
 """
 import hashlib
 import hmac
@@ -73,6 +73,14 @@ def numero_valide(numero: str) -> bool:
 def forme_courte(numero: str) -> str:
     """@returns un repère stable pour les journaux, qui ne permet pas de retrouver le numéro"""
     return _condenser("appareil-journal", numero).hex()[:16]
+
+
+def repere_parcours(repere: str) -> str:
+    """
+    @param repere - forme courte, qui signe aussi les écritures du cahier
+    @returns un autre repère : la base seule ne permet pas de relier un parcours à un cahier
+    """
+    return _condenser("appareil-parcours", repere).hex()[:16]
 
 
 def cle_appelant(scope: Scope) -> str | None:

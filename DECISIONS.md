@@ -478,3 +478,13 @@
 - **Heure** : celle du serveur, dans `FUSEAU` (Bénin par défaut). Jamais celle du téléphone.
 - **Refus 422** : ils nomment le champ en cause sans répéter ce qui a été envoyé, car c'est souvent un nom ou un montant.
 - **Export** : une cellule qui ressemble à une formule est précédée d'une apostrophe. Un client nommé « =… » s'affiche donc avec cette apostrophe.
+
+## D-058 : Suivi du parcours avec accord
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (précise D-037)
+- **Accord** : en-tête `X-Suivi-Parcours: oui` sur chaque demande. L'API ne retient donc pas qui a accepté. `DELETE /parcours` efface tout pour l'appareil.
+- **Conservation** : 90 jours, réglable avec `PARCOURS_JOURS`. L'effacement se fait à la première demande de chaque jour.
+- **Repère à part** : différent de celui des écritures du cahier, et heure arrondie à la minute. Sinon la base relierait un parcours à un cahier.
+- **Pas bloquant** : l'étape est notée après la réponse. Une panne du suivi laisse la vente passer et s'écrit dans les journaux.
+- **Plafond** : 5 000 étapes par appareil, pour ne pas remplir le disque.
+- **Rapport** : en ligne de commande, jamais par une route.

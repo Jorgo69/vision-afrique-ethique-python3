@@ -7,7 +7,7 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:19
+@ Modified time: Dimanche 27 Décembre 2026 10:34
 """
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -20,7 +20,7 @@ from limits import RateLimitItemPerHour, RateLimitItemPerMinute
 
 # Import du routeur et du texte de présentation
 from api.description import DESCRIPTION
-from api.endpoints import appareil, cahiers, face, pages, vivant
+from api.endpoints import appareil, cahiers, face, pages, parcours, vivant
 from api.erreurs_cahier import brancher
 from api.erreurs_saisie import saisie_refusee
 from cahier.stockage.base import preparer
@@ -28,6 +28,7 @@ from cahier.stockage.base import preparer
 # Import de la configuration et du logger
 from core.config import settings
 from core.logger import setup_logger
+from parcours.observateur import Observateur
 from services.appareil import ControleAppareil, cle_appelant, cle_creation
 from services.debit import Debit, LimiteDebit, cle_adresse
 from services.face_extractor import preload_model
@@ -169,12 +170,19 @@ app = FaceAuthAPI(
         {
             "name": "Cahier",
             "description": "Cahier de ventes et de dettes, protégé par une clé"
+        },
+        {
+            "name": "Parcours",
+            "description": "Écrans ouverts, gardés 90 jours et seulement avec l'accord de l'utilisateur"
         }
     ]
 )
 
 # Les protections s'ajoutent de la dernière consultée à la première. Une demande rencontre donc :
-# suivi, total de l'adresse, création d'appareil, numéro d'appareil, débit de l'appelant, taille.
+# suivi, total de l'adresse, création d'appareil, numéro d'appareil, débit de l'appelant, taille, parcours.
+
+# Au plus près des routes : il ne note que les demandes arrivées jusqu'à elles
+app.add_middleware(Observateur)
 
 # Couper les envois énormes avant de les lire : 1 Mo de marge pour l'enveloppe du formulaire
 app.add_middleware(
@@ -205,6 +213,7 @@ app.include_router(vivant.router)
 app.include_router(appareil.router)
 app.include_router(cahiers.router)
 app.include_router(pages.router)
+app.include_router(parcours.router)
 brancher(app)
 app.add_exception_handler(RequestValidationError, saisie_refusee)
 

@@ -24,6 +24,7 @@ hurl --test --jobs 1 --file-root . --max-time 120 --variable base_url=http://loc
 | `attaques.hurl` | Entrées hostiles | Ibra Le Jorgo | 26/12/2026 |
 | `appareil.hurl` | Numéro d'appareil | Ibra Le Jorgo | 26/12/2026 |
 | `cahier.hurl` | De la page saisie à l'export | Ibra Le Jorgo | 27/12/2026 |
+| `parcours.hurl` | Suivi avec et sans accord | Ibra Le Jorgo | 27/12/2026 |
 | `preuve-de-vie.hurl` | Défi : même photo quatre fois, rejeu, défi inventé, fichier piégé | Ibra Le Jorgo | 27/12/2026 |
 | `vitesse.hurl` | Débit limité | Ibra Le Jorgo | 26/12/2026 |
 

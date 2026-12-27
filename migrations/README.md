@@ -17,6 +17,7 @@
 | `versions/0001_journal.py` | Cahiers, écritures et leurs blocages | Ibra Le Jorgo | 27/12/2026 |
 | `versions/0002_acces.py` | Clés, codes de secours, réponses déjà données | Ibra Le Jorgo | 27/12/2026 |
 | `versions/0003_pages.py` | Pages en attente | Ibra Le Jorgo | 27/12/2026 |
+| `versions/0004_parcours.py` | Étapes du parcours | Ibra Le Jorgo | 27/12/2026 |
 
 **Règle** : ne jamais modifier une version déjà utilisée, en ajouter une.
 

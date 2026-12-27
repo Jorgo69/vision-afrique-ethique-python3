@@ -17,6 +17,7 @@
    - [Tokenization](#tokenization)
    - [Matching](#matching)
    - [Cahier](#cahier)
+   - [Parcours](#parcours)
 3. [Codes d'Erreur](#codes-derreur)
 4. [Exemples d'Intégration](#exemples-dintégration)
 5. [Limites et Quotas](#limites-et-quotas)
@@ -416,6 +417,23 @@ Chaque ligne revient avec ses `constats` et ses `suggestions` (ici un total de 3
 | 422 | `IDEMPOTENCY_KEY_REUSED` | Prendre une nouvelle valeur pour cette action |
 
 Tous les champs et tous les codes sont dans `/docs`.
+
+---
+
+## Parcours
+
+Pour savoir où les gens s'arrêtent. **Demander d'abord l'accord de l'utilisateur**, puis envoyer `X-Suivi-Parcours: oui` et `X-Device-ID` avec chaque demande. Sans ces deux en-têtes, rien n'est gardé.
+
+- `POST /parcours` : écrans ouverts, 50 au plus par envoi. Réponse : `{"gardes": 2}`.
+- `DELETE /parcours` : l'utilisateur change d'avis, tout est effacé.
+
+```json
+{"ecrans": [{"ecran": "ecran_accueil", "il_y_a_s": 60, "duree_ms": 4000}, {"ecran": "ecran_saisie"}]}
+```
+
+Écrans possibles : `ecran_accueil`, `ecran_creation`, `ecran_code_secours`, `ecran_saisie`, `ecran_photo`, `ecran_controle`, `ecran_validation`, `ecran_dettes`, `ecran_journal`, `ecran_preuve_de_vie`, `camera_refusee`, `sortie`.
+
+L'API note elle-même ce qu'elle voit (page saisie, page validée…). Détails : [parcours/README.md](../../parcours/README.md).
 
 ---
 

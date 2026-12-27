@@ -9,7 +9,7 @@ strict = true
 # Comprend les classes de configuration, dont les champs viennent de l'environnement
 plugins = ["pydantic.mypy"]
 explicit_package_bases = true
-files = ["app.py", "security.py", "core", "services", "api/dependances.py", "api/description.py", "api/erreurs_cahier.py", "api/erreurs_saisie.py", "api/modeles_cahier.py", "api/modeles_page.py", "api/conversion_cahier.py", "api/ecriture_cahier.py", "api/endpoints", "cahier", "migrations", "tests/cahier", "bancs/ocr/mesures.py", "bancs/ocr/chiffres.py", "bancs/visage", "bancs/vivant", "tests/bancs"]
+files = ["app.py", "security.py", "core", "services", "api/dependances.py", "api/description.py", "api/erreurs_cahier.py", "api/erreurs_saisie.py", "api/modeles_cahier.py", "api/modeles_page.py", "api/conversion_cahier.py", "api/ecriture_cahier.py", "api/endpoints", "cahier", "parcours", "migrations", "tests/cahier", "bancs/ocr/mesures.py", "bancs/ocr/chiffres.py", "bancs/visage", "bancs/vivant", "tests/bancs"]
 # Anciennes copies conservées telles quelles
 exclude = ' copy\.py$'
 
@@ -49,7 +49,7 @@ extend-immutable-calls = ["fastapi.File", "fastapi.Form"]
 "tests/*" = ["S101", "S106", "S603", "ASYNC230"]
 
 [tool.coverage.run]
-source = ["app", "security", "core", "services", "api", "cahier"]
+source = ["app", "security", "core", "services", "api", "cahier", "parcours"]
 omit = ["* copy.py", "api/tests/*"]
 branch = true
 
