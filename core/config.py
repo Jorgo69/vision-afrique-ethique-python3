@@ -6,6 +6,10 @@ L'API refuse de démarrer si les secrets sont absents, faibles ou publics (E-004
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 23:34
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:58
 """
 from typing import Literal, Self
 
@@ -29,17 +33,13 @@ class Settings(BaseSettings):
     """
     Variables d'environnement validées.
 
-    Le modèle InsightFace n'est chargé qu'au premier appel si LAZY_LOAD_MODEL
-    vaut True, ce qui économise environ 400 Mo au démarrage.
+    Les modèles de visage ne sont chargés qu'au premier appel si LAZY_LOAD_MODEL
+    vaut True. Leurs fichiers sont vérifiés au démarrage dans tous les cas.
     """
 
     # --- Secrets : aucune valeur par défaut, et jamais affichés (repr=False) ---
     VISION_SECRET_PART1: str = Field(repr=False)
     VISION_SECRET_PART2: str = Field(repr=False)
-
-    # --- Configuration du modèle ---
-    MODEL_NAME: str = "buffalo_l"
-    MODEL_CONTEXT_ID: int = -1  # -1 pour CPU
 
     # --- Environnement ---
     # Par défaut le plus strict : un oubli ne doit pas désactiver les contrôles

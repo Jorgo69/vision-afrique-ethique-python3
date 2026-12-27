@@ -5,6 +5,10 @@ Fichiers piégés envoyés à l'API (E-011, E-012, E-014).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 21:36
 @ Description: Images géantes, faux types, passes répétées et envois énormes
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:57
 """
 import socket
 import threading
@@ -16,6 +20,8 @@ import numpy as np
 import pytest
 import uvicorn
 
+from core.errors import ErrorCode
+from services.controle_image import ImageRefusee
 from tests import pieges
 
 MO = 1024 * 1024
@@ -25,13 +31,19 @@ MO = 1024 * 1024
 def analyses(client, monkeypatch):
     """Remplace l'analyse et note chaque image qui l'atteint."""
     recues: list[bytes] = []
-    monkeypatch.setattr("api.endpoints.face.extract_features_from_image", recues.append)
+
+    def sans_visage(contenu):
+        """Note l'image, puis répond qu'aucun visage n'est visible."""
+        recues.append(contenu)
+        raise ImageRefusee(ErrorCode.NO_FACE_DETECTED)
+
+    monkeypatch.setattr("api.endpoints.face.empreinte_du_visage", sans_visage)
     return recues
 
 
 async def envoyer(client, contenu, nom="a.jpg", type_mime="image/jpeg"):
     """Envoie un fichier et renvoie le statut et le code d'erreur."""
-    reponse = await client.post("/face/extract", files={"image": (nom, contenu, type_mime)})
+    reponse = await client.post("/face/tokenize", files={"image": (nom, contenu, type_mime)})
     return reponse.status_code, reponse.json()["detail"]["error"]["code"]
 
 
@@ -125,7 +137,7 @@ def pousser(port: int, entete: str, morceau: bytes, total: int, premier: bytes =
     @returns le nombre d'octets partis et le début de la réponse
     """
     debut = (
-        "POST /face/extract HTTP/1.1\r\nHost: test\r\n"
+        "POST /face/tokenize HTTP/1.1\r\nHost: test\r\n"
         f"Content-Type: multipart/form-data; boundary=x\r\n{entete}\r\n\r\n"
     )
     partis, reponse = 0, b""
@@ -177,7 +189,7 @@ async def test_taille_annoncee_mensongere(client):
             yield b"a" * MO
 
     reponse = await client.post(
-        "/face/extract",
+        "/face/tokenize",
         content=contenu(),
         headers={"content-type": "multipart/form-data; boundary=x", "content-length": "10"},
     )

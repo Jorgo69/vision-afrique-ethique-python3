@@ -56,12 +56,15 @@ source venv/bin/activate  # Linux/Mac
 # 3. Installer les dépendances
 pip install -r requirements.txt
 
-# 4. Configurer les secrets
+# 4. Télécharger les modèles de visage (39 Mo, une seule fois)
+python -m services.modeles
+
+# 5. Configurer les secrets
 cp .env.example .env
 # Éditez .env : l'API refuse de démarrer sans deux secrets de 32 caractères
 # et refuse les secrets d'exemple quand ENVIRONMENT=production
 
-# 5. Lancer l'API
+# 6. Lancer l'API
 uvicorn app:app --reload --no-proxy-headers --no-access-log
 ```
 
@@ -98,29 +101,6 @@ print(reponse.json()["match_found"])
 
 ## 🔌 Endpoints Principaux
 
-### POST `/face/extract`
-Extrait les features biométriques d'un visage.
-
-**Requête :**
-```bash
-curl -X POST "http://localhost:8000/face/extract" \
-  -F "image=@photo.jpg"
-```
-
-**Réponse :**
-```json
-{
-  "status": "success",
-  "age": 24,
-  "gender": "M",
-  "embedding": [0.123, -0.456, ...] // 512 dimensions
-}
-```
-
-⚠️ **Cette route renvoie l'empreinte brute du visage**, une donnée biométrique sensible. Ne pas l'exposer publiquement.
-
----
-
 ### POST `/face/tokenize`
 Génère un token sécurisé (à stocker en BDD).
 
@@ -134,8 +114,6 @@ curl -X POST "http://localhost:8000/face/tokenize" \
 ```json
 {
   "status": "success",
-  "age": 24,
-  "gender": "M",
   "token": "$argon2id$v=19$m=65536,t=2,p=4$..."
 }
 ```
@@ -190,6 +168,9 @@ Toutes les erreurs suivent ce format :
 | `IMAGE_CORRUPTED` | Fichier illisible |
 | `INVALID_IMAGE_FORMAT` | Format non supporté |
 | `IMAGE_TOO_SMALL` | Dimensions < 200x200 |
+| `MULTIPLE_FACES` | Plusieurs visages, passants compris |
+| `FACE_TOO_SMALL` | Visage de moins de 40 pixels de large |
+| `FACE_BLURRY` | Visage flou |
 | `INVALID_TOKEN_FORMAT` | Token mal formé |
 | `TOKEN_VERIFICATION_FAILED` | Pas de correspondance |
 | `MODEL_NOT_LOADED` | Modèle non initialisé |
@@ -211,7 +192,7 @@ pytest -v
 pytest --cov=services --cov=api --cov=core
 
 # Tests d'un module spécifique
-pytest tests/test_extraction.py -v
+pytest tests/test_moteur_visage.py -v
 ```
 
 Mode d'emploi complet : [tests](./tests/README.md) et [tests HTTP](./tests/http/README.md). Résultats datés : [TASKS.md](./TASKS.md).
@@ -224,6 +205,7 @@ vision-afrique-ethique/
 ├── api/endpoints/     # Routes HTTP
 ├── core/              # Configuration, schémas, erreurs
 ├── services/          # Analyse d'image
+├── modeles/           # Modèles de visage, téléchargés, hors du dépôt
 ├── tests/             # Tests automatiques, dont http/ (hurl)
 ├── docs/              # Documentation, dont metier/
 ├── aidd_docs/         # Plans de développement
@@ -255,6 +237,7 @@ docker run -p 8000:8000 --env-file .env faceauth-api
 ✅ **Images non conservées** après traitement
 ✅ **Journaux sans donnée personnelle** : ni âge, ni genre, ni adresse réseau
 ✅ **Validation stricte** : taille, format, dimensions
+✅ **Photos trompeuses refusées** : plusieurs visages, visage trop petit ou flou
 ✅ **Envois limités** : 30 demandes par minute et par appareil, avec un total par adresse
 ✅ **Secrets obligatoires** : démarrage refusé s'ils sont absents, faibles ou publics
 
@@ -286,7 +269,7 @@ Nous accueillons toutes les contributions !
 
 ## 📄 Licence
 
-Ce projet est sous licence **MIT**. Le modèle de visage `buffalo_l` a sa propre licence, **non commerciale** (D-008).
+Ce projet est sous licence **MIT**. Les modèles de visage ont la leur : YuNet (MIT) et SFace (Apache-2.0). OpenCV ne dit pas sur quelles photos SFace a été entraîné, point à éclaircir avant un usage commercial (D-046).
 
 ---
 
@@ -301,7 +284,7 @@ Développeur Full-Stack | Bénin 🇧🇯
 
 ## 🙏 Remerciements
 
-- [InsightFace](https://github.com/deepinsight/insightface) pour le modèle de reconnaissance
+- [OpenCV Zoo](https://github.com/opencv/opencv_zoo) pour les modèles YuNet et SFace
 - [FastAPI](https://fastapi.tiangolo.com) pour le framework
 - La communauté open source africaine 🌍
 

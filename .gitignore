@@ -100,4 +100,7 @@ donnees-privees/
 
 # Modèles OCR et polices, téléchargés par bancs/ocr/preparer.py
 bancs/ocr/modeles/
-bancs/visage/modeles/
+
+# Modèles de visage, téléchargés par python -m services.modeles
+/modeles/*
+!/modeles/README.md

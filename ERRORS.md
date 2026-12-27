@@ -141,3 +141,9 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **L'API n'est pas touchée** : un million de morceaux d'un octet la laissent à 204 Mo.
 - **Correction** : contenu fini dans le test. Les tests lourds se lancent maintenant avec un plafond de mémoire (voir `tests/README.md`).
 - **Leçon** : un test doit s'arrêter seul, même quand la protection qu'il vérifie n'existe pas encore.
+
+## E-018 : le premier visage trouvé était pris, même s'il y en avait dix
+- **Date** : 26/12/2026 (vu en préparant T-13)
+- **Statut** : Corrigé le 27/12/2026 (T-13 phase 2)
+- **Constat** : sur une photo de groupe, l'API choisissait un visage sans le dire. Une photo floue était acceptée comme une autre.
+- **Correction** : refus `MULTIPLE_FACES`, `FACE_TOO_SMALL` et `FACE_BLURRY`, chacun avec un conseil (D-047).

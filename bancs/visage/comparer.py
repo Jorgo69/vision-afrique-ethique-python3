@@ -5,6 +5,10 @@ Mesure un modèle sur un dossier de photos : un sous-dossier par personne.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 23:53
 @ Description: Seuil choisi sur une moitié des personnes, vérifié sur l'autre moitié
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:58
 """
 import argparse
 import resource
@@ -52,7 +56,7 @@ def calculer(moteur: Moteur, groupes: list[list[Path]]) -> tuple[Empreintes, flo
         for chemin in groupe:
             image = cv2.imread(str(chemin))
             debut = time.perf_counter()
-            empreintes[str(numero)].append(None if image is None else moteur.empreinte(image))
+            empreintes[str(numero)].append(None if image is None else moteur.mesurer(image))
             duree += time.perf_counter() - debut
             nombre += 1
     return empreintes, 1000 * duree / nombre

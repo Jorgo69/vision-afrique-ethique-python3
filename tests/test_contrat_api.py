@@ -1,39 +1,28 @@
 """
-Non-régression du contrat HTTP des trois routes, avec un faux modèle rapide.
+Non-régression du contrat HTTP des routes visage, avec un faux modèle rapide.
 
 @ Author: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 13:01
-@ Description: Fige les statuts et codes d'erreur de extract, tokenize et match
+@ Description: Fige les statuts et codes d'erreur de tokenize et match
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 18:30
-"""
-from types import SimpleNamespace
 
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:57
+"""
 import cv2
 import numpy as np
 import pytest
 
-ROUTES = ["/face/extract", "/face/tokenize", "/face/match"]
+from tests.conftest import FauxModele
+
+ROUTES = ["/face/tokenize", "/face/match"]
 # Bon préfixe : /match doit dépasser le contrôle du token pour atteindre l'image
 TOKEN = {"token_reference": "$argon2id$quelconque"}
-
-
-class FauxModele:
-    """Remplace le modèle : renvoie les visages fournis, ou lève l'erreur fournie."""
-
-    def __init__(self, visages=(), erreur=None):
-        """Prépare la réponse que donnera l'analyse."""
-        self.visages = list(visages)
-        self.erreur = erreur
-
-    def get(self, img):
-        """Imite l'analyse d'une image."""
-        if self.erreur:
-            raise self.erreur
-        return self.visages
 
 
 @pytest.fixture
@@ -56,8 +45,8 @@ def installer(client, monkeypatch):
 
 @pytest.fixture
 def visage():
-    """Visage fabriqué, reproductible."""
-    return SimpleNamespace(age=30, gender=0, embedding=np.arange(512, dtype=np.float32))
+    """Faux modèle qui trouve un visage utilisable."""
+    return FauxModele(120)
 
 
 async def envoyer(client, route, contenu, type_mime="image/jpeg", data=TOKEN):
@@ -108,14 +97,11 @@ async def test_erreurs_analyse(client, installer, sample_image_bytes, route, mod
 
 
 async def test_parcours_valide(client, installer, visage, sample_image_bytes):
-    """extract, tokenize puis match répondent avec les bons champs et les bons types."""
-    installer(FauxModele([visage]))
-
-    extrait = (await envoyer(client, "/face/extract", sample_image_bytes)).json()
-    assert (extrait["age"], extrait["gender"], len(extrait["embedding"])) == (30, "F", 512)
+    """tokenize puis match répondent avec les bons champs, sans âge, genre ni empreinte (D-043)."""
+    installer(visage)
 
     jeton = (await envoyer(client, "/face/tokenize", sample_image_bytes)).json()
-    assert set(jeton) == {"status", "age", "gender", "token"}
+    assert set(jeton) == {"status", "token"}
     assert jeton["token"].startswith("$argon2id$")
 
     accord = await envoyer(
@@ -128,14 +114,48 @@ async def test_parcours_valide(client, installer, visage, sample_image_bytes):
 
 
 @pytest.mark.parametrize("route", ROUTES)
-@pytest.mark.parametrize("defaut", [{"age": "illisible"}, {"embedding": None}], ids=["valeur", "attribut"])
-async def test_visage_inutilisable(client, installer, visage, sample_image_bytes, route, defaut):
-    """Un visage aux données inutilisables donne une erreur standard, sans détail interne."""
-    vars(visage).update(defaut)
-    installer(FauxModele([visage]))
+@pytest.mark.parametrize(
+    "vecteur",
+    [np.full(128, np.nan, np.float32), np.zeros(128, np.float32), None],
+    ids=["illisible", "nul", "absent"],
+)
+async def test_empreinte_inutilisable(client, installer, sample_image_bytes, route, vecteur):
+    """Une empreinte inutilisable donne une erreur standard, au lieu d'un token qui ne vaut rien."""
+    modele = FauxModele(120)
+    modele.vecteur = vecteur
+    installer(modele)
     response = await envoyer(client, route, sample_image_bytes)
     assert (response.status_code, code(response)) == (500, "EXTRACTION_FAILED")
-    assert "illisible" not in response.text
+
+
+@pytest.mark.parametrize("route", ROUTES)
+@pytest.mark.parametrize(
+    ("modele", "attendu"),
+    [
+        (FauxModele(120, 120), "MULTIPLE_FACES"),
+        # Même un visage minuscule au fond : on ne saurait pas de qui est l'empreinte
+        (FauxModele(120, 12), "MULTIPLE_FACES"),
+        (FauxModele(39.9), "FACE_TOO_SMALL"),
+        (FauxModele(120, redresse=np.full((112, 112, 3), 90, np.uint8)), "FACE_BLURRY"),
+    ],
+    ids=["deux", "passant", "petit", "flou"],
+)
+async def test_visages_refuses(client, installer, sample_image_bytes, route, modele, attendu):
+    """Chaque refus a son code et un conseil, et aucune empreinte n'est calculée."""
+    installer(modele)
+    response = await envoyer(client, route, sample_image_bytes)
+    assert (response.status_code, code(response)) == (400, attendu)
+    assert response.json()["detail"]["error"]["details"]
+    assert modele.empreintes == 0
+
+
+async def test_extract_retiree(client, installer, visage, sample_image_bytes):
+    """/face/extract renvoyait l'empreinte brute : elle n'existe plus, ni dans la documentation (D-043)."""
+    installer(visage)
+    assert (await envoyer(client, "/face/extract", sample_image_bytes)).status_code == 404
+    documentation = (await client.get("/openapi.json")).text.lower()
+    for retire in ("/face/extract", "gender", "genre", "\"age\"", "embedding", "insightface"):
+        assert retire not in documentation
 
 
 @pytest.mark.parametrize(
@@ -154,7 +174,7 @@ async def test_hachage_en_panne(
         """Remplace le calcul Argon2."""
         raise RuntimeError("panne")
 
-    installer(FauxModele([visage]))
+    installer(visage)
     monkeypatch.setattr(f"api.endpoints.face.{fonction}", en_panne)
     response = await envoyer(client, route, sample_image_bytes)
     assert (response.status_code, code(response)) == (statut, attendu)
@@ -164,7 +184,7 @@ async def test_hachage_en_panne(
 @pytest.mark.parametrize("fin", ["", "abime", "é", "\0", "A" * 10_000], ids=["vide", "abime", "accent", "nul", "long"])
 async def test_token_abime_sans_erreur(client, installer, visage, sample_image_bytes, fin):
     """Un token abîmé qui commence bien ne correspond à personne, sans erreur."""
-    installer(FauxModele([visage]))
+    installer(visage)
     response = await envoyer(client, "/face/match", sample_image_bytes, data={"token_reference": "$argon2id$" + fin})
     assert (response.status_code, response.json()["match_found"]) == (200, False)
 

@@ -4,9 +4,12 @@ Mesures du banc visage, vérifiées à la main (T-13 phase 1).
 @ Author: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 23:53
-@ Description: Taux d'erreur, seuil, marge d'incertitude, fichiers de modèles
+@ Description: Taux d'erreur, seuil, marge d'incertitude
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:57
 """
-import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +17,6 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from bancs.visage import modeles
 from bancs.visage.comparer import personnes, rapport
 from bancs.visage.mesures import Empreintes, marge, refus, ressemblances, seuil_pour, taux_acceptes
 
@@ -112,22 +114,3 @@ def test_marge_connue() -> None:
     assert marge(5, 100) == pytest.approx((0.0215, 0.1118), abs=1e-4)
     with pytest.raises(ValueError, match="paire"):
         marge(0, 0)
-
-
-def test_modele_modifie_refuse(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Un fichier dont l'empreinte est fausse n'est ni utilisé ni gardé."""
-    bon = b"modele"
-    fichier = modeles.Fichier("essai.onnx", "https://exemple.invalid/essai", hashlib.sha256(bon).hexdigest())
-    monkeypatch.setattr(modeles, "_telecharger", lambda url: b"pirate")
-    with pytest.raises(modeles.ModeleRefuse):
-        modeles.obtenir(fichier, tmp_path)
-    assert list(tmp_path.iterdir()) == []
-
-    monkeypatch.setattr(modeles, "_telecharger", lambda url: bon)
-    chemin = modeles.obtenir(fichier, tmp_path)
-    assert chemin.read_bytes() == bon
-
-    # Déjà présent mais modifié depuis : refusé aussi
-    chemin.write_bytes(b"pirate")
-    with pytest.raises(modeles.ModeleRefuse):
-        modeles.obtenir(fichier, tmp_path)

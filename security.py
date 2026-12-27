@@ -4,6 +4,10 @@ Hachage des empreintes de visage et vérification des tokens (voir E-001 pour la
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 23:11
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:58
 """
 # Import des bibliothèques de sécurité et de configuration
 
@@ -61,7 +65,7 @@ def hash_embedding(embedding: list[float]) -> str:
     Étape 2: Hachage lent (Argon2) du résultat en utilisant les secrets du projet
              comme "sel" renforcé.
 
-    Input: Liste des 512 floats (l'embedding biométrique).
+    Input: Liste de floats (l'empreinte du visage).
     Output: Chaîne de caractères représentant le token cryptographique (irréversible).
     """
 

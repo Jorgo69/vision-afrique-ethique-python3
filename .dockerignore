@@ -39,6 +39,7 @@ README.md
 .dockerignore
 Dockerfile
 donnees-privees/
+modeles/
 bancs/
 
 # Inutile pour faire tourner l'API

@@ -1,3 +1,5 @@
+> **Obsolète depuis le 27/12/2026** pour tout ce qui parle d'InsightFace, de `MODEL_NAME`, de l'âge, du genre ou de `/face/extract` : remplacés par YuNet et SFace (D-043, D-046). Texte gardé pour l'historique.
+
 Demarrer le serveur
     `uvicorn app:app --reload`
 Installation venv

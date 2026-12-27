@@ -9,6 +9,10 @@ L'API répond pendant une analyse (E-005).
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 23:33
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:57
 """
 import asyncio
 import threading
@@ -21,7 +25,7 @@ import pytest
 async def envoyer(client, contenu, numero=None):
     """Envoie une image à analyser, depuis un appareil donné ou sans numéro."""
     entetes = {"X-Device-ID": numero} if numero else {}
-    return await client.post("/face/extract", files={"image": ("a.jpg", contenu, "image/jpeg")}, headers=entetes)
+    return await client.post("/face/tokenize", files={"image": ("a.jpg", contenu, "image/jpeg")}, headers=entetes)
 
 
 async def test_sante_repond_pendant_une_analyse(client, monkeypatch, sample_image_bytes):
@@ -31,7 +35,7 @@ async def test_sante_repond_pendant_une_analyse(client, monkeypatch, sample_imag
     class ModeleLent:
         """Reste dans l'analyse jusqu'au signal, ou 3 s pour ne jamais bloquer la suite de tests."""
 
-        def get(self, img):
+        def detecter(self, image):
             """Signale le début, puis attend."""
             commencee.set()
             liberer.wait(3)
@@ -59,7 +63,7 @@ async def test_analyses_limitees(client, monkeypatch, sample_image_bytes):
     class ModeleCompteur:
         """Compte les analyses qui se chevauchent."""
 
-        def get(self, img):
+        def detecter(self, image):
             """Dure assez longtemps pour qu'un chevauchement se voie."""
             nonlocal en_cours, maximum
             with verrou:
@@ -80,24 +84,21 @@ async def test_analyses_limitees(client, monkeypatch, sample_image_bytes):
 
 
 def test_modele_charge_une_seule_fois(monkeypatch):
-    """Plusieurs premières demandes en même temps ne chargent pas plusieurs fois 400 Mo."""
+    """Plusieurs premières demandes en même temps ne chargent pas plusieurs fois les modèles."""
     from services import face_extractor
 
     chargements = []
 
-    class FausseAnalyse:
+    class FauxChargement:
         """Remplace le chargement réel, volontairement lent."""
 
-        def __init__(self, **options):
+        def __init__(self):
             """Note le chargement."""
-            chargements.append(options)
+            chargements.append(self)
             time.sleep(0.05)
 
-        def prepare(self, **options):
-            """Rien à préparer."""
-
-    monkeypatch.setattr(face_extractor, "INSIGHTFACE_MODEL", None)
-    monkeypatch.setattr(face_extractor.insightface.app, "FaceAnalysis", FausseAnalyse)
+    monkeypatch.setattr(face_extractor, "MODELE", None)
+    monkeypatch.setattr(face_extractor, "YuNetSFace", FauxChargement)
     with ThreadPoolExecutor(4) as executeur:
         modeles = [f.result() for f in [executeur.submit(face_extractor._get_model) for _ in range(4)]]
     assert len(chargements) == 1

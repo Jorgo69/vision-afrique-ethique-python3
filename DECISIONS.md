@@ -380,3 +380,20 @@
 - **Limite 2, photos d'entraînement** : le fichier est sous Apache-2.0, mais OpenCV ne dit pas sur quelles photos il a été entraîné. L'article d'origine cite CASIA-WebFace, VGGFace2 et MS-Celeb-1M, sans que rien confirme que ce fichier en vienne. À éclaircir avant un usage commercial.
 - **Repli** : AuraFace, dont les auteurs disent avoir utilisé des données permises en usage commercial.
 - **Détails** : `bancs/visage/README.md`
+
+## D-047 : Un seul visage, assez grand et assez net
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (prévue par le plan de T-13)
+- **Quoi** : refus de plusieurs visages, d'un visage de moins de 40 pixels de large, ou trop flou.
+- **Pourquoi plusieurs visages** : avant, le premier trouvé était pris. On pouvait enregistrer ou reconnaître la mauvaise personne. Un passant au fond compte aussi : il faut recadrer.
+- **Pourquoi le flou** : deux inconnus flous se ressemblent. Jusqu'à 3 % passaient pour la même personne, contre 0,02 % avec des photos nettes.
+- **Lumière** : la netteté est calculée par rapport au contraste, pour ne pas refuser une photo sombre mais nette.
+- **Limite** : réglé sur des photos publiques. À revérifier avec les volontaires.
+- **Détails** : `bancs/visage/README.md`
+
+## D-048 : Modèles vérifiés au démarrage, jamais téléchargés par l'API
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (prévue par le plan de T-13)
+- **Quoi** : `python -m services.modeles` télécharge et vérifie les fichiers. L'image Docker les contient. L'API refuse de démarrer si un fichier manque ou a changé.
+- **Pourquoi** : un modèle remplacé en cachette pourrait accepter n'importe qui, et la première demande n'attend plus un téléchargement.
+- **Conséquence** : `insightface` retiré, `onnxruntime` réservé au banc. Image Docker de 712 Mo au lieu de 1,78 Go.

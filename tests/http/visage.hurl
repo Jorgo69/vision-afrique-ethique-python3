@@ -1,19 +1,18 @@
 # @ Author: Ibra Le Jorgo
 # @ Email: ibralejorgo@gmail.com
 # @ Create Time: Samedi 26 Décembre 2026 13:12
-# @ Description: Parcours complet avec le vrai modèle : extract, tokenize, match
+# @ Description: Parcours complet avec le vrai modèle : tokenize, match, photos refusées
+# @ Modified by: Ibra Le Jorgo
+# @ Email: ibralejorgo@gmail.com
+# @ Modified time: Dimanche 27 Décembre 2026 08:57
 
-# Analyse d'un visage
+# Route retirée (D-043)
 POST {{base_url}}/face/extract
 [MultipartFormData]
 image: file,tests/fixtures/test_face.jpg; image/jpeg
-HTTP 200
-[Asserts]
-jsonpath "$.age" isInteger
-jsonpath "$.gender" matches /^[MF]$/
-jsonpath "$.embedding" count == 512
+HTTP 404
 
-# Token : l'empreinte brute ne doit pas sortir
+# Token : ni empreinte brute, ni âge, ni genre
 POST {{base_url}}/face/tokenize
 [MultipartFormData]
 image: file,tests/fixtures/test_face.jpg; image/jpeg
@@ -22,7 +21,7 @@ HTTP 200
 token: jsonpath "$.token"
 [Asserts]
 jsonpath "$.token" startsWith "$argon2id$"
-jsonpath "$.embedding" not exists
+jsonpath "$.*" count == 2
 
 # Même fichier : reconnu
 POST {{base_url}}/face/match
@@ -41,3 +40,20 @@ token_reference: {{token}}
 HTTP 200
 [Asserts]
 jsonpath "$.match_found" == false
+
+# Deux visages : impossible de savoir de qui est l'empreinte
+POST {{base_url}}/face/tokenize
+[MultipartFormData]
+image: file,tests/fixtures/deux_visages.jpg; image/jpeg
+HTTP 400
+[Asserts]
+jsonpath "$.detail.error.code" == "MULTIPLE_FACES"
+
+# Visage flou : deux inconnus flous se ressemblent trop
+POST {{base_url}}/face/match
+[MultipartFormData]
+image: file,tests/fixtures/visage_flou.jpg; image/jpeg
+token_reference: {{token}}
+HTTP 400
+[Asserts]
+jsonpath "$.detail.error.code" == "FACE_BLURRY"

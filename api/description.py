@@ -5,6 +5,10 @@ Texte de présentation affiché en tête de la documentation de l'API.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 23:11
 @ Description: Présentation, démarrage rapide et consignes de sécurité
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:58
 """
 DESCRIPTION = """
 ## API de Reconnaissance Faciale Privacy-First
@@ -45,7 +49,6 @@ DESCRIPTION = """
 - Changez les secrets dans `.env`
 - Utilisez HTTPS en production
 - Lancez uvicorn avec `--no-proxy-headers`, sinon la limite de débit peut être contournée
-- N'exposez pas `/face/extract` : elle renvoie l'empreinte brute
 - Ne loggez JAMAIS les images
 
 ---

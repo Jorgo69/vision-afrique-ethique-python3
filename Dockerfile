@@ -14,22 +14,10 @@ WORKDIR /app
 # ============================================
 # ÉTAPE 3 : Installer les dépendances système
 # ============================================
-# InsightFace + OpenCV ont besoin de nombreuses librairies système
-# build-essential = compilateur g++ (nécessaire pour compiler InsightFace)
-# python3-dev = headers Python (nécessaires pour compiler les extensions C)
-# libsm6, libxext6, libxrender-dev = librairies OpenCV
-# libgl1 = librairie OpenGL (critique pour cv2)
-# libglib2.0-0 = dépendance de libgl1
-# libgomp1 = pour le multi-threading
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    python3-dev \
-    libsm6 \
-    libxext6 \
-    libxrender-dev \
+# libgl1, libglib2.0-0 = demandées par OpenCV
+RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
     libglib2.0-0 \
-    libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 # ============================================
@@ -46,18 +34,25 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # ============================================
-# ÉTAPE 6 : Copier tout le code
+# ÉTAPE 6 : Télécharger et vérifier les modèles de visage
+# ============================================
+# Inclus dans l'image : l'API n'a pas besoin d'internet. Avant le code, pour ne pas recommencer à chaque changement
+COPY services/modeles.py services/modeles.py
+RUN python -m services.modeles
+
+# ============================================
+# ÉTAPE 7 : Copier tout le code
 # ============================================
 COPY . .
 
 # ============================================
-# ÉTAPE 7 : Exposer le port
+# ÉTAPE 8 : Exposer le port
 # ============================================
 # Expose le port 8000 (permet à Render de rediriger le trafic)
 EXPOSE 8000
 
 # ============================================
-# ÉTAPE 8 : Commande de démarrage
+# ÉTAPE 9 : Commande de démarrage
 # ============================================
 # Lance uvicorn sur 0.0.0.0:8000
 # 0.0.0.0 = écoute sur TOUTES les interfaces réseau (important pour Render)

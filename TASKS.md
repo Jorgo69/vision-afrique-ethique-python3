@@ -33,7 +33,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 
 | N° | Branche | Contenu | Terminé quand | Statut |
 |---|---|---|---|---|
-| T-13 | `feat/visage-reconnaissance` | Modèle libre, comparaison par ressemblance, empreinte chiffrée (D-002, D-008) | Deux photos différentes d'une même personne sont reconnues, E-001 et E-006 corrigés | En cours, phase 1 sur 3 faite |
+| T-13 | `feat/visage-reconnaissance` | Modèle libre, comparaison par ressemblance, empreinte chiffrée (D-002, D-008) | Deux photos différentes d'une même personne sont reconnues, E-001 et E-006 corrigés | En cours, phases 1 et 2 sur 3 faites |
 
 ## Modules suivants
 - **Module 3, preuve de vie** : après le module 2.
@@ -75,3 +75,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **26/12/2026** : plan de T-05 validé avec un code de secours, puis module cahier mis en pause. La reconnaissance de visage devient la priorité (D-042).
 - **26/12/2026** : plan de T-13 écrit, en attente de validation. Essai sur 4 visages : SFace et AuraFace reconnaissent une photo recompressée, éclaircie, recadrée ou penchée (0,89 à 0,98), et donnent 0,29 au plus entre personnes différentes. D-043 à D-045 ajoutées.
 - **27/12/2026** : T-13 phase 1 terminée. SFace retenu avec un seuil de 0,40 (D-046) : 1,7 % de refus à tort et 1 inconnu accepté sur 4 300 environ, sur des photos publiques. Visages africains pas encore mesurés.
+- **27/12/2026** : T-13 phase 2 terminée. YuNet et SFace remplacent InsightFace. Âge, genre et `/face/extract` retirés : **rupture de l'API**. Photos à plusieurs visages, trop petites ou floues refusées (D-047, E-018). 424 tests passés et 1 échec attendu (E-001), 58 requêtes hurl, aussi dans Docker sans internet. 26 erreurs volontaires sur 26 repérées. Image de 712 Mo au lieu de 1,78 Go, 200 Mo de mémoire.

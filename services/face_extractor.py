@@ -1,197 +1,211 @@
 """
-Service de reconnaissance faciale avec InsightFace.
-OPTIMISÉ POUR RENDER: Lazy loading du modèle pour économiser la RAM au démarrage.
+Calcule l'empreinte du visage d'une photo : YuNet le trouve, SFace le décrit (D-046).
+Les modèles sont chargés à la première demande, pour économiser la mémoire au démarrage.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 23:11
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:58
 """
 
 import threading
-from typing import Protocol, TypedDict
+from dataclasses import dataclass
+from typing import Protocol
 
 import cv2
-import insightface
 import numpy as np
 from cv2.typing import MatLike
 from numpy.typing import NDArray
 
 from core.config import settings
+from core.errors import ErrorCode
 from core.logger import setup_logger
+from services.controle_image import ImageRefusee
+from services.modeles import SFACE, YUNET, verifier
+from services.qualite_visage import controler_nettete, controler_visages
 
-# ============================================
-# Configuration globale
-# ============================================
 logger = setup_logger(__name__)
 
+# YuNet cherche dans une copie réduite : plus rapide, et les très gros plans restent trouvés
+COTE_RECHERCHE = 640
+# Certitude minimale pour compter un visage. Assez basse pour voir aussi les passants (D-047)
+CERTITUDE_MIN = 0.7
+# Largeur de visage au-delà de laquelle réduire la photo avant de la redresser en 112 x 112
+LARGEUR_UTILE = 224
+COTE_MIN = 200
 
-class Visage(Protocol):
-    """Ce que nous utilisons d'un visage détecté par insightface."""
 
-    age: int
-    gender: int
-    embedding: NDArray[np.float32]
+@dataclass(frozen=True)
+class Visage:
+    """Visage trouvé, en pixels de la photo d'origine."""
+
+    largeur: float
+    # Cadre, yeux, nez et bouche, dans l'ordre donné par YuNet
+    position: NDArray[np.float32]
 
 
 class ModeleVisage(Protocol):
-    """Contrat minimal du modèle : insightface n'est pas typé, on fixe ici ce qu'on en attend."""
+    """Ce que l'analyse attend des modèles."""
 
-    def get(self, img: MatLike) -> list[Visage]:
-        """Détecte les visages d'une image."""
+    def detecter(self, image: MatLike) -> list[Visage]:
+        """Trouve tous les visages."""
+        ...
+
+    def redresser(self, image: MatLike, visage: Visage) -> MatLike:
+        """Extrait un visage droit, en 112 x 112."""
+        ...
+
+    def empreinte(self, redresse: MatLike) -> NDArray[np.float32]:
+        """Décrit un visage redressé en 128 nombres."""
         ...
 
 
-class Caracteristiques(TypedDict):
-    """Résultat de l'analyse d'un visage."""
+class YuNetSFace:
+    """Les deux modèles d'OpenCV Zoo, exécutés par OpenCV."""
 
-    age: int
-    gender: str
-    embedding: list[float]
+    def __init__(self) -> None:
+        """
+        Vérifie puis charge les fichiers.
+
+        @throws ModeleRefuse si un fichier est absent ou modifié
+        """
+        self._yunet = cv2.FaceDetectorYN.create(str(verifier(YUNET)), "", (320, 320), CERTITUDE_MIN)
+        self._sface = cv2.FaceRecognizerSF.create(str(verifier(SFACE)), "")
+        # OpenCV garde l'image en cours dans le modèle : deux fils mélangeraient leurs visages
+        self._verrou = threading.Lock()
+
+    def detecter(self, image: MatLike) -> list[Visage]:
+        """
+        Trouve tous les visages.
+
+        @param image - photo de n'importe quelle taille
+        @returns les visages, sans ordre particulier
+        """
+        facteur = min(1.0, COTE_RECHERCHE / max(image.shape[:2]))
+        copie = _reduire(image, facteur)
+        with self._verrou:
+            self._yunet.setInputSize((copie.shape[1], copie.shape[0]))
+            _, trouves = self._yunet.detect(copie)
+        if trouves is None:
+            return []
+        visages = []
+        for ligne in trouves:
+            position = np.array(ligne, np.float32)
+            # Revenir aux pixels d'origine. La dernière valeur est la certitude, pas une position
+            position[:14] /= facteur
+            visages.append(Visage(float(position[2]), position))
+        return visages
+
+    def redresser(self, image: MatLike, visage: Visage) -> MatLike:
+        """
+        Met les yeux à l'horizontale et cadre le visage.
+
+        @param image - photo d'origine, pour garder les détails d'un visage lointain
+        @param visage - visage trouvé dans cette photo
+        @returns une image de 112 x 112
+        """
+        # Réduire d'abord un très gros visage : passer d'un coup à 112 pixels abîmerait les détails
+        facteur = min(1.0, LARGEUR_UTILE / visage.largeur)
+        position = visage.position.copy()
+        position[:14] *= facteur
+        redresse: MatLike = self._sface.alignCrop(_reduire(image, facteur), position)
+        return redresse
+
+    def empreinte(self, redresse: MatLike) -> NDArray[np.float32]:
+        """@returns 128 nombres qui décrivent le visage"""
+        with self._verrou:
+            return np.array(self._sface.feature(redresse)[0], np.float32)
 
 
-# Variable globale pour l'instance du modèle
-# Le modèle n'est chargé qu'à la première utilisation (lazy loading)
-INSIGHTFACE_MODEL: ModeleVisage | None = None
-# Empêche deux chargements simultanés, soit environ 400 Mo chacun
-_VERROU_MODELE = threading.Lock()
+def _reduire(image: MatLike, facteur: float) -> MatLike:
+    """@returns l'image réduite, ou elle-même si le facteur vaut 1"""
+    if facteur >= 1:
+        return image
+    reduite: MatLike = cv2.resize(image, None, fx=facteur, fy=facteur, interpolation=cv2.INTER_AREA)
+    return reduite
 
-# Constantes de configuration
-MODEL_NAME = settings.MODEL_NAME
-CONTEXT_ID = settings.MODEL_CONTEXT_ID
-ALLOWED_MODULES = ['detection', 'genderage', 'recognition']
 
-# ============================================
-# Lazy Loading: Charge le modèle au 1er appel
-# ============================================
+# Modèles chargés à la première demande, puis gardés
+MODELE: ModeleVisage | None = None
+_VERROU_CHARGEMENT = threading.Lock()
+
+
 def _get_model() -> ModeleVisage:
     """
-    Getter privé qui assure que le modèle est chargé avant utilisation.
+    Donne les modèles, en les chargeant une seule fois.
 
-    Utilise le lazy loading: le modèle ne se charge QUE lors du 1er appel API,
-    pas au démarrage de l'application. Cela économise ~400MB de RAM au startup.
-
-    Sur Render gratuit (512 MB), c'est essentiel pour ne pas être killed.
+    @returns les modèles prêts
+    @throws ModeleRefuse si un fichier est absent ou modifié
     """
-    global INSIGHTFACE_MODEL
-
-    # ✅ Si le modèle est déjà chargé, on le retourne directement
-    if INSIGHTFACE_MODEL is not None:
-        return INSIGHTFACE_MODEL
-
+    global MODELE
+    if MODELE is not None:
+        return MODELE
     # Plusieurs premières demandes peuvent arriver ensemble : une seule charge, les autres attendent
-    with _VERROU_MODELE:
-        # Revérifier : le modèle a pu être chargé pendant l'attente
-        if INSIGHTFACE_MODEL is not None:
-            return INSIGHTFACE_MODEL
-
-        # ⏳ Première utilisation: chargement du modèle
-        logger.info("⏳ Démarrage : Chargement du modèle InsightFace...")
-
-        try:
-            # Initialisation et préparation du modèle
-            analyse = insightface.app.FaceAnalysis(
-                name=MODEL_NAME,
-                allowed_modules=ALLOWED_MODULES
-            )
-
-            # Préparation: téléchargement des poids et initialisation
-            # ctx_id=-1 force CPU (pas de GPU)
-            # det_size=(640, 640) pour détection optimale
-            analyse.prepare(ctx_id=CONTEXT_ID, det_size=(640, 640))
-
-            logger.info("✅ Modèle InsightFace chargé avec succès.")
-            modele: ModeleVisage = analyse
-            # Publier le modèle seulement une fois prêt
-            INSIGHTFACE_MODEL = modele
-            return modele
-
-        except Exception as e:
-            logger.error(f"❌ Erreur critique lors du chargement du modèle : {e}")
-            raise RuntimeError(f"Échec du chargement du modèle InsightFace: {e!s}") from e
+    with _VERROU_CHARGEMENT:
+        # Revérifier : les modèles ont pu être chargés pendant l'attente
+        if MODELE is None:
+            MODELE = YuNetSFace()
+            logger.info("Modèles de visage chargés")
+        return MODELE
 
 
-def extract_features_from_image(image_bytes: bytes) -> Caracteristiques | None:
+def empreinte_du_visage(contenu: bytes) -> NDArray[np.float32]:
     """
-    Fonction principale du service: extrait les features biométriques d'une image.
+    Calcule l'empreinte du seul visage d'une photo.
 
-    Args:
-        image_bytes (bytes): Les bytes de l'image (JPEG, PNG, etc.)
-
-    Returns:
-        dict: {
-            "age": int,                    # Âge estimé
-            "gender": str ('M' ou 'F'),    # Genre estimé
-            "embedding": List[float]       # Vecteur de 512 features
-        }
-        ou None si aucun visage détecté
-
-    Raises:
-        ValueError: Si l'image est invalide/corrompue ou trop petite
-        RuntimeError: Si le modèle ne peut pas être chargé
+    @param contenu - fichier image déjà contrôlé
+    @returns 128 nombres, de longueur 1 : le produit de deux empreintes donne leur ressemblance
+    @throws ImageRefusee si la photo est inutilisable, avec la raison
+    @throws RuntimeError si les modèles manquent ou tombent en panne
+    @throws ValueError si l'empreinte calculée n'a pas de sens
     """
+    modele = _get_model()
 
-    # ✅ ÉTAPE 1: Récupérer le modèle (lazy loading s'active ici si nécessaire)
-    model = _get_model()
-
-    # ✅ ÉTAPE 2: Convertir les bytes en image
+    # imdecode remet aussi droite une photo que le téléphone a enregistrée couchée
     try:
-        np_img = np.frombuffer(image_bytes, dtype=np.uint8)
-        img = cv2.imdecode(np_img, cv2.IMREAD_COLOR)
+        image = cv2.imdecode(np.frombuffer(contenu, np.uint8), cv2.IMREAD_COLOR)
+    except cv2.error as e:
+        raise ImageRefusee(ErrorCode.IMAGE_CORRUPTED) from e
+    if image is None:
+        raise ImageRefusee(ErrorCode.IMAGE_CORRUPTED)
+    if min(image.shape[:2]) < COTE_MIN:
+        raise ImageRefusee(ErrorCode.IMAGE_TOO_SMALL)
 
-        if img is None:
-            raise ValueError("IMAGE_CORRUPTED")
-
-    except Exception as e:
-        logger.error(f"Erreur lors du décodage de l'image: {e}")
-        raise ValueError("IMAGE_CORRUPTED") from e
-
-    # ✅ ÉTAPE 3: Vérifier que l'image a une taille minimale
-    height, width = img.shape[:2]
-    if height < 200 or width < 200:
-        logger.warning(f"Image trop petite: {width}x{height}")
-        raise ValueError("IMAGE_TOO_SMALL")
-
-    # ✅ ÉTAPE 4: Détecter les visages et extraire les features
     try:
-        faces = model.get(img)
+        visages = modele.detecter(image)
     except Exception as e:
-        logger.error(f"Erreur lors de la détection faciale: {e}")
+        logger.error("Recherche de visage en panne", exc_info=True)
         raise RuntimeError("FACE_DETECTION_FAILED") from e
 
-    # ✅ ÉTAPE 5: Traiter le résultat
-    if not faces:
-        # Aucun visage détecté
-        logger.info("Aucun visage détecté dans l'image")
-        return None
+    # Tout refuser avant le calcul de l'empreinte, qui prend le plus de temps
+    controler_visages([visage.largeur for visage in visages])
+    redresse = modele.redresser(image, visages[0])
+    controler_nettete(redresse)
 
-    # Prendre le premier visage (le plus grand ou le plus central)
-    face = faces[0]
+    empreinte = np.asarray(modele.empreinte(redresse), np.float32)
+    longueur = float(np.linalg.norm(empreinte))
+    # Une empreinte vide ou illisible donnerait un token qui ne représente personne
+    if not np.isfinite(longueur) or longueur == 0:
+        raise ValueError("Empreinte inutilisable")
 
-    # ✅ ÉTAPE 6: Construire et retourner le dictionnaire de features
-    features: Caracteristiques = {
-        "age": int(face.age),                    # Âge estimé
-        "gender": 'M' if face.gender == 1 else 'F',  # Genre (1=M, 0=F)
-        "embedding": face.embedding.tolist()    # Vecteur 512D
-    }
-
-    # Ni âge ni genre ici : reliés à une demande ou un appareil, ils décriraient une personne
+    # Rien sur la personne ici : relié à une demande ou un appareil, cela la décrirait
     logger.info("Visage analysé")
-    return features
+    return empreinte / longueur
 
 
-# ============================================
-# Fonction d'initialisation (optionnelle, appelée au startup)
-# ============================================
 def preload_model() -> None:
     """
-    Pré-charge le modèle au démarrage de l'application (optionnel).
+    Prépare les modèles au démarrage : vérifiés toujours, chargés seulement si LAZY_LOAD_MODEL vaut False.
 
-    Utilise settings.LAZY_LOAD_MODEL:
-    - Si True: ne fait rien (lazy loading activé)
-    - Si False: charge le modèle immédiatement (ancien comportement)
+    @throws ModeleRefuse si un fichier est absent ou modifié
     """
     if settings.LAZY_LOAD_MODEL:
-        logger.info("Lazy loading activé: le modèle sera chargé à la première utilisation")
+        # Vérifier dès maintenant : la première personne n'a pas à découvrir une installation ratée
+        for fichier in (YUNET, SFACE):
+            verifier(fichier)
+        logger.info("Modèles vérifiés, chargés à la première demande")
     else:
-        logger.info("Chargement immédiat du modèle au startup...")
         _get_model()

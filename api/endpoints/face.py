@@ -5,17 +5,23 @@ Gestion d'erreurs améliorée avec codes standardisés.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 22:06
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:58
 """
 
+import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from numpy.typing import NDArray
 
 from api.dependances import reserver_place
 from core.errors import ErrorCode, get_error_response
-from core.models import FaceExtractionResponse, MatchResponse, TokenizeResponse
+from core.models import MatchResponse, TokenizeResponse
 from security import hash_embedding, verify_token
 from services.controle_image import ImageRefusee, controler_image
 from services.execution import hors_boucle
-from services.face_extractor import Caracteristiques, extract_features_from_image
+from services.face_extractor import empreinte_du_visage
 
 # Limites de sécurité
 MAX_IMAGE_SIZE = 10 * 1024 * 1024  # 10 MB
@@ -24,7 +30,7 @@ ALLOWED_CONTENT_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
 # Création du routeur
 router = APIRouter(
     prefix="/face",
-    tags=["Extraction"],
+    tags=["Visage"],
     # Sur le routeur : une nouvelle route visage est limitée d'office
     dependencies=[Depends(reserver_place)],
 )
@@ -66,10 +72,10 @@ async def validate_image(image: UploadFile) -> bytes:
 
 
 # ============================================
-# FONCTION UTILITAIRE : Analyse commune aux trois routes
+# FONCTION UTILITAIRE : Analyse commune aux routes
 # ============================================
 
-async def analyser_image(image: UploadFile) -> Caracteristiques:
+async def analyser_image(image: UploadFile) -> NDArray[np.float32]:
     """
     Valide puis analyse une image, avec les mêmes codes d'erreur pour toutes les routes.
 
@@ -77,31 +83,25 @@ async def analyser_image(image: UploadFile) -> Caracteristiques:
         image: Fichier envoyé par l'appelant
 
     Returns:
-        Caracteristiques: L'âge, le genre et l'embedding du visage
+        NDArray: L'empreinte du visage, à ne jamais renvoyer à l'appelant
 
     Raises:
-        HTTPException: Si l'image est refusée, l'analyse échoue ou aucun visage n'est trouvé
+        HTTPException: Si la photo est refusée ou si l'analyse échoue
     """
     image_bytes = await validate_image(image)
 
     try:
-        features = await hors_boucle(extract_features_from_image, image_bytes)
+        return await hors_boucle(empreinte_du_visage, image_bytes)
+
+    except ImageRefusee as e:
+        # Photo inutilisable : le code dit pourquoi, et son message quoi faire
+        raise HTTPException(status_code=400, detail=get_error_response(e.code)) from e
 
     except RuntimeError as e:
         # Le service signale ainsi un modèle absent ou une détection en panne
         raise HTTPException(
             status_code=500,
             detail=get_error_response(ErrorCode.MODEL_NOT_LOADED)
-        ) from e
-
-    except ValueError as e:
-        # Le service met le code dans le message : le retrouver pour accuser l'image et non l'API
-        for code in (ErrorCode.IMAGE_CORRUPTED, ErrorCode.IMAGE_TOO_SMALL):
-            if code.value in str(e):
-                raise HTTPException(status_code=400, detail=get_error_response(code)) from e
-        raise HTTPException(
-            status_code=500,
-            detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
         ) from e
 
     except Exception as e:
@@ -111,54 +111,9 @@ async def analyser_image(image: UploadFile) -> Caracteristiques:
             detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
         ) from e
 
-    # Une image valide sans visage n'est pas une panne, mais aucune route ne peut continuer
-    if features is None:
-        raise HTTPException(
-            status_code=400,
-            detail=get_error_response(ErrorCode.NO_FACE_DETECTED)
-        )
-
-    return features
-
 
 # ============================================
-# ROUTE 1 : /extract
-# ============================================
-
-@router.post(
-    "/extract",
-    response_model=FaceExtractionResponse,
-    status_code=200,
-    summary="Extrait les features biométriques d'un visage"
-)
-async def extract_features(
-    image: UploadFile = File(..., description="Image JPEG, PNG ou WebP (max 10MB)")
-) -> FaceExtractionResponse:
-    """
-    Extrait l'âge, le genre et l'embedding biométrique d'un visage.
-
-    **Codes d'erreur possibles :**
-    - `NO_FACE_DETECTED` : Aucun visage dans l'image
-    - `IMAGE_TOO_LARGE` : Image > 10MB
-    - `IMAGE_DIMENSIONS_TOO_LARGE` : Image > 50 mégapixels
-    - `IMAGE_CORRUPTED` : Image illisible
-    - `INVALID_IMAGE_FORMAT` : Format non supporté
-    - `IMAGE_TOO_SMALL` : Dimensions < 200x200
-    - `MODEL_NOT_LOADED` : Modèle non initialisé
-    """
-
-    features = await analyser_image(image)
-
-    # Retourne les features
-    return FaceExtractionResponse(
-        age=features["age"],
-        gender=features["gender"],
-        embedding=features["embedding"]
-    )
-
-
-# ============================================
-# ROUTE 2 : /tokenize
+# ROUTE 1 : /tokenize
 # ============================================
 
 @router.post(
@@ -171,23 +126,28 @@ async def tokenize_face(
     image: UploadFile = File(..., description="Image JPEG, PNG ou WebP (max 10MB)")
 ) -> TokenizeResponse:
     """
-    Extrait les features et génère un token Argon2 irréversible.
+    Calcule l'empreinte du visage et génère un token Argon2.
 
-    **Le token peut être stocké en base de données de manière sécurisée.**
-    L'embedding biométrique brut n'est JAMAIS retourné.
+    L'empreinte brute n'est jamais renvoyée.
 
     **Codes d'erreur possibles :**
-    - Mêmes codes que `/extract`
+    - `NO_FACE_DETECTED` : Aucun visage dans l'image
+    - `MULTIPLE_FACES` : Plusieurs visages, passants compris
+    - `FACE_TOO_SMALL` : Visage de moins de 40 pixels de large
+    - `FACE_BLURRY` : Visage flou
+    - `IMAGE_TOO_LARGE` : Image > 10MB
+    - `IMAGE_DIMENSIONS_TOO_LARGE` : Image > 50 mégapixels
+    - `IMAGE_CORRUPTED` : Image illisible
+    - `INVALID_IMAGE_FORMAT` : Format non supporté
+    - `IMAGE_TOO_SMALL` : Dimensions < 200x200
+    - `MODEL_NOT_LOADED` : Modèles absents ou en panne
     - `HASHING_FAILED` : Échec de la génération du token
     """
 
-    features = await analyser_image(image)
-
-    # Hachage de l'embedding
-    embedding_brut = features["embedding"]
+    empreinte = await analyser_image(image)
 
     try:
-        security_token = await hors_boucle(hash_embedding, embedding_brut)
+        security_token = await hors_boucle(hash_embedding, empreinte.tolist())
 
     except RuntimeError as e:
         raise HTTPException(
@@ -195,16 +155,11 @@ async def tokenize_face(
             detail=get_error_response(ErrorCode.HASHING_FAILED)
         ) from e
 
-    # Retourne le token et les métadonnées (SANS l'embedding)
-    return TokenizeResponse(
-        age=features["age"],
-        gender=features["gender"],
-        token=security_token
-    )
+    return TokenizeResponse(token=security_token)
 
 
 # ============================================
-# ROUTE 3 : /match
+# ROUTE 2 : /match
 # ============================================
 
 @router.post(
@@ -236,13 +191,10 @@ async def match_face_token(
             detail=get_error_response(ErrorCode.INVALID_TOKEN_FORMAT)
         )
 
-    features = await analyser_image(image)
-
-    # Vérification du token
-    embedding_brut_actuel = features["embedding"]
+    empreinte = await analyser_image(image)
 
     try:
-        is_match = await hors_boucle(verify_token, embedding_brut_actuel, token_reference)
+        is_match = await hors_boucle(verify_token, empreinte.tolist(), token_reference)
 
     except Exception as e:
         raise HTTPException(

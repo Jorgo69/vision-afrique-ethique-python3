@@ -5,6 +5,10 @@ Ces tests vérifient que l'API démarre correctement.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 12:46
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:57
 """
 
 import pytest
@@ -65,7 +69,7 @@ async def test_health_sans_modele(client, monkeypatch):
     Vérifie que /health répond et annonce honnêtement un modèle non chargé.
     """
     # Simuler un démarrage à froid, même si un autre test a déjà chargé le modèle
-    monkeypatch.setattr("services.face_extractor.INSIGHTFACE_MODEL", None)
+    monkeypatch.setattr("services.face_extractor.MODELE", None)
 
     response = await client.get("/health")
 

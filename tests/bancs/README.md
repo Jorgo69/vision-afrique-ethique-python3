@@ -19,7 +19,7 @@ venv/bin/python -m pytest tests/bancs
 |---|---|---|---|
 | `test_mesures.py` | Lecture des nombres, taux, remise en lignes | Ibra Le Jorgo | 26/12/2026 |
 | `test_chiffres.py` | Correction des chiffres, sans toucher aux mots | Ibra Le Jorgo | 26/12/2026 |
-| `test_visage.py` | Taux d'erreur, seuil, marge, modèle modifié refusé | Ibra Le Jorgo | 26/12/2026 |
+| `test_visage.py` | Taux d'erreur, seuil, marge | Ibra Le Jorgo | 26/12/2026 |
 
 **Historique** : 26/12/2026, création (T-02), puis `test_visage.py` (T-13).
 

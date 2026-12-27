@@ -18,4 +18,4 @@
 
 **Historique** : 26/12/2026, création pour T-02, puis ajout de `visage/` pour T-13.
 
-**Décision** : un banc a son propre environnement Python s'il demande des outils en plus. `visage/` utilise celui de l'API, qui a déjà tout.
+**Décision** : un banc a son propre environnement Python s'il demande des outils en plus. `visage/` utilise celui de l'API avec `requirements-dev.txt`.

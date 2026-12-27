@@ -5,6 +5,10 @@ Vérifie la génération de tokens sécurisés.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 12:46
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:57
 """
 
 import pytest
@@ -22,8 +26,7 @@ async def test_tokenize_success(client, sample_image_path):
     Attend :
     - Status 200
     - Token Argon2 généré
-    - Âge et genre présents
-    - PAS d'embedding brut
+    - Ni âge, ni genre, ni empreinte brute
     """
     with open(sample_image_path, "rb") as f:
         response = await client.post(
@@ -36,20 +39,12 @@ async def test_tokenize_success(client, sample_image_path):
     data = response.json()
 
     assert data["status"] == "success"
-    assert "age" in data
-    assert "gender" in data
-    assert "token" in data
+    # S'assurer qu'aucune autre donnée ne sort (sécurité, D-043)
+    assert set(data) == {"status", "token"}
 
     # Vérifier le format du token Argon2
     assert data["token"].startswith("$argon2id$")
     assert len(data["token"]) > 50  # Token Argon2 est long
-
-    # S'assurer qu'il n'y a PAS d'embedding dans la réponse (sécurité)
-    assert "embedding" not in data
-
-    # Vérifications de type
-    assert isinstance(data["age"], int)
-    assert data["gender"] in ["M", "F"]
 
 
 # ============================================

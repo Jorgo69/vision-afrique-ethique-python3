@@ -11,7 +11,7 @@
 
 **Rôle** : mesurer combien de fois un modèle libre se trompe de personne (T-13, D-044).
 
-Utilise le `venv` de l'API : aucune dépendance en plus. Les modèles (300 Mo) sont téléchargés au premier lancement, puis vérifiés à chaque fois.
+Demande `requirements-dev.txt`. Les modèles sont téléchargés dans `modeles/` au premier lancement (39 Mo pour SFace, 261 Mo pour AuraFace), puis vérifiés à chaque fois.
 
 ## Mesurer sur des photos publiques
 Photos LFW : 13 000 photos de personnalités, 233 Mo.
@@ -62,14 +62,35 @@ Une même photo sert dans beaucoup de paires de personnes différentes. Ces pair
 
 **Visages africains : non mesurés.** Aucun chiffre ci-dessus ne vaut pour eux.
 
+## Limites de qualité (D-047)
+Mesurées le 27/12/2026 sur LFW, avec le seuil 0,40.
+
+| Largeur du visage | Même personne refusée, sur 200 |
+|---|---|
+| 96 pixels, taille d'origine | 3 |
+| **40** | **4** |
+| 32 | 5 |
+| 24 | 11, et 1 visage non trouvé |
+| 18 | 30, et 10 visages non trouvés |
+
+Deux photos floues d'inconnus se ressemblent : 0,2 % des inconnus sont acceptés avec un flou de 3 pixels sur un visage de 112, 0,8 % avec 4, 3,2 % avec 5. Avec des photos nettes : 0,02 %.
+
+| Netteté minimale 0,005 | Photos refusées |
+|---|---|
+| Nettes, 2 000 photos | 0,5 % |
+| Flou de 2 pixels | 69 % (48 % si la photo est sombre) |
+| Flou de 3 pixels | 98 % (91 % si sombre) |
+| Flou de 4 pixels | 100 % (98 % si sombre) |
+
+Première version écartée : sans lissage, une photo sombre et floue passait presque toujours, car l'arrondi des pixels et les blocs du JPEG passaient pour des détails.
+
 ## Inventaire
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
-| `modeles.py` | Télécharge les modèles et refuse un fichier modifié | Ibra Le Jorgo | 26/12/2026 |
-| `moteurs.py` | SFace et AuraFace derrière la même fonction | Ibra Le Jorgo | 26/12/2026 |
+| `moteurs.py` | SFace, avec le code de l'API, et AuraFace derrière la même fonction | Ibra Le Jorgo | 26/12/2026 |
 | `mesures.py` | Ressemblances, seuil, taux et marges | Ibra Le Jorgo | 26/12/2026 |
 | `comparer.py` | Lance la mesure sur un dossier de photos | Ibra Le Jorgo | 26/12/2026 |
 
-**Historique** : 26/12/2026, création pour T-13. AuraFace mesuré sur la moitié des personnes, car il est environ 17 fois plus lent.
+**Historique** : 26/12/2026, création pour T-13. AuraFace mesuré sur la moitié des personnes, car il est environ 17 fois plus lent. 27/12/2026 : le banc utilise le code de l'API, et retrouve exactement les mêmes chiffres pour SFace à 0,40.
 
 **Décision** : modèle et seuil retenus dans D-046.

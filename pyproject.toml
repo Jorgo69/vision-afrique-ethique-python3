@@ -13,10 +13,9 @@ files = ["app.py", "security.py", "core", "services", "api/dependances.py", "api
 # Anciennes copies conservées telles quelles
 exclude = ' copy\.py$'
 
-# insightface et onnxruntime ne fournissent pas de types : seules exceptions autorisées.
-# insightface est encadré par des Protocol dans services/face_extractor.py.
+# onnxruntime ne fournit pas de types : seule exception autorisée, pour bancs/visage.
 [[tool.mypy.overrides]]
-module = ["insightface.*", "onnxruntime.*"]
+module = ["onnxruntime.*"]
 ignore_missing_imports = true
 
 # Any interdit dans le métier (D-005)

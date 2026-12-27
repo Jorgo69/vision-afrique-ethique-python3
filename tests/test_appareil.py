@@ -5,6 +5,10 @@ Numéro d'appareil signé (D-037).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 23:22
 @ Description: Création, vérification, falsifications et présence dans les journaux
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:57
 """
 import base64
 import json
@@ -49,7 +53,7 @@ async def creer(client):
     return reponse.json()["device_id"]
 
 
-async def essayer(client, numero, chemin="/face/extract"):
+async def essayer(client, numero, chemin="/face/tokenize"):
     """Appelle une route avec ce numéro. GET suffit : 405 veut dire que le numéro est passé."""
     reponse = await client.get(chemin, headers={ENTETE: numero})
     code = reponse.json()["detail"]["error"]["code"] if reponse.status_code == 401 else None
@@ -78,7 +82,7 @@ async def test_numero_ni_garde_en_cache_ni_bavard(client):
 
 async def test_sans_numero_rien_ne_change(client):
     """L'en-tête reste facultatif."""
-    assert (await client.get("/face/extract")).status_code == 405
+    assert (await client.get("/face/tokenize")).status_code == 405
 
 
 async def test_chaque_caractere_compte(client):
@@ -126,7 +130,7 @@ async def test_signature_d_un_autre_appareil_refusee(client):
 async def test_deux_numeros_dans_la_meme_demande(client):
     """Deux en-têtes laisseraient un doute sur l'appareil : refus."""
     numero = await creer(client)
-    reponse = await client.get("/face/extract", headers=[(ENTETE, numero), (ENTETE, numero)])
+    reponse = await client.get("/face/tokenize", headers=[(ENTETE, numero), (ENTETE, numero)])
     assert reponse.status_code == 401
 
 
@@ -148,7 +152,7 @@ async def test_refus_avant_de_lire_le_contenu(client):
         messages.append(message)
 
     portee = {
-        "type": "http", "method": "POST", "path": "/face/extract", "raw_path": b"/face/extract", "query_string": b"",
+        "type": "http", "method": "POST", "path": "/face/tokenize", "raw_path": b"/face/tokenize", "query_string": b"",
         "headers": [(b"x-device-id", b"faux"), (b"content-type", b"multipart/form-data; boundary=x")],
         "client": ("10.0.0.1", 1), "server": ("t", 80), "scheme": "http", "http_version": "1.1", "root_path": "",
     }
@@ -192,7 +196,7 @@ async def test_appareil_suivi_dans_les_journaux(client, lignes):
     premier, second = await creer(client), await creer(client)
     for numero in (premier, second, premier):
         await essayer(client, numero)
-    await client.get("/face/extract")
+    await client.get("/face/tokenize")
     await essayer(client, "faux")
     creations, appels = lignes[:2], lignes[2:]
     courts = [ligne["appareil"] for ligne in appels]

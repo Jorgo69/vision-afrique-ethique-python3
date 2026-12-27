@@ -14,7 +14,6 @@
 1. [Informations Générales](#informations-générales)
 2. [Endpoints](#endpoints)
    - [Health Checks](#health-checks)
-   - [Extraction](#extraction)
    - [Tokenization](#tokenization)
    - [Matching](#matching)
 3. [Codes d'Erreur](#codes-derreur)
@@ -77,7 +76,7 @@ Il distingue deux appareils derrière la même adresse. L'en-tête est facultati
 
 ```bash
 curl -X POST http://localhost:8000/appareils
-curl -X POST http://localhost:8000/face/extract -H "X-Device-ID: a1..." -F "image=@photo.jpg"
+curl -X POST http://localhost:8000/face/tokenize -H "X-Device-ID: a1..." -F "image=@photo.jpg"
 ```
 
 Ce numéro n'est pas un mot de passe et ne donne accès à rien. Il ne contient aucune information sur le téléphone.
@@ -126,128 +125,12 @@ curl http://localhost:8000/health
 
 **Champs :**
 - `status` : `"healthy"` ou `"unhealthy"`
-- `model_loaded` : `true` si le modèle InsightFace est chargé
+- `model_loaded` : `true` si les modèles de visage sont chargés en mémoire
 - `version` : Version de l'API
 
 ---
 
-### Extraction
-
-#### POST `/face/extract`
-
-Extrait les features biométriques d'un visage : âge, genre et embedding (vecteur 512D).
-
-**⚠️ Attention :** L'empreinte brute du visage est retournée. Ne pas exposer cette route publiquement.
-
-##### Paramètres
-
-| Nom | Type | Requis | Description |
-|-----|------|--------|-------------|
-| `image` | File | ✅ Oui | Image JPEG, PNG ou WebP (max 10MB) |
-
-##### Exemple de Requête
-
-**cURL :**
-```bash
-curl -X POST "http://localhost:8000/face/extract" \
-  -H "Content-Type: multipart/form-data" \
-  -F "image=@/chemin/vers/photo.jpg"
-```
-
-**Python :**
-```python
-import requests
-
-with open("photo.jpg", "rb") as f:
-    response = requests.post(
-        "http://localhost:8000/face/extract",
-        files={"image": f}
-    )
-
-data = response.json()
-print(f"Âge: {data['age']}, Genre: {data['gender']}")
-```
-
-**JavaScript (Node.js) :**
-```javascript
-const FormData = require('form-data');
-const fs = require('fs');
-const axios = require('axios');
-
-const form = new FormData();
-form.append('image', fs.createReadStream('photo.jpg'));
-
-axios.post('http://localhost:8000/face/extract', form, {
-  headers: form.getHeaders()
-})
-.then(response => {
-  console.log(response.data);
-});
-```
-
-**PHP (Laravel) :**
-```php
-use Illuminate\Support\Facades\Http;
-
-$response = Http::attach(
-    'image', 
-    file_get_contents(storage_path('photo.jpg')), 
-    'photo.jpg'
-)->post('http://localhost:8000/face/extract');
-
-$data = $response->json();
-```
-
-##### Réponse (200 OK)
-```json
-{
-  "status": "success",
-  "age": 24,
-  "gender": "M",
-  "embedding": [
-    -0.08886908739805222,
-    1.0893865823745728,
-    0.14056840538978577,
-    ...
-    // 512 valeurs au total
-  ]
-}
-```
-
-**Champs :**
-- `status` : `"success"`
-- `age` : Âge estimé (entier)
-- `gender` : `"M"` (Masculin) ou `"F"` (Féminin)
-- `embedding` : Vecteur de 512 floats (représentation biométrique)
-
-##### Codes d'Erreur Possibles
-
-| Code HTTP | Code Erreur | Description |
-|-----------|-------------|-------------|
-| 400 | `NO_FACE_DETECTED` | Aucun visage dans l'image |
-| 400 | `IMAGE_TOO_LARGE` | Image > 10 MB |
-| 400 | `IMAGE_DIMENSIONS_TOO_LARGE` | Image > 50 mégapixels |
-| 400 | `IMAGE_CORRUPTED` | Fichier illisible |
-| 400 | `INVALID_IMAGE_FORMAT` | Format non supporté |
-| 400 | `IMAGE_TOO_SMALL` | Dimensions < 200x200 |
-| 422 | `MISSING_IMAGE` | Paramètre `image` manquant |
-| 500 | `MODEL_NOT_LOADED` | Modèle non initialisé |
-| 500 | `EXTRACTION_FAILED` | Erreur inattendue |
-
-##### Exemple d'Erreur
-```json
-{
-  "detail": {
-    "error": {
-      "code": "NO_FACE_DETECTED",
-      "message": "Aucun visage détecté dans l'image",
-      "details": "Assurez-vous que :\n- Le visage est visible et bien cadré\n- L'image est bien éclairée\n- Le visage occupe au moins 20% de l'image"
-    }
-  }
-}
-```
-
----
+> `/face/extract` a été retirée le 27/12/2026, avec l'âge et le genre (D-043).
 
 ### Tokenization
 
@@ -289,29 +172,35 @@ token = response.json()["token"]
 ```json
 {
   "status": "success",
-  "age": 24,
-  "gender": "M",
   "token": "$argon2id$v=19$m=65536,t=2,p=4$dW5lX2F1dHJl..."
 }
 ```
 
 **Champs :**
 - `status` : `"success"`
-- `age` : Âge estimé (métadonnée)
-- `gender` : Genre estimé (métadonnée)
 - `token` : Token Argon2 (128+ caractères)
 
 **⚠️ Important :**
-- L'embedding brut n'est **JAMAIS** retourné
+- L'empreinte brute n'est **jamais** renvoyée
 - Le token est **irréversible** (impossible de retrouver l'embedding)
 - Le même **fichier** génère toujours le même token ; une autre photo du même visage en génère un différent
 
 ##### Codes d'Erreur Possibles
 
-Mêmes codes que `/face/extract` + :
-
 | Code HTTP | Code Erreur | Description |
 |-----------|-------------|-------------|
+| 400 | `NO_FACE_DETECTED` | Aucun visage dans l'image |
+| 400 | `MULTIPLE_FACES` | Plusieurs visages, passants compris |
+| 400 | `FACE_TOO_SMALL` | Visage de moins de 40 pixels de large |
+| 400 | `FACE_BLURRY` | Visage flou |
+| 400 | `IMAGE_TOO_LARGE` | Image > 10 MB |
+| 400 | `IMAGE_DIMENSIONS_TOO_LARGE` | Image > 50 mégapixels |
+| 400 | `IMAGE_CORRUPTED` | Fichier illisible |
+| 400 | `INVALID_IMAGE_FORMAT` | Format non supporté |
+| 400 | `IMAGE_TOO_SMALL` | Dimensions < 200x200 |
+| 422 | `MISSING_IMAGE` | Paramètre `image` manquant |
+| 500 | `MODEL_NOT_LOADED` | Modèles absents ou en panne |
+| 500 | `EXTRACTION_FAILED` | Erreur inattendue |
 | 500 | `HASHING_FAILED` | Échec génération token |
 
 ---
@@ -446,7 +335,7 @@ Mêmes codes que `/face/tokenize` + :
 Assurez-vous que :
 - Le visage est visible et bien cadré
 - L'image est bien éclairée
-- Le visage occupe au moins 20% de l'image
+- La personne est assez proche de l'appareil
 ```
 
 **Solutions :**
@@ -529,6 +418,30 @@ Utilisez une image de meilleure qualité.
 
 ---
 
+##### `MULTIPLE_FACES`
+
+**Message :** "Plusieurs visages dans l'image"
+
+L'API ne choisit pas à votre place : elle pourrait enregistrer la mauvaise personne. Reprenez la photo avec une seule personne, sans passant derrière elle, ou recadrez l'image.
+
+---
+
+##### `FACE_TOO_SMALL`
+
+**Message :** "Visage trop petit"
+
+Rapprochez-vous de l'appareil. Le visage doit mesurer au moins 40 pixels de large.
+
+---
+
+##### `FACE_BLURRY`
+
+**Message :** "Visage flou"
+
+Deux inconnus flous se ressemblent trop. Essuyez l'objectif, tenez l'appareil sans bouger et reprenez la photo avec plus de lumière.
+
+---
+
 #### Erreurs de Token (400, 422)
 
 ##### `INVALID_TOKEN_FORMAT`
@@ -565,23 +478,23 @@ Le token est valide mais ne correspond pas au visage fourni.
 
 ##### `MODEL_NOT_LOADED`
 
-**Message :** "Modèle de reconnaissance faciale non chargé"
+**Message :** "Reconnaissance de visage indisponible"
 
 **Détails :**
 ```
-Erreur serveur : le service est en cours d'initialisation.
-Réessayez dans quelques secondes.
+Erreur serveur : les modèles ne répondent pas.
+Réessayez plus tard, puis signalez le problème.
 ```
 
 **Solutions :**
-- Attendre quelques secondes
-- Contacter l'administrateur si le problème persiste
+- Consulter les journaux avec le `X-Request-ID` de la réponse
+- Relancer `python -m services.modeles`, puis l'API
 
 ---
 
 ##### `EXTRACTION_FAILED`
 
-**Message :** "Échec de l'extraction des features"
+**Message :** "Échec de l'analyse du visage"
 
 **Détails :**
 ```
@@ -663,9 +576,7 @@ app.post('/register', upload.single('selfie'), async (req, res) => {
   // Sauvegarder en BDD
   await User.create({
     email: req.body.email,
-    face_token: token,
-    age: response.data.age,
-    gender: response.data.gender
+    face_token: token
   });
   
   res.json({ success: true });
@@ -697,47 +608,6 @@ app.post('/login', upload.single('selfie'), async (req, res) => {
 
 ---
 
-### Scénario 2 : Widget de Vérification d'Âge
-
-**Frontend (React) :**
-```jsx
-import { useState } from 'react';
-
-function AgeVerification() {
-  const [verified, setVerified] = useState(false);
-  
-  const handleCapture = async (imageBlob) => {
-    const formData = new FormData();
-    formData.append('image', imageBlob);
-    
-    const response = await fetch('http://localhost:8000/face/extract', {
-      method: 'POST',
-      body: formData
-    });
-    
-    const data = await response.json();
-    
-    if (data.age >= 18) {
-      setVerified(true);
-    } else {
-      alert('Vous devez avoir 18 ans ou plus');
-    }
-  };
-  
-  return (
-    <div>
-      {!verified ? (
-        <WebcamCapture onCapture={handleCapture} />
-      ) : (
-        <p>✅ Âge vérifié : accès autorisé</p>
-      )}
-    </div>
-  );
-}
-```
-
----
-
 ## Limites et Quotas
 
 | Limite | Valeur | Notes |
@@ -760,4 +630,4 @@ function AgeVerification() {
 
 ---
 
-**Dernière mise à jour :** 30 Novembre 2025
+**Dernière mise à jour :** 27 Décembre 2026

@@ -13,6 +13,7 @@
 
 ## Lancer
 ```bash
+venv/bin/python -m services.modeles         # une seule fois : modèles de visage
 venv/bin/python -m pytest -m "not modele"   # rapides, sans modèle
 venv/bin/python -m pytest -m modele         # avec le modèle de visage
 venv/bin/python -m pytest                   # tout
@@ -30,11 +31,12 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
 | `conftest.py` | Client HTTP, images, chargement du modèle à la demande | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
-| `test_contrat_api.py` | Statuts et codes d'erreur des trois routes, avec un faux modèle | Ibra Le Jorgo | 26/12/2026 |
+| `test_contrat_api.py` | Statuts et codes d'erreur des routes visage, avec un faux modèle | Ibra Le Jorgo | 26/12/2026 |
 | `test_analyse_non_bloquante.py` | L'API répond pendant une analyse | Ibra Le Jorgo | 26/12/2026 |
 | `test_config.py` | Secrets obligatoires, démarrage refusé sinon | Ibra Le Jorgo | 26/12/2026 |
 | `test_security.py` | Hachage et vérification des tokens | Ibra Le Jorgo | 26/12/2026 |
-| `test_extraction.py` | `/face/extract` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
+| `test_moteur_visage.py` | Vrais modèles : variations d'une photo, photos refusées | Ibra Le Jorgo | 27/12/2026 |
+| `test_modeles.py` | Modèle absent ou modifié : démarrage refusé | Ibra Le Jorgo | 27/12/2026 |
 | `test_tokenization.py` | `/face/tokenize` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
 | `test_matching.py` | `/face/match`, dont le défaut connu E-001 | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
 | `test_health.py` | `/` et `/health` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
@@ -52,6 +54,7 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 
 ## Historique
 - **26/12/2026** : suite réparée (E-002), tests rapides séparés, défaut E-001 documenté.
+- **27/12/2026** : YuNet et SFace. `test_extraction.py` retiré avec sa route ; ses cas étaient déjà dans `test_contrat_api.py` et `test_tokenization.py`.
 
 ## Décisions
 - Un test sans marqueur `modele` qui touche au modèle échoue : les tests rapides le restent.

@@ -16,13 +16,7 @@ python-multipart==0.0.37
 # ============================================
 # RECONNAISSANCE FACIALE (IA)
 # ============================================
-# InsightFace : Librairie de reconnaissance faciale (modèles ML pré-entraînés)
-insightface==0.7.3
-
-# ONNX Runtime : Moteur d'exécution pour les modèles ONNX utilisés par InsightFace
-onnxruntime==1.18.1
-
-# OpenCV : Traitement d'images (lecture, décodage, transformation)
+# OpenCV : Lecture des images, et exécution des modèles de visage YuNet et SFace (Apache-2.0)
 opencv-python==4.8.1.78
 
 # Pillow : Lecture du format et des dimensions sans ouvrir l'image (T-11)
