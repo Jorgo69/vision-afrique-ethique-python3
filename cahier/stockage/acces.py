@@ -5,6 +5,10 @@ Crée les cahiers et vérifie qui a le droit de les ouvrir (F-07, D-040).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:19
 @ Description: Clé d'accès, code de secours, suppression
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 11:04
 """
 import datetime as dt
 import hashlib
@@ -125,6 +129,23 @@ def recuperer(connexion: Connection, cahier_id: str, code: str) -> str:
     if not hmac.compare_digest(attendu or "", _condensat(_normaliser(code))):
         raise AccesRefuse
     return changer_cle(connexion, cahier_id)
+
+
+def retrouver(connexion: Connection, code: str) -> tuple[str, str]:
+    """
+    Retrouve un cahier avec le seul code de secours : son identifiant est trop long pour un papier.
+
+    Chercher par le condensat ne révèle rien : le code est tiré au hasard, sur 100 bits.
+
+    @returns l'identifiant du cahier et sa nouvelle clé
+    @throws AccesRefuse si aucun cahier n'a ce code
+    """
+    cahier_id = connexion.execute(
+        select(acces.c.cahier_id).where(acces.c.secours == _condensat(_normaliser(code)))
+    ).scalar_one_or_none()
+    if cahier_id is None:
+        raise AccesRefuse
+    return cahier_id, changer_cle(connexion, cahier_id)
 
 
 def supprimer(connexion: Connection, cahier_id: str) -> None:

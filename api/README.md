@@ -14,6 +14,7 @@
 | Élément | Rôle | Auteur | Date |
 |---|---|---|---|
 | `description.py` | Texte affiché en tête de la documentation | Ibra Le Jorgo | 26/12/2026 |
+| `application.py` | Sert la page du cahier avec ses protections | Ibra Le Jorgo | 27/12/2026 |
 | `dependances.py` | Vérifications communes aux routes : place dans la file, clé du cahier, débit | Ibra Le Jorgo | 26/12/2026 |
 | `modeles_cahier.py` | Entrées et sorties : ouverture d'un cahier | Ibra Le Jorgo | 27/12/2026 |
 | `modeles_page.py` | Entrées et sorties : pages, écritures, dettes | Ibra Le Jorgo | 27/12/2026 |

@@ -360,6 +360,8 @@ Le système propose, le commerçant décide : rien n'entre dans les comptes sans
 
 ### Ouvrir
 
+Une page prête à l'emploi pour téléphone est servie sous `/application/`.
+
 `POST /cahiers` répond `id`, `cle` et `code_secours`. **Ils ne sont montrés qu'une fois.** L'application garde la clé ; le commerçant note le code sur papier.
 
 | Route | Rôle |
@@ -368,6 +370,7 @@ Le système propose, le commerçant décide : rien n'entre dans les comptes sans
 | `POST /cahiers/{id}/cle` | Change la clé |
 | `POST /cahiers/{id}/secours` | Donne un nouveau code de secours |
 | `POST /cahiers/{id}/recuperation` | Téléphone perdu : le code de secours donne une nouvelle clé |
+| `POST /cahiers/recuperation` | Même chose avec le code seul : répond aussi `id`. C'est ce que fait la page du cahier |
 | `DELETE /cahiers/{id}` | Efface tout le cahier, sans retour possible |
 
 ### En-têtes

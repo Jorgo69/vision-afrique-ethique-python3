@@ -39,6 +39,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | N° | Branche | Contenu | Terminé quand | Statut |
 |---|---|---|---|---|
 | T-14 | `feat/preuve-de-vie` | Module 3 : ordres de mouvement au hasard, photos vérifiées, mesure sur de vraies attaques (D-050) | Barres de D-051 tenues, et ce qui n'est pas arrêté est écrit | Code terminé, mesure en attente de volontaires (D-054) |
+| T-15 | `feat/page-cahier` | Page du cahier pour téléphone, servie par l'API (D-061) | Parcours complet dans un navigateur, coupure sans doublon | Fait |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -91,3 +92,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **27/12/2026** : plan de T-04 et de la fin de T-06 dans `aidd_docs/tasks/2026_12/2026_12_27_cahier-lecture/`.
 - **27/12/2026** : T-04, code terminé. Une photo devient une page à confirmer (D-059). **Il manque la mesure** sur 20 à 30 vraies photos (T-02), qui peut faire changer de moteur.
 - **27/12/2026** : T-06 terminée. Même fichier refusé, même page signalée (D-060). Chaque scénario F-01 à F-08 a son test. 67 erreurs volontaires pour T-04 et T-06 : 63 repérées, puis toutes après ajout de 4 contrôles. 794 tests et 96 requêtes hurl verts, aussi dans Docker.
+- **27/12/2026** : T-15 terminée. Page du cahier sous `/application/`, et un cahier se retrouve avec son seul code de secours (D-061). Parcours complet dans Chromium, coupure de réseau comprise. 22 nouveaux tests, 10 erreurs volontaires sur 10 repérées. Suite complète : 816 tests et 103 requêtes hurl verts. **Pas encore essayée** par de vrais commerçants.

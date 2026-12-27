@@ -7,7 +7,7 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:52
+@ Modified time: Dimanche 27 Décembre 2026 11:04
 """
 import re
 from collections.abc import AsyncIterator
@@ -20,6 +20,7 @@ from fastapi.openapi.utils import get_openapi
 from limits import RateLimitItemPerHour, RateLimitItemPerMinute
 
 # Import du routeur et du texte de présentation
+from api.application import ADRESSE, PageDuCahier, est_la_page
 from api.description import DESCRIPTION
 from api.endpoints import appareil, cahiers, face, pages, parcours, photos, vivant
 from api.erreurs_cahier import brancher
@@ -193,7 +194,10 @@ app.add_middleware(
 )
 
 par_appelant = Debit(RateLimitItemPerMinute(settings.DEBIT_PAR_MINUTE))
-app.add_middleware(LimiteDebit, debit=par_appelant, cle=cle_appelant)
+# Les fichiers de la page ne comptent que pour l'adresse : un Wi-Fi partagé la bloquerait en quelques ouvertures
+app.add_middleware(
+    LimiteDebit, debit=par_appelant, cle=lambda scope: None if est_la_page(scope) else cle_appelant(scope)
+)
 
 # Avant le débit de l'appelant : un numéro doit être vérifié pour compter à sa place
 app.add_middleware(ControleAppareil)
@@ -218,6 +222,7 @@ app.include_router(cahiers.router)
 app.include_router(pages.router)
 app.include_router(photos.router)
 app.include_router(parcours.router)
+app.mount(ADRESSE, PageDuCahier(), name="application")
 brancher(app)
 app.add_exception_handler(RequestValidationError, saisie_refusee)
 

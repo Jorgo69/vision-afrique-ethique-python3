@@ -8,7 +8,7 @@ Tables du cahier. Les règles que la base impose elle-même sont dans migrations
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:52
+@ Modified time: Dimanche 27 Décembre 2026 11:04
 """
 from sqlalchemy import Column, ForeignKey, Integer, MetaData, String, Table, Text
 
@@ -39,7 +39,7 @@ acces = Table(
     metadonnees,
     Column("cahier_id", String, ForeignKey("cahiers.id", ondelete="CASCADE"), primary_key=True),
     Column("cle", String, nullable=False),
-    Column("secours", String, nullable=False),
+    Column("secours", String, nullable=False, index=True),
 )
 
 # Réponses déjà données, pour répondre pareil à une demande renvoyée après une coupure

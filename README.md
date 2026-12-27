@@ -13,7 +13,7 @@
 ## 🚧 État du projet
 
 Projet en reconstruction, **pas prêt pour la production**. Trois modules sont prévus :
-1. **Cahier vers données** : photographier un cahier de ventes et obtenir des lignes vérifiables ([logique métier](./docs/metier/cahier.md)). La saisie à la main, la validation, les dettes et l'export fonctionnent ([mode d'emploi](./docs/api/API.md#cahier)). La lecture de la photo fonctionne, mais n'a été essayée que sur des pages artificielles : chaque somme lue est à confirmer.
+1. **Cahier vers données** : photographier un cahier de ventes et obtenir des lignes vérifiables ([logique métier](./docs/metier/cahier.md)). La saisie à la main, la validation, les dettes et l'export fonctionnent ([mode d'emploi](./docs/api/API.md#cahier)), depuis un téléphone aussi : [page du cahier](./client/cahier/README.md). La lecture de la photo fonctionne, mais n'a été essayée que sur des pages artificielles : chaque somme lue est à confirmer.
 2. **Visage** : l'API décrite ci-dessous. Elle reconnaît une personne sur deux photos différentes.
 3. **Preuve de vie** : quatre photos, la tête tournée dans un ordre tiré au hasard. Fonctionne ; reste à mesurer avec de vraies personnes et de vraies attaques. À essayer avec sa caméra : [page de capture](./client/preuve-de-vie/README.md).
 
@@ -69,6 +69,8 @@ uvicorn app:app --reload --no-proxy-headers --no-access-log
 ```
 
 🎉 **L'API tourne maintenant sur http://localhost:8000**
+
+📒 **Page du cahier** : http://localhost:8000/application/
 
 📖 **Documentation interactive** : http://localhost:8000/docs
 

@@ -8,7 +8,7 @@
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:52
+@ Modified time: Dimanche 27 Décembre 2026 11:04
 """
 from dataclasses import dataclass
 from enum import StrEnum
@@ -77,6 +77,7 @@ class Evenement:
 _CAHIER = "/cahiers/{cahier_id}"
 ROUTES: dict[tuple[str, str], EtapeApi] = {
     ("POST", "/cahiers"): EtapeApi.CAHIER_CREE,
+    ("POST", "/cahiers/recuperation"): EtapeApi.CAHIER_RECUPERE,
     ("POST", f"{_CAHIER}/recuperation"): EtapeApi.CAHIER_RECUPERE,
     ("POST", f"{_CAHIER}/pages"): EtapeApi.PAGE_SAISIE,
     ("POST", f"{_CAHIER}/photos"): EtapeApi.PHOTO_LUE,

@@ -5,13 +5,17 @@ Routes d'accès à un cahier : créer, changer la clé, récupérer, supprimer.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:19
 @ Description: POST /cahiers et la suite (T-05)
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 11:04
 """
 from fastapi import APIRouter, Depends, Response
 from limits import RateLimitItemPerHour
 
 from api.dependances import limiter
 from api.ecriture_cahier import CahierId, Cle
-from api.modeles_cahier import CahierCree, NouveauSecours, NouvelleCle, Recuperation
+from api.modeles_cahier import CahierCree, CahierRetrouve, NouveauSecours, NouvelleCle, Recuperation
 from cahier.stockage import acces
 from cahier.stockage.base import ecrire
 from services.debit import Debit
@@ -44,6 +48,21 @@ def creer() -> CahierCree:
     with ecrire() as connexion:
         ouverture = acces.creer(connexion)
     return CahierCree(id=ouverture.cahier_id, cle=ouverture.cle, code_secours=ouverture.secours)
+
+
+@router.post(
+    "/recuperation", response_model=CahierRetrouve, summary="Retrouve un cahier avec le seul code de secours",
+    dependencies=[Depends(limiter(RECUPERATIONS))],
+)
+def retrouver(demande: Recuperation) -> CahierRetrouve:
+    """
+    Pour un nouveau téléphone, quand il ne reste que le papier.
+
+    Donne l'identifiant du cahier et une nouvelle clé, et bloque l'ancienne. 10 essais par heure.
+    """
+    with ecrire() as connexion:
+        cahier_id, cle = acces.retrouver(connexion, demande.code_secours)
+        return CahierRetrouve(id=cahier_id, cle=cle)
 
 
 @router.post("/{cahier_id}/cle", response_model=NouvelleCle, summary="Change la clé d'accès")

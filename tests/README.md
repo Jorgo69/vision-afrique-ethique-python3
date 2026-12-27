@@ -55,6 +55,8 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 | `test_photo_cahier.py` | Photo : lecture, renvoi, doublon, refus | Ibra Le Jorgo | 27/12/2026 |
 | `outils_cahier.py` | Cahier utilisé comme par une application | Ibra Le Jorgo | 27/12/2026 |
 | `test_parcours.py` | Suivi : accord, vie privée, effacement, rapport | Ibra Le Jorgo | 27/12/2026 |
+| `test_application.py` | Page du cahier : protections, limites, rien hors du dossier | Ibra Le Jorgo | 27/12/2026 |
+| `navigateur/` | Parcours complet dans Chromium | Ibra Le Jorgo | 27/12/2026 |
 | `test_limites_appareil.py` | Limites par appareil et par adresse | Ibra Le Jorgo | 26/12/2026 |
 | `pieges.py` | Fabrique les fichiers piégés | Ibra Le Jorgo | 26/12/2026 |
 | `cahier/` | Tests du module cahier | Ibra Le Jorgo | 26/12/2026 |

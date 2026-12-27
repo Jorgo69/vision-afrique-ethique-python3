@@ -19,6 +19,7 @@
 | `versions/0003_pages.py` | Pages en attente | Ibra Le Jorgo | 27/12/2026 |
 | `versions/0004_parcours.py` | Étapes du parcours | Ibra Le Jorgo | 27/12/2026 |
 | `versions/0005_photos.py` | Photos reçues et texte lu | Ibra Le Jorgo | 27/12/2026 |
+| `versions/0006_secours.py` | Recherche d'un cahier par son code de secours | Ibra Le Jorgo | 27/12/2026 |
 
 **Règle** : ne jamais modifier une version déjà utilisée, en ajouter une.
 
