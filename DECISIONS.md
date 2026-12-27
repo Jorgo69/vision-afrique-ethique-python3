@@ -411,7 +411,7 @@
 
 ## D-050 : Preuve de vie par mouvement de la tête
 - **Date** : 27/12/2026
-- **Statut** : Proposée, à valider avec le plan de T-14
+- **Statut** : Acceptée le 27/12/2026, avec le plan de T-14. Détaillée par D-052
 - **Quoi** : l'API donne 4 ordres au hasard (face, gauche, droite). L'application envoie une photo par ordre. Elles doivent suivre les ordres et montrer la même personne.
 - **Pourquoi** : une photo plate qu'on incline ne tourne pas comme une tête. Aucun nouveau modèle, donc aucune licence douteuse.
 - **Écarté pour l'instant** : MiniFASNet, qui repère papier et écran. Code libre, mais origine des photos d'entraînement inconnue. À reprendre en phase 3 si la mesure le justifie.
@@ -419,7 +419,18 @@
 
 ## D-051 : Barres de la preuve de vie
 - **Date** : 27/12/2026
-- **Statut** : Proposée, à valider avant la mesure de T-14
+- **Statut** : Acceptée le 27/12/2026
 - **Quoi** : 0 photo imprimée et 0 photo sur écran acceptées sur 60 essais chacune. Vraie personne refusée 10 fois sur 100 au plus.
 - **À savoir** : 0 sur 60 prouve seulement que le taux est sous 6 % environ. Les laboratoires font 150 essais par type.
 - **Vidéo sur écran** : mesurée et publiée, sans barre.
+
+## D-052 : Défi à usage unique et sens de la tête
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (prévue par le plan de T-14)
+- **Défi** : 4 ordres, le premier de face, jamais deux fois de suite le même, et **toujours les deux côtés**. Ce dernier point manquait au plan : avec « face, gauche, face, gauche », deux photos suffisaient. Il reste 6 suites possibles.
+- **Signature** : clé au hasard tirée à chaque démarrage, et non `VISION_SECRET_PART1` comme prévu. La liste des défis utilisés est en mémoire : après un redémarrage, un défi déjà utilisé aurait pu resservir. Un défi en cours au moment d'un redémarrage est donc à redemander.
+- **Une seule API à la fois**, comme pour les compteurs de débit. Avec plusieurs, il faudra une clé et une liste communes.
+- **Liste pleine** : 100 000 défis en 90 secondes, puis refus. En oublier un permettrait de le rejouer.
+- **Sens** : écart du nez par rapport à l'axe yeux-bouche, en largeurs d'yeux. De face jusqu'à 0,13, tourné à partir de 0,30, refusé entre les deux. Gauche et droite sont celles de la personne.
+- **Mesure** : réglé sur 300 personnes de LFW, vérifié sur 300 autres. 0,81 % des photos plates inclinées sont lues comme tournées. 1 photo sur 206 trompe des deux côtés (marge 0,09 à 2,7 %) : le défi seul ne suffit pas toujours.
+- **Non mesuré** : LFW ne donne pas l'angle des têtes. Le taux de vraies têtes tournées bien lues viendra des essais avec des volontaires.

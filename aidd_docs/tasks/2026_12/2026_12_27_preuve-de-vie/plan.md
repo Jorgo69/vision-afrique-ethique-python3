@@ -1,6 +1,6 @@
 ---
 objective: "L'API refuse la photo d'une photo, imprimée ou sur un écran, avec un taux d'erreur mesuré sur de vraies attaques, et dit clairement ce qu'elle n'arrête pas."
-status: pending
+status: in-progress
 ---
 
 # Plan: T-14 Preuve de vie

@@ -8,7 +8,7 @@ Chaque erreur a un code unique et un message clair.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:28
+@ Modified time: Dimanche 27 Décembre 2026 09:56
 """
 
 from enum import Enum
@@ -31,6 +31,11 @@ class ErrorCode(str, Enum):
 
     # Erreurs de token (400)
     INVALID_TOKEN = "INVALID_TOKEN"
+
+    # Preuve de vie (400)
+    INVALID_CHALLENGE = "INVALID_CHALLENGE"
+    CHALLENGE_EXPIRED = "CHALLENGE_EXPIRED"
+    CHALLENGE_ALREADY_USED = "CHALLENGE_ALREADY_USED"
 
     # Erreurs serveur (500)
     MODEL_NOT_LOADED = "MODEL_NOT_LOADED"
@@ -131,6 +136,21 @@ ERROR_MESSAGES = {
     ErrorCode.INVALID_TOKEN: {
         "message": "Token invalide",
         "details": "Ce token est abîmé, ou a été créé avec une ancienne clé. Vérifiez qu'il est copié en entier, sinon recréez-le avec POST /face/tokenize."
+    },
+
+    ErrorCode.INVALID_CHALLENGE: {
+        "message": "Défi invalide",
+        "details": "Demandez un nouveau défi avec POST /face/defis, et renvoyez-le sans le modifier."
+    },
+
+    ErrorCode.CHALLENGE_EXPIRED: {
+        "message": "Défi expiré",
+        "details": "Un défi vaut 90 secondes. Demandez-en un nouveau avec POST /face/defis et reprenez les photos."
+    },
+
+    ErrorCode.CHALLENGE_ALREADY_USED: {
+        "message": "Défi déjà utilisé",
+        "details": "Un défi sert une seule fois, même après un échec. Demandez-en un nouveau avec POST /face/defis."
     },
 
     ErrorCode.MODEL_NOT_LOADED: {
