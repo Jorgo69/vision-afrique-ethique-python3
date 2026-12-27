@@ -14,8 +14,9 @@
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
 | `face.py` | `/face/tokenize`, `/face/match` | Ibra Le Jorgo | 11/2025, modifié le 27/12/2026 |
+| `vivant.py` | `/face/defis`, `/face/enregistrer`, `/face/verifier` | Ibra Le Jorgo | 27/12/2026 |
 | `appareil.py` | `/appareils` | Ibra Le Jorgo | 26/12/2026 |
 
-**Historique** : 26/12/2026, typage strict, cause d'origine conservée dans chaque erreur. Erreurs d'analyse regroupées dans `analyser_image` (T-07). Numéro d'appareil (T-12). 27/12/2026, `/face/extract`, âge et genre retirés (T-13).
+**Historique** : 26/12/2026, typage strict, cause d'origine conservée dans chaque erreur. Erreurs d'analyse regroupées dans `analyser_image` (T-07). Numéro d'appareil (T-12). 27/12/2026, `/face/extract`, âge et genre retirés (T-13). Routes avec preuve de vie (T-14).
 
 **Décisions** : D-005, D-032, D-038 et D-043 dans `DECISIONS.md`.

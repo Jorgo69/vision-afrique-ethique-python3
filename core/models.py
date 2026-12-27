@@ -7,9 +7,10 @@ Schémas Pydantic pour la validation et documentation des données.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:28
+@ Modified time: Dimanche 27 Décembre 2026 09:58
 """
 
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -47,6 +48,25 @@ class TokenizeResponse(BaseModel):
             "token": "v1.sface-2021dec.3f9a1c07.Qm9uam91ciBsZXMgY3VyaWV1eA..."
         }
     }
+    )
+
+
+class ChallengeResponse(BaseModel):
+    """
+    Réponse de l'endpoint /face/defis
+    """
+    challenge: str = Field(
+        ...,
+        description="Défi signé, à renvoyer tel quel avec les photos. Sert une seule fois"
+    )
+    moves: list[Literal["face", "gauche", "droite"]] = Field(
+        ...,
+        description="Sens de la tête pour chaque photo, dans l'ordre. Gauche et droite de la personne",
+        examples=[["face", "droite", "gauche", "face"]]
+    )
+    expires_in: int = Field(
+        ...,
+        description="Secondes pour envoyer les photos"
     )
 
 

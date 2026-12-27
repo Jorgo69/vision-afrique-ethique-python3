@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<!--
+  @ Author: Ibra Le Jorgo
+  @ Email: ibralejorgo@gmail.com
+  @ Create Time: Dimanche 27 Décembre 2026 10:05
+  @ Description: Page de capture de la preuve de vie : caméra, mouvements à suivre, résultat (T-14)
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preuve de vie</title>
+<style>
+  :root { --fond:#faf8f4; --texte:#1d2320; --doux:#5c665f; --trait:#d8d4ca; --vert:#0b6b43; --rouge:#a8321f; --carte:#fff }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond:#141715; --texte:#eceee9; --doux:#a3aca5; --trait:#353b37; --vert:#4fc78d; --rouge:#f08a76; --carte:#1d211e }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; padding:20px 16px 48px; background:var(--fond); color:var(--texte); font:17px/1.5 system-ui,sans-serif }
+  main { max-width:520px; margin:auto }
+  h1 { font-size:24px; margin:0 0 12px }
+  #cadre { position:relative; aspect-ratio:3/4; max-height:62vh; margin:auto; background:#000; border-radius:16px; overflow:hidden }
+  /* Miroir à l'écran seulement : la photo envoyée, elle, n'est jamais inversée */
+  video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1) }
+  #ovale { position:absolute; inset:12% 18% 18%; border:4px solid #fff9; border-radius:50%; pointer-events:none }
+  #ovale.stable { border-color:#4fc78d }
+  #fleche { position:absolute; top:42%; font-size:72px; line-height:1; color:#fff; text-shadow:0 2px 12px #000; display:none }
+  #fleche.gauche { display:block; left:8px } #fleche.droite { display:block; right:8px }
+  #consigne { font-size:24px; font-weight:650; text-align:center; margin:14px 0 4px; min-height:36px; text-wrap:balance }
+  #etape { text-align:center; color:var(--doux); min-height:26px }
+  progress { width:100%; height:8px; accent-color:var(--vert) }
+  button { font:inherit; font-weight:600; padding:12px 18px; border-radius:10px; border:1px solid var(--vert); background:var(--vert); color:var(--fond); cursor:pointer }
+  button.second { background:none; color:var(--texte); border-color:var(--trait) }
+  button:disabled { opacity:.45; cursor:default }
+  :focus-visible { outline:3px solid var(--vert); outline-offset:2px }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 }
+  #resultat { padding:14px 16px; border-radius:10px; border:2px solid var(--trait); background:var(--carte); white-space:pre-line }
+  #resultat:empty { display:none } #resultat.oui { border-color:var(--vert) } #resultat.non { border-color:var(--rouge) }
+  details { margin-top:28px; border-top:1px solid var(--trait); padding-top:14px } summary { cursor:pointer; font-weight:600 }
+  label { display:block; margin:12px 0 } select,input[type=text] { font:inherit; padding:8px; border-radius:8px; border:1px solid var(--trait); background:var(--carte); color:inherit; width:100% }
+  small { color:var(--doux) }
+</style>
+</head>
+<body>
+<main>
+  <h1>Preuve de vie</h1>
+  <div id="cadre"><video id="video" autoplay playsinline muted></video><div id="ovale"></div><div id="fleche"></div></div>
+  <p id="consigne" role="status" aria-live="assertive">Placez votre visage dans l'ovale</p>
+  <p id="etape">Quatre photos, environ 15 secondes. Un bip signale chaque photo.</p>
+  <progress id="avance" max="4" value="0" aria-label="Photos prises"></progress>
+  <div class="actions">
+    <button id="enregistrer">M'enregistrer</button>
+    <button id="verifier" class="second" disabled>Vérifier que c'est moi</button>
+    <button id="arreter" class="second" disabled>Recommencer</button>
+  </div>
+  <div id="resultat" role="status"></div>
+
+  <details>
+    <summary>Garder les photos pour mesurer les erreurs</summary>
+    <label><input type="checkbox" id="accord"> J'accepte que mes photos soient gardées sur ce PC, pour mesurer les erreurs du système. Je peux les faire effacer quand je veux.</label>
+    <label>Code de la personne, jamais son nom <input type="text" id="personne" value="p01" pattern="p[0-9]{2}" maxlength="3"></label>
+    <label>Devant la caméra
+      <select id="type">
+        <option value="vraie">La personne elle-même</option>
+        <option value="papier">Sa photo imprimée</option>
+        <option value="ecran">Sa photo sur un écran</option>
+        <option value="video">Une vidéo d'elle sur un écran</option>
+      </select></label>
+    <small id="compte"></small>
+  </details>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const video = $("video");
+const CONSIGNES = {
+  face: "Regardez l'écran, bien en face",
+  gauche: "Tournez la tête vers votre GAUCHE",
+  droite: "Tournez la tête vers votre DROITE",
+};
+const CONSEILS = {
+  face: "Regardez l'écran bien en face, la tête droite.",
+  gauche: "Tournez plus nettement la tête vers votre gauche, à mi-chemin de l'épaule.",
+  droite: "Tournez plus nettement la tête vers votre droite, à mi-chemin de l'épaule.",
+};
+// Une photo part quand l'image ne bouge plus pendant ce temps, en millisecondes
+const CALME = 500;
+// Temps laissé pour réagir à la consigne, puis limite au-delà de laquelle on photographie quand même
+const REACTION = 1200, LIMITE = 9000;
+// Différence moyenne entre deux images, sur 255, en dessous de laquelle on ne bouge plus
+const BOUGE = 6;
+let token = null, appareil = null, essai = 0, son = null;
+
+/** Affiche un résultat : oui, non, ou neutre. */
+function montrer(texte, etat = "") { $("resultat").textContent = texte; $("resultat").className = etat; }
+
+/** Attend la prochaine image de la caméra. */
+const image = () => new Promise(suite => setTimeout(suite, 80));
+
+/** Ouvre la caméra avant, et explique quoi faire si c'est refusé. */
+async function ouvrir() {
+  if (video.srcObject) return;
+  if (!navigator.mediaDevices) throw new Error("La caméra ne marche que sur http://localhost ou en HTTPS.");
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+  } catch (e) {
+    throw new Error(e.name === "NotAllowedError"
+      ? "Caméra refusée. Autorisez-la dans la barre d'adresse du navigateur, puis recommencez."
+      : "Caméra introuvable ou déjà utilisée par une autre application. Fermez-la, puis recommencez.");
+  }
+  await video.play();
+}
+
+/** Émet un bip court : une personne tournée ne voit pas bien l'écran. */
+function bip() {
+  son ??= new AudioContext();
+  const note = son.createOscillator(), volume = son.createGain();
+  volume.gain.value = 0.15; note.frequency.value = 880;
+  note.connect(volume).connect(son.destination);
+  note.start(); note.stop(son.currentTime + 0.15);
+}
+
+/** Réduit l'image de la caméra à 32 x 24 gris, pour mesurer le mouvement. */
+const petit = Object.assign(document.createElement("canvas"), { width: 32, height: 24 });
+function apercu() {
+  const c = petit.getContext("2d", { willReadFrequently: true });
+  c.drawImage(video, 0, 0, 32, 24);
+  const p = c.getImageData(0, 0, 32, 24).data, gris = [];
+  for (let i = 0; i < p.length; i += 4) gris.push((p[i] + p[i + 1] + p[i + 2]) / 3);
+  return gris;
+}
+const ecart = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
+
+/** Attend que la personne ait bougé puis s'arrête. Pour la première photo, être immobile suffit. */
+async function attendreCalme(depart, numero) {
+  const debut = performance.now();
+  let avant = apercu(), calmeDepuis = debut, aBouge = depart === null;
+  while (performance.now() - debut < LIMITE) {
+    await image();
+    if (numero !== essai) throw null;
+    const ici = apercu(), t = performance.now();
+    if (ecart(avant, ici) > BOUGE) calmeDepuis = t;
+    if (depart && ecart(depart, ici) > BOUGE) aBouge = true;
+    avant = ici;
+    const calme = aBouge && t - calmeDepuis > CALME;
+    $("ovale").className = calme ? "stable" : "";
+    if (calme && t - debut > REACTION) return;
+  }
+}
+
+/** Prend une photo, dans le vrai sens, large de 1280 pixels au plus. */
+function photographier() {
+  const f = Math.min(1, 1280 / video.videoWidth);
+  const toile = Object.assign(document.createElement("canvas"),
+    { width: Math.round(video.videoWidth * f), height: Math.round(video.videoHeight * f) });
+  toile.getContext("2d").drawImage(video, 0, 0, toile.width, toile.height);
+  return new Promise(suite => toile.toBlob(suite, "image/jpeg", 0.92));
+}
+
+/** Appelle l'API avec le numéro de cet appareil. Une réponse d'erreur devient une exception lisible. */
+async function appeler(route, corps) {
+  appareil ??= (await (await fetch("/api/appareils", { method: "POST" })).json()).device_id;
+  const reponse = await fetch("/api" + route, { method: "POST", body: corps, headers: { "X-Device-ID": appareil } });
+  const json = await reponse.json().catch(() => ({}));
+  if (reponse.ok) return json;
+  const e = json.detail?.error;
+  if (e?.code === "WRONG_HEAD_POSITION") throw Object.assign(new Error(), { photo: e.photo });
+  throw new Error(e ? `${e.photo ? `Photo ${e.photo} : ` : ""}${e.message}.\n${e.details ?? ""}` : "Le service ne répond pas comme prévu. Réessayez.");
+}
+
+/** Garde les photos sur ce PC si la personne a coché son accord. Un essai raté compte aussi. */
+async function garder(ordres, photos) {
+  if (!$("accord").checked) return;
+  const corps = new FormData();
+  corps.append("accord", "true"); corps.append("personne", $("personne").value); corps.append("type_essai", $("type").value);
+  ordres.forEach(o => corps.append("ordres", o));
+  photos.forEach((p, i) => corps.append("photos", p, `${i + 1}.jpg`));
+  const reponse = await fetch("/essais", { method: "POST", body: corps });
+  if (!reponse.ok) throw new Error("Photos non gardées : vérifiez le code de la personne, par exemple p01.");
+  afficherCompte(await reponse.json());
+}
+function afficherCompte(c) {
+  $("compte").textContent = `Essais gardés : ${c.vraie} vraies personnes, ${c.papier} photos imprimées, ${c.ecran} photos sur écran, ${c.video} vidéos.`;
+}
+
+/** Joue un défi complet, puis enregistre ou vérifie. */
+async function jouer(route) {
+  const numero = ++essai;
+  let ordres = [];
+  montrer(""); $("avance").value = 0;
+  $("enregistrer").disabled = $("verifier").disabled = true; $("arreter").disabled = false;
+  try {
+    await ouvrir();
+    son ??= new AudioContext();
+    const { challenge, moves } = await appeler("/face/defis");
+    ordres = moves;
+    const photos = [];
+    let depart = null;
+    for (const [i, sens] of moves.entries()) {
+      $("consigne").textContent = CONSIGNES[sens];
+      $("etape").textContent = `Photo ${i + 1} sur ${moves.length}. Ne bougez plus jusqu'au bip.`;
+      // L'aperçu est en miroir : la gauche de la personne est à gauche de l'écran
+      $("fleche").className = sens; $("fleche").textContent = { gauche: "←", droite: "→" }[sens] ?? "";
+      await attendreCalme(depart, numero);
+      photos.push(await photographier()); depart = apercu();
+      if (numero !== essai) throw null;
+      bip(); $("avance").value = i + 1;
+    }
+    $("fleche").className = ""; $("consigne").textContent = "Vérification…"; $("etape").textContent = "";
+    const corps = new FormData();
+    corps.append("challenge", challenge);
+    photos.forEach((p, i) => corps.append("photos", p, `${i + 1}.jpg`));
+    if (route === "/face/verifier") corps.append("token_reference", token);
+    // Garder avant de lire la réponse : un refus doit compter dans la mesure
+    const [reponse] = await Promise.all([appeler(route, corps).catch(e => e), garder(moves, photos)]);
+    if (reponse instanceof Error) throw reponse;
+    if (numero !== essai) throw null;
+    if (reponse.token) { token = reponse.token; montrer("Preuve de vie réussie. Vous êtes enregistré jusqu'à la fermeture de cette page.", "oui"); }
+    else if (reponse.match_found) montrer("C'est bien vous.", "oui");
+    else montrer("Ce n'est pas la personne enregistrée.", "non");
+  } catch (e) {
+    // null : la personne a demandé à recommencer
+    if (e === null) return;
+    // Dire à la personne quoi refaire, plutôt que le message destiné aux développeurs
+    montrer(e.photo ? `Photo ${e.photo} : la tête n'était pas dans le bon sens.\n${CONSEILS[ordres[e.photo - 1]]} Puis recommencez.` : e.message, "non");
+  } finally {
+    if (numero === essai) terminer();
+  }
+}
+
+/** Remet la page prête pour un nouvel essai. */
+function terminer() {
+  $("consigne").textContent = "Placez votre visage dans l'ovale"; $("etape").textContent = "";
+  $("fleche").className = $("ovale").className = "";
+  $("enregistrer").disabled = false; $("verifier").disabled = !token; $("arreter").disabled = true;
+}
+
+$("enregistrer").onclick = () => jouer("/face/enregistrer");
+$("verifier").onclick = () => jouer("/face/verifier");
+$("arreter").onclick = () => { essai++; $("avance").value = 0; montrer(""); terminer(); };
+fetch("/essais").then(r => r.json()).then(afficherCompte).catch(() => {});
+ouvrir().catch(e => montrer(e.message, "non"));
+</script>
+</body>
+</html>

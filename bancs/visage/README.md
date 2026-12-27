@@ -84,12 +84,27 @@ Deux photos floues d'inconnus se ressemblent : 0,2 % des inconnus sont acceptés
 
 Première version écartée : sans lissage, une photo sombre et floue passait presque toujours, car l'arrondi des pixels et les blocs du JPEG passaient pour des détails.
 
+## Sens de la tête (D-052)
+```bash
+venv/bin/python -m bancs.visage.pose donnees-privees/lfw/lfw_funneled
+```
+Mesure du 27/12/2026 : limites choisies sur 300 personnes, vérifiées sur 300 autres. Chaque photo est aussi inclinée comme une feuille, de 30 à 60 degrés, dans 4 directions.
+
+| Limites | Vraies photos de face / entre deux / tournées | Photo plate lue comme tournée |
+|---|---|---|
+| 0,13 et 0,25, réglage | 65 / 25 / 11 % | 1,38 % |
+| **0,13 et 0,30, réglage** | 65 / 28 / 8 % | 0,61 % |
+| **0,13 et 0,30, vérification** | 69 / 26 / 6 % | **0,81 %**, 20 vues sur 2 457 |
+
+Une photo sur 206 trompe des deux côtés. LFW ne donne pas l'angle réel des têtes : impossible d'en tirer le taux de vraies têtes tournées bien lues. La base Pointing'04, qui le donne, est hébergée derrière un certificat invalide.
+
 ## Inventaire
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
 | `moteurs.py` | SFace, avec le code de l'API, et AuraFace derrière la même fonction | Ibra Le Jorgo | 26/12/2026 |
 | `mesures.py` | Ressemblances, seuil, taux et marges | Ibra Le Jorgo | 26/12/2026 |
 | `comparer.py` | Lance la mesure sur un dossier de photos | Ibra Le Jorgo | 26/12/2026 |
+| `pose.py` | Limites du sens de la tête, vraies photos et photos plates inclinées | Ibra Le Jorgo | 27/12/2026 |
 
 **Historique** : 26/12/2026, création pour T-13. AuraFace mesuré sur la moitié des personnes, car il est environ 17 fois plus lent. 27/12/2026 : le banc utilise le code de l'API, et retrouve exactement les mêmes chiffres pour SFace à 0,40.
 

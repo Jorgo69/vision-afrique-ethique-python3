@@ -8,7 +8,7 @@ Les modèles sont chargés à la première demande, pour économiser la mémoire
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:58
+@ Modified time: Dimanche 27 Décembre 2026 09:58
 """
 
 import threading
@@ -152,12 +152,27 @@ def _get_model() -> ModeleVisage:
         return MODELE
 
 
+@dataclass(frozen=True)
+class Analyse:
+    """Ce qu'une photo dit de son seul visage."""
+
+    # 128 nombres, de longueur 1 : le produit de deux empreintes donne leur ressemblance
+    empreinte: NDArray[np.float32]
+    # Points du visage, pour lire le sens de la tête
+    position: NDArray[np.float32]
+
+
 def empreinte_du_visage(contenu: bytes) -> NDArray[np.float32]:
+    """@returns l'empreinte seule. Mêmes refus que analyser_visage"""
+    return analyser_visage(contenu).empreinte
+
+
+def analyser_visage(contenu: bytes) -> Analyse:
     """
-    Calcule l'empreinte du seul visage d'une photo.
+    Trouve et décrit le seul visage d'une photo.
 
     @param contenu - fichier image déjà contrôlé
-    @returns 128 nombres, de longueur 1 : le produit de deux empreintes donne leur ressemblance
+    @returns son empreinte et la position de ses points
     @throws ImageRefusee si la photo est inutilisable, avec la raison
     @throws RuntimeError si les modèles manquent ou tombent en panne
     @throws ValueError si l'empreinte calculée n'a pas de sens
@@ -193,7 +208,7 @@ def empreinte_du_visage(contenu: bytes) -> NDArray[np.float32]:
 
     # Rien sur la personne ici : relié à une demande ou un appareil, cela la décrirait
     logger.info("Visage analysé")
-    return empreinte / longueur
+    return Analyse(empreinte / longueur, visages[0].position)
 
 
 def preload_model() -> None:

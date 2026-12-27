@@ -36,7 +36,9 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-13 | `feat/visage-reconnaissance` | Modèle libre, comparaison par ressemblance, empreinte chiffrée (D-002, D-008) | Deux photos différentes d'une même personne sont reconnues, E-001 et E-006 corrigés | Terminé |
 
 ## Modules suivants
-- **Module 3, preuve de vie** : après le module 2.
+| N° | Branche | Contenu | Terminé quand | Statut |
+|---|---|---|---|---|
+| T-14 | `feat/preuve-de-vie` | Module 3 : ordres de mouvement au hasard, photos vérifiées, mesure sur de vraies attaques (D-050) | Barres de D-051 tenues, et ce qui n'est pas arrêté est écrit | Code terminé, mesure en attente de volontaires (D-054) |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -77,3 +79,8 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **27/12/2026** : T-13 phase 1 terminée. SFace retenu avec un seuil de 0,40 (D-046) : 1,7 % de refus à tort et 1 inconnu accepté sur 4 300 environ, sur des photos publiques. Visages africains pas encore mesurés.
 - **27/12/2026** : T-13 phase 2 terminée. YuNet et SFace remplacent InsightFace. Âge, genre et `/face/extract` retirés : **rupture de l'API**. Photos à plusieurs visages, trop petites ou floues refusées (D-047, E-018). 424 tests passés et 1 échec attendu (E-001), 58 requêtes hurl, aussi dans Docker sans internet. 26 erreurs volontaires sur 26 repérées. Image de 712 Mo au lieu de 1,78 Go, 200 Mo de mémoire.
 - **27/12/2026** : T-13 terminée. L'API reconnaît une personne sur deux photos différentes : 109 sur 112 par l'API, 0 inconnu accepté sur 112. Empreintes chiffrées, changement de clé possible (D-049). E-001 et E-006 corrigés. 449 tests passés, plus aucun échec attendu, 60 requêtes hurl, aussi dans Docker sans internet. 23 erreurs volontaires sur 23 repérées. Reste à faire : mesure avec des volontaires, avis d'un juriste.
+- **27/12/2026** : plan de T-14 écrit, en attente de validation. Essai sur des photos publiques : une photo plate inclinée ne passe presque jamais pour une tête tournée, et une tête tournée reste reconnue (3 refus sur 160 paires). D-050 et D-051 ajoutées.
+- **27/12/2026** : tous les plans, présents et à venir, sont validés d'avance par Jorgo. Ordre : T-14, puis le cahier (T-05, T-06, T-04), puis le reste.
+- **27/12/2026** : T-14 phase 1 terminée. Défi signé à usage unique et lecture du sens de la tête (D-052). 44 nouveaux tests, 21 erreurs volontaires : 20 repérées, la dernière ne change rien au résultat. Photo plate lue comme tournée : 0,81 %, sous la barre de 1 %.
+- **27/12/2026** : T-14 phase 2 terminée. `/face/defis`, `/face/enregistrer` et `/face/verifier` (D-053). 22 nouveaux tests, 18 erreurs volontaires sur 18 repérées.
+- **27/12/2026** : T-14 phase 3, code terminé. Page de capture essayée dans un navigateur avec une fausse caméra, protocole et calcul des taux prêts. **Il manque la mesure** : 60 essais de vraies personnes, 60 photos imprimées, 60 photos sur écran. Mode d'emploi dans `bancs/vivant/README.md`.

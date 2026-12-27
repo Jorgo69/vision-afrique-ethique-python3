@@ -9,7 +9,7 @@ strict = true
 # Comprend les classes de configuration, dont les champs viennent de l'environnement
 plugins = ["pydantic.mypy"]
 explicit_package_bases = true
-files = ["app.py", "security.py", "core", "services", "api/dependances.py", "api/description.py", "api/endpoints", "cahier", "tests/cahier", "bancs/ocr/mesures.py", "bancs/ocr/chiffres.py", "bancs/visage", "tests/bancs"]
+files = ["app.py", "security.py", "core", "services", "api/dependances.py", "api/description.py", "api/endpoints", "cahier", "tests/cahier", "bancs/ocr/mesures.py", "bancs/ocr/chiffres.py", "bancs/visage", "bancs/vivant", "tests/bancs"]
 # Anciennes copies conservées telles quelles
 exclude = ' copy\.py$'
 

@@ -15,6 +15,7 @@
 |---|---|---|---|
 | `ocr/` | Comparer les OCR libres sur des pages de cahier (T-02) | Ibra Le Jorgo | 26/12/2026 |
 | `visage/` | Comparer les modèles libres de reconnaissance (T-13) | Ibra Le Jorgo | 26/12/2026 |
+| `vivant/` | Mesurer la preuve de vie sur de vraies personnes et de vraies attaques (T-14) | Ibra Le Jorgo | 27/12/2026 |
 
 **Historique** : 26/12/2026, création pour T-02, puis ajout de `visage/` pour T-13.
 
