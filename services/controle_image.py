@@ -5,6 +5,10 @@ Contrôle une image sans l'ouvrir (E-011, E-014).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 21:37
 @ Description: Vrai format, dimensions, nombre de passes et de blocs, lus sans décoder les pixels
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 09:58
 """
 import io
 import re
@@ -34,10 +38,14 @@ _FIN_JPEG, _PASSE_JPEG, _SANS_LONGUEUR = 0xD9, 0xDA, (0x01, 0xD8)
 class ImageRefusee(ValueError):
     """Image refusée par le contrôle, avec le code d'erreur à renvoyer."""
 
-    def __init__(self, code: ErrorCode) -> None:
-        """@param code - raison du refus"""
+    def __init__(self, code: ErrorCode, photo: int | None = None) -> None:
+        """
+        @param code - raison du refus
+        @param photo - numéro de la photo, à partir de 1, quand il y en a plusieurs
+        """
         super().__init__(code.value)
         self.code = code
+        self.photo = photo
 
 
 def controler_image(contenu: bytes) -> None:

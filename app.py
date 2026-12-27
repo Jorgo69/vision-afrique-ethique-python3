@@ -7,7 +7,7 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:58
+@ Modified time: Dimanche 27 Décembre 2026 09:58
 """
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -19,7 +19,7 @@ from limits import RateLimitItemPerHour, RateLimitItemPerMinute
 
 # Import du routeur et du texte de présentation
 from api.description import DESCRIPTION
-from api.endpoints import appareil, face
+from api.endpoints import appareil, face, vivant
 
 # Import de la configuration et du logger
 from core.config import settings
@@ -109,6 +109,11 @@ class FaceAuthAPI(FastAPI):
                                     "type": "string",
                                     "example": "Assurez-vous que le visage est visible...",
                                     "description": "Détails et recommandations"
+                                },
+                                "photo": {
+                                    "type": "integer",
+                                    "example": 2,
+                                    "description": "Numéro de la photo en cause, avec une preuve de vie seulement"
                                 }
                             },
                             "required": ["code", "message"]
@@ -150,6 +155,10 @@ app = FaceAuthAPI(
         {
             "name": "Visage",
             "description": "Création d'un token à partir d'une photo, et vérification"
+        },
+        {
+            "name": "Preuve de vie",
+            "description": "Les mêmes services, avec quatre photos qui suivent des mouvements tirés au hasard"
         }
     ]
 )
@@ -180,6 +189,7 @@ app.add_middleware(Suivi)
 
 # Inclusion des routes
 app.include_router(face.router)
+app.include_router(vivant.router)
 app.include_router(appareil.router)
 
 

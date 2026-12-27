@@ -434,3 +434,12 @@
 - **Sens** : écart du nez par rapport à l'axe yeux-bouche, en largeurs d'yeux. De face jusqu'à 0,13, tourné à partir de 0,30, refusé entre les deux. Gauche et droite sont celles de la personne.
 - **Mesure** : réglé sur 300 personnes de LFW, vérifié sur 300 autres. 0,81 % des photos plates inclinées sont lues comme tournées. 1 photo sur 206 trompe des deux côtés (marge 0,09 à 2,7 %) : le défi seul ne suffit pas toujours.
 - **Non mesuré** : LFW ne donne pas l'angle des têtes. Le taux de vraies têtes tournées bien lues viendra des essais avec des volontaires.
+
+## D-053 : Routes avec preuve de vie
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (prévue par le plan de T-14)
+- **Quoi** : `/face/defis`, `/face/enregistrer`, `/face/verifier`. `/face/tokenize` et `/face/match` ne changent pas, et les tokens sont les mêmes.
+- **Même personne** : les 4 photos sont comparées deux à deux, puis chacune au token. Comparer seulement la photo de face laisserait un complice faire les mouvements.
+- **Quand le défi est usé** : après le contrôle des fichiers et du token, qui n'apprennent rien sur le visage, et avant l'analyse. Chaque essai sur le visage coûte donc un défi.
+- **Essai avec les vrais modèles** : 12 personnes de LFW, 36 bonnes personnes sur 36 acceptées, 0 autre sur 36, 0 complice sur 36. Photos choisies de face et bien tournées : ce n'est pas un taux de refus réel.
+- **Tests du dépôt** : le parcours réussi utilise un modèle simulé. Aucune photo de personne réelle n'est déformée pour fabriquer une tête tournée.

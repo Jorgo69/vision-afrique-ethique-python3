@@ -8,8 +8,11 @@ Gestion d'erreurs améliorée avec codes standardisés.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:28
+@ Modified time: Dimanche 27 Décembre 2026 09:58
 """
+
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -40,9 +43,13 @@ router = APIRouter(
 # FONCTION UTILITAIRE : Validation d'Image
 # ============================================
 
-async def validate_image(image: UploadFile) -> bytes:
+async def validate_image(image: UploadFile, numero: int | None = None) -> bytes:
     """
     Valide une image uploadée.
+
+    Args:
+        image: Fichier envoyé par l'appelant
+        numero: Numéro de la photo, à partir de 1, quand la demande en contient plusieurs
 
     Returns:
         bytes: Les bytes de l'image si valide
@@ -55,7 +62,7 @@ async def validate_image(image: UploadFile) -> bytes:
     if len(image_bytes) > MAX_IMAGE_SIZE:
         raise HTTPException(
             status_code=400,
-            detail=get_error_response(ErrorCode.IMAGE_TOO_LARGE)
+            detail=get_error_response(ErrorCode.IMAGE_TOO_LARGE, numero)
         )
 
     try:
@@ -66,7 +73,7 @@ async def validate_image(image: UploadFile) -> bytes:
         illisible = e.code is ErrorCode.IMAGE_CORRUPTED
         mauvais_type = illisible and image.content_type not in ALLOWED_CONTENT_TYPES
         code = ErrorCode.INVALID_IMAGE_FORMAT if mauvais_type else e.code
-        raise HTTPException(status_code=400, detail=get_error_response(code)) from e
+        raise HTTPException(status_code=400, detail=get_error_response(code, numero)) from e
 
     return image_bytes
 
@@ -75,27 +82,20 @@ async def validate_image(image: UploadFile) -> bytes:
 # FONCTION UTILITAIRE : Analyse commune aux routes
 # ============================================
 
-async def analyser_image(image: UploadFile) -> NDArray[np.float32]:
+@contextmanager
+def traduire_erreurs() -> Iterator[None]:
     """
-    Valide puis analyse une image, avec les mêmes codes d'erreur pour toutes les routes.
-
-    Args:
-        image: Fichier envoyé par l'appelant
-
-    Returns:
-        NDArray: L'empreinte du visage, à ne jamais renvoyer à l'appelant
+    Donne les mêmes codes d'erreur à toutes les routes qui analysent des photos.
 
     Raises:
-        HTTPException: Si la photo est refusée ou si l'analyse échoue
+        HTTPException: 400 si une photo est refusée, 500 si l'analyse échoue
     """
-    image_bytes = await validate_image(image)
-
     try:
-        return await hors_boucle(empreinte_du_visage, image_bytes)
+        yield
 
     except ImageRefusee as e:
         # Photo inutilisable : le code dit pourquoi, et son message quoi faire
-        raise HTTPException(status_code=400, detail=get_error_response(e.code)) from e
+        raise HTTPException(status_code=400, detail=get_error_response(e.code, e.photo)) from e
 
     except RuntimeError as e:
         # Le service signale ainsi un modèle absent ou une détection en panne
@@ -110,6 +110,24 @@ async def analyser_image(image: UploadFile) -> NDArray[np.float32]:
             status_code=500,
             detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
         ) from e
+
+
+async def analyser_image(image: UploadFile) -> NDArray[np.float32]:
+    """
+    Valide puis analyse une image.
+
+    Args:
+        image: Fichier envoyé par l'appelant
+
+    Returns:
+        NDArray: L'empreinte du visage, à ne jamais renvoyer à l'appelant
+
+    Raises:
+        HTTPException: Si la photo est refusée ou si l'analyse échoue
+    """
+    image_bytes = await validate_image(image)
+    with traduire_erreurs():
+        return await hors_boucle(empreinte_du_visage, image_bytes)
 
 
 # ============================================
@@ -164,7 +182,7 @@ async def match_face_token(
     """
     Compare le visage d'une photo à celui d'un token.
 
-    **Limites :** sans preuve de vie, la photo d'une photo passe. Ne pas s'en servir seul pour un
+    **Limites :** sans preuve de vie, la photo d'une photo passe : préférer `/face/verifier`. Ne pas s'en servir seul pour un
     paiement ou un accès. Précision mesurée sur des photos publiques, pas encore sur des visages africains.
 
     **Codes d'erreur possibles :**

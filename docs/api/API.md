@@ -138,7 +138,7 @@ curl http://localhost:8000/health
 
 Crée un token : l'empreinte du visage, chiffrée. L'API ne garde rien.
 
-> ⚠️ **Limites** : sans preuve de vie, la photo d'une photo passe. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
+> ⚠️ **Limites** : cette route n'a pas de preuve de vie, donc la photo d'une photo passe. Préférer `/face/enregistrer` et `/face/verifier`. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
 
 ##### Paramètres
 
@@ -204,13 +204,59 @@ token = response.json()["token"]
 
 ---
 
+### Preuve de vie
+
+La personne tourne la tête dans un ordre tiré au hasard. L'application prend une photo par mouvement et les envoie ensemble.
+
+> ⚠️ **Ce que cela arrête** : une photo imprimée ou affichée sur un écran, même inclinée. **Ce que cela n'arrête pas** : une vidéo de la personne, plusieurs photos d'elle sous différents angles, un masque, ou une fausse caméra. **Ne pas s'en servir seul pour un paiement ou un accès.** Les essais avec de vraies personnes et de vraies attaques restent à faire.
+
+#### 1. POST `/face/defis`
+
+```json
+{ "challenge": "d1.Jx0...", "moves": ["face", "droite", "gauche", "face"], "expires_in": 90 }
+```
+- `moves` : le sens de la tête pour chaque photo. **Gauche et droite de la personne**, à environ 40 degrés
+- Un défi sert **une seule fois**, même après un échec, et pendant 90 secondes
+
+**Ne jamais envoyer d'image en miroir.** Beaucoup de téléphones affichent la caméra avant inversée : gauche et droite seraient échangées.
+
+#### 2. POST `/face/enregistrer` ou `/face/verifier`
+
+| Nom | Type | Requis | Description |
+|-----|------|--------|-------------|
+| `challenge` | String | ✅ Oui | Défi reçu, sans le modifier |
+| `photos` | 4 fichiers | ✅ Oui | Une photo par mouvement, dans l'ordre. 10 Mo au total |
+| `token_reference` | String | `/face/verifier` seulement | Token de la personne attendue |
+
+```bash
+curl -X POST http://localhost:8000/face/enregistrer -F "challenge=d1.Jx0..." \
+  -F "photos=@1.jpg" -F "photos=@2.jpg" -F "photos=@3.jpg" -F "photos=@4.jpg"
+```
+`/face/enregistrer` répond comme `/face/tokenize`, et `/face/verifier` comme `/face/match`. Les tokens sont les mêmes.
+
+##### Codes d'erreur
+Mêmes codes que `/face/tokenize`, avec le champ `photo` : le numéro de la photo en cause, de 1 à 4. En plus :
+
+| Code HTTP | Code Erreur | Description | Que faire |
+|---|---|---|---|
+| 400 | `WRONG_HEAD_POSITION` | La photo `photo` ne montre pas le mouvement demandé | Nouveau défi, montrer le mouvement à refaire |
+| 400 | `DIFFERENT_PEOPLE` | Les photos ne montrent pas la même personne | Nouveau défi |
+| 400 | `INVALID_CHALLENGE` | Défi modifié, ou créé avant un redémarrage de l'API | Nouveau défi |
+| 400 | `CHALLENGE_EXPIRED` | Plus de 90 secondes | Nouveau défi |
+| 400 | `CHALLENGE_ALREADY_USED` | Déjà envoyé | Nouveau défi |
+| 422 | | Pas exactement 4 photos | Corriger l'envoi, le défi reste valable |
+
+Une image illisible ou un token faux n'usent pas le défi.
+
+---
+
 ### Matching
 
 #### POST `/face/match`
 
 Dit si une photo et un token viennent de la même personne. La ressemblance exacte n'est jamais donnée : elle aiderait à fabriquer un faux visage.
 
-> ⚠️ **Limites** : sans preuve de vie, la photo d'une photo passe. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
+> ⚠️ **Limites** : cette route n'a pas de preuve de vie, donc la photo d'une photo passe. Préférer `/face/enregistrer` et `/face/verifier`. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
 
 ##### Paramètres
 

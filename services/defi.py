@@ -27,6 +27,8 @@ _LETTRES = {"f": Sens.FACE, "g": Sens.GAUCHE, "d": Sens.DROITE}
 # De face d'abord, jamais deux fois de suite le même, et toujours les deux côtés :
 # une seule photo, ou une de face et une d'un seul côté, ne suffit donc jamais
 _SUITES = ("fgfd", "fdfg", "fgdf", "fdgf", "fgdg", "fdgd")
+# Nombre de photos à envoyer
+NOMBRE_ORDRES = len(_SUITES[0])
 _FORME = re.compile(r"(d1\.([A-Za-z0-9_-]{22})\.([fgd]{4})\.([0-9]{10}))\.([0-9a-f]{64})")
 
 # Tirée à chaque démarrage : la liste des défis utilisés est alors vide, et les anciens défis

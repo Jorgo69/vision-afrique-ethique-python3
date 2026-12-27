@@ -8,7 +8,7 @@ Texte de présentation affiché en tête de la documentation de l'API.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:28
+@ Modified time: Dimanche 27 Décembre 2026 10:02
 """
 DESCRIPTION = """
 ## API de Reconnaissance Faciale Privacy-First
@@ -22,7 +22,7 @@ DESCRIPTION = """
 
 ---
 
-> ⚠️ **Limites** : sans preuve de vie, la photo d'une photo passe. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
+> ⚠️ **Limites** : `/face/tokenize` et `/face/match` acceptent la photo d'une photo. `/face/enregistrer` et `/face/verifier` l'arrêtent, mais pas une vidéo ni un masque. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
 
 ---
 

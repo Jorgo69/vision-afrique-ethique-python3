@@ -82,3 +82,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **27/12/2026** : plan de T-14 écrit, en attente de validation. Essai sur des photos publiques : une photo plate inclinée ne passe presque jamais pour une tête tournée, et une tête tournée reste reconnue (3 refus sur 160 paires). D-050 et D-051 ajoutées.
 - **27/12/2026** : tous les plans, présents et à venir, sont validés d'avance par Jorgo. Ordre : T-14, puis le cahier (T-05, T-06, T-04), puis le reste.
 - **27/12/2026** : T-14 phase 1 terminée. Défi signé à usage unique et lecture du sens de la tête (D-052). 44 nouveaux tests, 21 erreurs volontaires : 20 repérées, la dernière ne change rien au résultat. Photo plate lue comme tournée : 0,81 %, sous la barre de 1 %.
+- **27/12/2026** : T-14 phase 2 terminée. `/face/defis`, `/face/enregistrer` et `/face/verifier` (D-053). 22 nouveaux tests, 18 erreurs volontaires sur 18 repérées.
