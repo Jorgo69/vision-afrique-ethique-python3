@@ -1,10 +1,14 @@
 """
-Fichiers des modèles de visage, vérifiés par leur empreinte SHA-256 (D-046).
+Fichiers des modèles de visage et de lecture, vérifiés par leur empreinte SHA-256 (D-046).
 
 @ Author: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 08:58
 @ Description: Téléchargement volontaire, vérification à chaque démarrage
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 import hashlib
 import urllib.request
@@ -40,6 +44,24 @@ SFACE = Fichier(
     "sface.onnx",
     f"{_ZOO}/face_recognition_sface/face_recognition_sface_2021dec.onnx",
     "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+)
+
+# Lecture d'un cahier : PP-OCRv6 petit, et le sens du texte. Licence Apache-2.0 (D-059)
+_OCR = "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx"
+OCR_POSITION = Fichier(
+    "PP-OCRv6_det_small.onnx",
+    f"{_OCR}/PP-OCRv6/det/PP-OCRv6_det_small.onnx",
+    "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f",
+)
+OCR_LECTURE = Fichier(
+    "PP-OCRv6_rec_small.onnx",
+    f"{_OCR}/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx",
+    "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+)
+OCR_SENS = Fichier(
+    "ch_ppocr_mobile_v2.0_cls_mobile.onnx",
+    f"{_OCR}/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx",
+    "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c",
 )
 
 
@@ -92,5 +114,5 @@ def obtenir(fichier: Fichier, dossier: Path | None = None) -> Path:
 
 
 if __name__ == "__main__":
-    for voulu in (YUNET, SFACE):
+    for voulu in (YUNET, SFACE, OCR_POSITION, OCR_LECTURE, OCR_SENS):
         print(f"{obtenir(voulu)} : vérifié")

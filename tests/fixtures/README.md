@@ -17,6 +17,7 @@
 | `meme_visage.jpg` | `test_face.jpg` recadrée, éclaircie, réduite et recompressée | Ibra Le Jorgo | 27/12/2026 |
 | `deux_visages.jpg` | `test_face.jpg` à côté de son miroir | Ibra Le Jorgo | 27/12/2026 |
 | `visage_flou.jpg` | `test_face.jpg` très floutée | Ibra Le Jorgo | 27/12/2026 |
+| `page_cahier.jpg` | Page inventée, écrite avec une police | Ibra Le Jorgo | 27/12/2026 |
 | `pieges/` | Petits fichiers hostiles pour hurl | Ibra Le Jorgo | 26/12/2026 |
 
 **Décision** : aucune vraie photo de cahier ici, le dépôt est public.

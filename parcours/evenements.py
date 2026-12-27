@@ -5,6 +5,10 @@
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:34
 @ Description: Liste fermée des étapes et des résultats
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 from dataclasses import dataclass
 from enum import StrEnum
@@ -16,6 +20,7 @@ class EtapeApi(StrEnum):
     CAHIER_CREE = "cahier_cree"
     CAHIER_RECUPERE = "cahier_recupere"
     PAGE_SAISIE = "page_saisie"
+    PHOTO_LUE = "photo_lue"
     PAGE_MODIFIEE = "page_modifiee"
     PAGE_JETEE = "page_jetee"
     PAGE_VALIDEE = "page_validee"
@@ -74,6 +79,7 @@ ROUTES: dict[tuple[str, str], EtapeApi] = {
     ("POST", "/cahiers"): EtapeApi.CAHIER_CREE,
     ("POST", f"{_CAHIER}/recuperation"): EtapeApi.CAHIER_RECUPERE,
     ("POST", f"{_CAHIER}/pages"): EtapeApi.PAGE_SAISIE,
+    ("POST", f"{_CAHIER}/photos"): EtapeApi.PHOTO_LUE,
     ("PUT", f"{_CAHIER}/pages/{{page_id}}"): EtapeApi.PAGE_MODIFIEE,
     ("DELETE", f"{_CAHIER}/pages/{{page_id}}"): EtapeApi.PAGE_JETEE,
     ("POST", f"{_CAHIER}/pages/{{page_id}}/validation"): EtapeApi.PAGE_VALIDEE,

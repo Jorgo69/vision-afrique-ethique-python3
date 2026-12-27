@@ -56,7 +56,7 @@ bancs/ocr/venv/bin/python -m bancs.ocr.comparer --moteur ppocr-v6-moyen         
 | `lire.py` | Fait lire les pages à un moteur, mesure temps et mémoire | Ibra Le Jorgo | 26/12/2026 |
 | `comparer.py` | Lance les moteurs et affiche le tableau | Ibra Le Jorgo | 26/12/2026 |
 | `mesures.py` | Calcule les taux | Ibra Le Jorgo | 26/12/2026 |
-| `chiffres.py` | Corrige les lettres prises pour des chiffres | Ibra Le Jorgo | 26/12/2026 |
+| `chiffres.py` | Obsolète ici : déplacé dans `cahier/lecture/` le 27/12/2026, l'API s'en sert | Ibra Le Jorgo | 26/12/2026 |
 | `requirements.txt` | Versions figées | Ibra Le Jorgo | 26/12/2026 |
 
 **Historique** : 26/12/2026, création, outil vérifié sur pages artificielles.

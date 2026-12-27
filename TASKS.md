@@ -17,11 +17,11 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 |---|---|---|---|---|
 | T-00 | `docs/suivi-projet` | Branches, registre, métier, tâches | Relu et validé | Fait |
 | T-01 | `fix/socle-tests` | Réparer la suite actuelle, ajouter mypy strict, ruff, couverture ; montrer le défaut de `/match` par un test | Suite verte, défaut du match documenté par un test | Fait |
-| T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | En pause (D-042) : banc prêt, photos attendues |
+| T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | Banc prêt, photos attendues |
 | T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-13 testées | Fait |
-| T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | En pause (D-042) |
+| T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | Code terminé, mesure en attente de vraies photos (D-059) |
 | T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export, avec `Idempotency-Key` et suivi du parcours (D-037) | Parcours complet vert en hurl et curl | Fait |
-| T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | En cours |
+| T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | Fait |
 | T-07 | `refactor/routes-visage` | Regrouper les trois blocs d'erreurs identiques de `face.py` (339 lignes, plafond 300), activer `BLE001` | Moins de 300 lignes, contrat HTTP inchangé | Fait |
 | T-08 | `fix/secrets-obligatoires` | Refuser de démarrer hors développement sans secrets (E-004) | Démarrage refusé, prouvé par un test | Fait |
 | T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
@@ -88,3 +88,6 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **27/12/2026** : T-05 phase 2 terminée. Un cahier s'ouvre avec sa clé, se récupère avec un code sur papier, et une demande renvoyée ne compte qu'une fois (D-056). 26 nouveaux tests, 15 erreurs volontaires.
 - **27/12/2026** : T-05 phase 3 terminée. Saisir une page, la corriger, la valider, lire les dettes, exporter (D-057). 26 erreurs volontaires : 22 repérées, puis 26 après ajout de 4 contrôles. Suite complète : 661 tests et 84 requêtes hurl verts. Trouvé et corrigé en chemin : E-019.
 - **27/12/2026** : T-05 terminée. Phase 4 : suivi du parcours avec accord, effacé après 90 jours (D-058). 22 nouveaux tests, 20 erreurs volontaires sur 20 repérées. Suite complète : 683 tests et 90 requêtes hurl verts. L'envoi d'une photo viendra avec T-04.
+- **27/12/2026** : plan de T-04 et de la fin de T-06 dans `aidd_docs/tasks/2026_12/2026_12_27_cahier-lecture/`.
+- **27/12/2026** : T-04, code terminé. Une photo devient une page à confirmer (D-059). **Il manque la mesure** sur 20 à 30 vraies photos (T-02), qui peut faire changer de moteur.
+- **27/12/2026** : T-06 terminée. Même fichier refusé, même page signalée (D-060). Chaque scénario F-01 à F-08 a son test. 67 erreurs volontaires pour T-04 et T-06 : 63 repérées, puis toutes après ajout de 4 contrôles. 794 tests et 96 requêtes hurl verts, aussi dans Docker.

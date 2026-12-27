@@ -5,10 +5,13 @@ Mesures du banc OCR, sans dépendance : montants exacts et erreurs de caractère
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 15:33
 @ Description: Compare un texte lu à la vérité saisie à la main
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 import re
 from collections import Counter
-from collections.abc import Iterable
 from dataclasses import dataclass
 
 # En dessous, c'est plutôt une quantité, un jour ou un mois qu'une somme en francs CFA
@@ -116,30 +119,3 @@ def mesurer(verite: str, lu: str) -> Mesure:
         caracteres=len(a),
         erreurs=distance(a, b),
     )
-
-
-@dataclass(frozen=True, slots=True)
-class Mot:
-    """Morceau de texte lu, avec sa position en pixels : gauche, milieu vertical et hauteur."""
-
-    texte: str
-    gauche: float
-    milieu: float
-    hauteur: float
-
-
-def assembler(mots: Iterable[Mot]) -> str:
-    """
-    Remet les morceaux en lignes, de haut en bas puis de gauche à droite.
-
-    @param mots - morceaux dans un ordre quelconque
-    @returns le texte, une ligne par ligne du cahier
-    """
-    lignes: list[list[Mot]] = []
-    for mot in sorted(mots, key=lambda m: m.milieu):
-        # Comparer au dernier mot placé suit une ligne qui penche peu à peu
-        if lignes and mot.milieu - lignes[-1][-1].milieu < mot.hauteur / 2:
-            lignes[-1].append(mot)
-        else:
-            lignes.append([mot])
-    return "\n".join(" ".join(m.texte for m in sorted(ligne, key=lambda m: m.gauche)) for ligne in lignes)

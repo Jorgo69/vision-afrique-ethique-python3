@@ -5,12 +5,16 @@ Tests des mesures du banc OCR : un instrument faux donnerait une mauvaise décis
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 15:32
 @ Description: Nombres, erreurs de caractères et assemblage des lignes
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:53
 """
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from bancs.ocr.mesures import Mesure, Mot, assembler, distance, mesurer, nombres
+from bancs.ocr.mesures import Mesure, distance, mesurer, nombres
 
 
 @pytest.mark.parametrize(
@@ -85,10 +89,3 @@ def test_aucun_montant() -> None:
     """Sans montant attendu, le taux n'existe pas : ni 0 % ni 100 %."""
     assert Mesure().taux_montants is None
     assert Mesure().taux_erreur_caracteres is None
-
-
-def test_assemblage_des_lignes() -> None:
-    """Des mots donnés dans le désordre, sur des lignes un peu penchées, retrouvent leur ordre."""
-    mots = [Mot("30000", 200, 14, 20), Mot("huile", 0, 50, 20), Mot("riz", 0, 10, 20), Mot("5000", 200, 56, 20)]
-    assert assembler(mots) == "riz 30000\nhuile 5000"
-    assert assembler([]) == ""

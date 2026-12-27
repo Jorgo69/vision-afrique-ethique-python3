@@ -396,6 +396,18 @@ Chaque ligne revient avec ses `constats` et ses `suggestions` (ici un total de 3
 {"version": 2, "acceptes": [[]], "raisons_page": []}
 ```
 
+### Photographier une page
+
+`POST /cahiers/{id}/photos`, en `multipart/form-data`, champ `image` (JPEG, PNG ou WebP, 10 Mo au plus). Avec `Idempotency-Key`. Compter environ 4 secondes.
+
+La réponse est une page en attente, comme après une saisie, avec en plus :
+
+- `lu` : le texte lu, ligne par ligne. **Le montrer avec la photo** : une ligne peut avoir échappé à la lecture.
+- `conseils` : `photo_floue` si une autre photo serait plus sûre.
+- le constat `lecture_a_confirmer` sur chaque somme lue. Le commerçant l'accepte à la validation.
+
+Pour compléter la page avec `PUT`, renvoyer `a_confirmer` tel quel, sauf pour les champs que le commerçant a retapés. La photo n'est pas gardée par l'API.
+
 ### Lire et corriger
 
 | Route | Rôle |
@@ -413,7 +425,10 @@ Chaque ligne revient avec ses `constats` et ses `suggestions` (ici un total de 3
 | 404 | `PAGE_NOT_FOUND` | Page jetée, ou d'un autre cahier |
 | 409 | `PAGE_CHANGED` | Relire la page, la montrer de nouveau |
 | 409 | `PAGE_ALREADY_VALIDATED` | Lire `/ecritures` |
-| 422 | `VALIDATION_REFUSED` | Corriger ou accepter les constats cités |
+| 422 | `VALIDATION_REFUSED` | Corriger ou accepter les constats cités. `deja_saisie` dans `raisons_page` : la page ressemble à des ventes déjà enregistrées |
+| 400 | `NO_TEXT_FOUND` | Reprendre la photo, ou saisir à la main |
+| 400 | `TOO_MANY_LINES` | Une seule page par photo |
+| 409 | `PHOTO_ALREADY_SENT` | Ouvrir la page donnée dans `page` |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | Prendre une nouvelle valeur pour cette action |
 
 Tous les champs et tous les codes sont dans `/docs`.

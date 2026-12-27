@@ -5,6 +5,10 @@ Traduit les refus du cahier en réponses HTTP, pour toutes ses routes.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:19
 @ Description: Accès, idempotence, journal falsifié, base occupée
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 from collections.abc import Awaitable, Callable
 
@@ -23,6 +27,7 @@ from cahier.stockage.acces import AccesRefuse
 from cahier.stockage.idempotence import CleReutilisee
 from cahier.stockage.journal import JournalFalsifie
 from cahier.stockage.pages import PageChangee, PageDejaValidee, PageIntrouvable, TropDeBrouillons
+from cahier.stockage.photos import PhotoDejaEnvoyee
 from core.errors import ErrorCode, get_error_response
 from core.logger import setup_logger
 
@@ -85,6 +90,13 @@ async def _validation_refusee(_: Request, erreur: Exception) -> JSONResponse:
     return _refus(cause.constats, cause.raisons_page, None)
 
 
+async def _photo_deja_envoyee(_: Request, erreur: Exception) -> JSONResponse:
+    """Donne la page que cette photo a déjà créée."""
+    detail = get_error_response(ErrorCode.PHOTO_ALREADY_SENT)
+    detail["error"]["page"] = erreur.page_id if isinstance(erreur, PhotoDejaEnvoyee) else None
+    return JSONResponse({"detail": detail}, 409, {"Cache-Control": "no-store"})
+
+
 async def _quantite_invalide(_: Request, __: Exception) -> JSONResponse:
     """Même forme que les autres erreurs de saisie de FastAPI."""
     detail = [{"type": "quantite", "loc": ["body", "quantite"], "msg": "Quantité nulle ou démesurée"}]
@@ -100,6 +112,7 @@ def brancher(app: FastAPI) -> None:
     app.add_exception_handler(OperationalError, _base_occupee)
     app.add_exception_handler(LigneRefusee, _ligne_refusee)
     app.add_exception_handler(ValidationRefusee, _validation_refusee)
+    app.add_exception_handler(PhotoDejaEnvoyee, _photo_deja_envoyee)
     app.add_exception_handler(QuantiteInvalide, _quantite_invalide)
     app.add_exception_handler(PageIntrouvable, _toujours(404, ErrorCode.PAGE_NOT_FOUND))
     app.add_exception_handler(PageChangee, _toujours(409, ErrorCode.PAGE_CHANGED))

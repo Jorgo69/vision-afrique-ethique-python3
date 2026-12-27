@@ -5,6 +5,10 @@ Cahier par l'API : saisir, corriger, valider, lire les comptes (T-05 phase 3).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:25
 @ Description: Parcours complet, refus, renvois après une coupure
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:47
 """
 import asyncio
 import csv
@@ -12,71 +16,17 @@ import datetime as dt
 import io
 import sqlite3
 from collections.abc import Callable
-from itertools import count
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
-from httpx import AsyncClient, Response
+from httpx import AsyncClient
 
 from api.ecriture_cahier import maintenant
+from tests.outils_cahier import AUJOURD_HUI, Cahier, erreur, vente
 
 pytestmark = pytest.mark.usefixtures("base_cahier")
-
-AUJOURD_HUI = dt.datetime.now(ZoneInfo("Africa/Porto-Novo")).date().isoformat()
-_numeros = count()
-
-
-class Cahier:
-    """Cahier ouvert avec sa clé, tel qu'une application s'en sert."""
-
-    def __init__(self, client: AsyncClient, id_: str, cle: str) -> None:
-        """@param client - client HTTP"""
-        self.client, self.id, self.cle = client, id_, cle
-
-    async def lire(self, suite: str, **options: Any) -> Response:
-        """Demande qui ne change rien."""
-        return await self.client.get(f"/cahiers/{self.id}{suite}", headers={"Authorization": f"Bearer {self.cle}"}, **options)
-
-    async def agir(self, methode: str, suite: str, corps: Any = None, cle: str | None = None) -> Response:
-        """Demande qui change le cahier, avec une Idempotency-Key neuve sauf si elle est donnée."""
-        entetes = {"Authorization": f"Bearer {self.cle}", "Idempotency-Key": cle or f"action-{next(_numeros):06d}"}
-        return await self.client.request(methode, f"/cahiers/{self.id}{suite}", json=corps, headers=entetes)
-
-    async def saisir(self, *lignes: dict[str, Any], **page: Any) -> dict[str, Any]:
-        """@returns la page saisie, avec ses constats"""
-        reponse = await self.agir("POST", "/pages", {"lignes": list(lignes), **page})
-        assert reponse.status_code == 201, reponse.text
-        return dict(reponse.json())
-
-    async def valider(self, page: dict[str, Any], accepter: bool = True) -> Response:
-        """Valide une page, en acceptant tous les constats affichés ou aucun."""
-        acceptes = [
-            [{"raison": c["raison"], "champ": c["champ"]} for c in ligne["constats"] if accepter] for ligne in page["lignes"]
-        ]
-        accord = {"version": page["version"], "acceptes": acceptes, "raisons_page": page["raisons_page"] if accepter else []}
-        return await self.agir("POST", f"/pages/{page['id']}/validation", accord)
-
-
-@pytest.fixture
-async def cahier(client: AsyncClient) -> Cahier:
-    """@returns un cahier neuf"""
-    cree = (await client.post("/cahiers")).json()
-    return Cahier(client, cree["id"], cree["cle"])
-
-
-def vente(**champs: Any) -> dict[str, Any]:
-    """@returns une vente juste, sauf les champs changés"""
-    base = {"type": "vente", "date": AUJOURD_HUI, "client": "Awa", "article": "riz", "quantite": "2", "prix": 15000,
-            "total": 30000, "paye": 20000, "reste": 10000}
-    return base | champs
-
-
-def erreur(reponse: Response) -> tuple[int, str]:
-    """@returns le statut et le code"""
-    return reponse.status_code, reponse.json()["detail"]["error"]["code"]
-
 
 async def test_parcours_complet(cahier: Cahier) -> None:
     """Le zéro oublié est signalé, corrigé par le commerçant, puis la page entre dans les comptes."""
@@ -145,7 +95,7 @@ async def test_validation_refusee_avec_ses_raisons(cahier: Cahier) -> None:
     detail = (await cahier.valider(faux)).json()["detail"]["error"]
     assert (detail["ligne"], detail["constats"][0]["a_corriger"]) == (1, True)
 
-    page = await cahier.saisir(vente(), total=99)
+    page = await cahier.saisir(vente(client="Bio"), total=99)
     detail = (await cahier.valider(page, accepter=False)).json()["detail"]["error"]
     assert (detail["ligne"], detail["raisons_page"]) == (None, ["total_faux"])
     assert (await cahier.agir("POST", f"/pages/{page['id']}/validation", {"version": 1, "acceptes": []})).status_code == 422
@@ -218,7 +168,7 @@ async def test_cle_d_idempotence_exigee(cahier: Cahier, cle: str | None) -> None
 async def test_page_d_un_autre_cahier(client: AsyncClient, cahier: Cahier) -> None:
     """Ni la clé d'un autre, ni sa propre clé ne donnent accès à la page d'un autre (F-07)."""
     page = await cahier.saisir(vente())
-    await cahier.valider(await cahier.saisir(vente()))
+    await cahier.valider(await cahier.saisir(vente(client="Bio")))
     cree = (await client.post("/cahiers")).json()
     voisin = Cahier(client, cree["id"], cree["cle"])
     for reponse in (
@@ -233,49 +183,6 @@ async def test_page_d_un_autre_cahier(client: AsyncClient, cahier: Cahier) -> No
         assert erreur(await intrus.lire(suite)) == (404, "NOTEBOOK_NOT_FOUND")
     assert erreur(await intrus.agir("POST", "/ecritures/1/annulation", {"motif": "x"})) == (404, "NOTEBOOK_NOT_FOUND")
     assert (await cahier.lire(f"/pages/{page['id']}")).json() == page
-
-
-@pytest.mark.parametrize(
-    "champs",
-    [
-        {"total": -1}, {"total": 10.5}, {"total": "30000"}, {"total": True}, {"total": 10**12}, {"quantite": 2},
-        {"quantite": "0"}, {"quantite": "1.2345"}, {"quantite": "-1"}, {"quantite": "9999999"}, {"date": 0}, {"date": "27/12/2026"},
-        {"date": "2026-12-27T10:00:00"}, {"client": "  "}, {"client": "x" * 201}, {"client": "\ud800"}, {"prix_unitaire": 5},
-        {"montant": 5}, {"type": "don"}, {"illisibles": ["client"]}, {"client": None, "illisibles": ["montant"]},
-    ],
-)  # fmt: skip
-async def test_saisie_mal_formee(cahier: Cahier, champs: dict[str, Any]) -> None:
-    """Une valeur douteuse est refusée, jamais arrondie ni devinée."""
-    import json
-
-    entetes = {"Authorization": f"Bearer {cahier.cle}", "Idempotency-Key": "saisie-douteuse", "Content-Type": "application/json"}
-    corps = json.dumps({"lignes": [vente(**champs)]})
-    reponse = await cahier.client.post(f"/cahiers/{cahier.id}/pages", content=corps, headers=entetes)
-    assert reponse.status_code == 422, reponse.text
-    assert (await cahier.lire("/pages")).json() == {"pages": []}
-
-
-async def test_refus_sans_recopier_la_saisie(cahier: Cahier) -> None:
-    """Une erreur 422 dit où regarder, sans renvoyer ce qui a été écrit, même un nom de champ illisible (E-019)."""
-    reponse = await cahier.agir("POST", "/pages", {"lignes": [vente(client="Adjoke", total=-31337)]})
-    assert reponse.json()["detail"][0]["loc"][-1] == "total"
-    assert "Adjoke" not in reponse.text and "31337" not in reponse.text
-    entetes = {"Authorization": f"Bearer {cahier.cle}", "Idempotency-Key": "champ-illisible", "Content-Type": "application/json"}
-    reponse = await cahier.client.post(f"/cahiers/{cahier.id}/pages", content=b'{"\\ud800": 1}', headers=entetes)
-    assert reponse.status_code == 422
-
-
-async def test_illisible_et_quantite_decimale(cahier: Cahier) -> None:
-    """Un champ illisible revient tel quel, avec une suggestion, et 2,5 kg reste exact."""
-    page = await cahier.saisir(
-        vente(prix=None, illisibles=["prix"], quantite="2,5", total=1000, paye=1000, reste=0),
-        total_illisible=True,
-    )
-    (ligne,) = page["lignes"]
-    assert (ligne["ligne"]["illisibles"], ligne["ligne"]["quantite"], ligne["ligne"]["prix"]) == (["prix"], "2.5", None)
-    assert ligne["suggestions"] == [{"champ": "prix", "valeur": 400}]
-    assert (page["total"], page["total_illisible"], page["raisons_page"]) == (None, True, ["total_illisible"])
-    assert (await cahier.valider(page)).status_code == 201
 
 
 async def test_journal_par_morceaux(cahier: Cahier) -> None:

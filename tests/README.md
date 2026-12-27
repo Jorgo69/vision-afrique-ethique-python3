@@ -51,6 +51,9 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 | `test_acces_cahier.py` | Clé et code de secours d'un cahier, croisements entre cahiers | Ibra Le Jorgo | 27/12/2026 |
 | `test_idempotence.py` | Envois répétés ou simultanés | Ibra Le Jorgo | 27/12/2026 |
 | `test_parcours_cahier.py` | Saisie, validation, corrections, dettes, refus | Ibra Le Jorgo | 27/12/2026 |
+| `test_saisie_cahier.py` | Saisies mal formées, doublons, noms proches | Ibra Le Jorgo | 27/12/2026 |
+| `test_photo_cahier.py` | Photo : lecture, renvoi, doublon, refus | Ibra Le Jorgo | 27/12/2026 |
+| `outils_cahier.py` | Cahier utilisé comme par une application | Ibra Le Jorgo | 27/12/2026 |
 | `test_parcours.py` | Suivi : accord, vie privée, effacement, rapport | Ibra Le Jorgo | 27/12/2026 |
 | `test_limites_appareil.py` | Limites par appareil et par adresse | Ibra Le Jorgo | 26/12/2026 |
 | `pieges.py` | Fabrique les fichiers piégés | Ibra Le Jorgo | 26/12/2026 |

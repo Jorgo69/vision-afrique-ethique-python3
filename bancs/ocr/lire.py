@@ -5,6 +5,10 @@ Lit un dossier de pages avec un seul moteur OCR.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 15:34
 @ Description: Lancé par comparer.py dans un processus séparé, pour mesurer la mémoire de chaque moteur
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 import json
 import resource
@@ -16,7 +20,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
-from bancs.ocr.mesures import Mot, assembler
+from cahier.lecture.lignes import Morceau, assembler
 
 MODELES = Path(__file__).parent / "modeles"
 # Deux fils : proche d'un petit serveur, et ménage le PC
@@ -58,7 +62,7 @@ def _rapidocr(version: str, taille: str, langue: str) -> Lecteur:
         mots = []
         for coins, texte in zip(resultat.boxes, resultat.txts, strict=True):
             haut, bas = coins[:2, 1].mean(), coins[2:, 1].mean()
-            mots.append(Mot(texte, float(coins[:, 0].min()), float((haut + bas) / 2), float(bas - haut)))
+            mots.append(Morceau(texte, float(coins[:, 0].min()), float((haut + bas) / 2), float(bas - haut)))
         return assembler(mots)
 
     return lire

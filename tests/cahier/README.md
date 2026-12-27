@@ -32,6 +32,8 @@ venv/bin/python -m pytest tests/cahier
 | `test_conversion.py` | Écritures vers JSON et retour | Ibra Le Jorgo | 27/12/2026 |
 | `test_stockage.py` | Ajout seul, falsifications, coupure | Ibra Le Jorgo | 27/12/2026 |
 | `test_export.py` | CSV : formules piégées, accents | Ibra Le Jorgo | 27/12/2026 |
+| `test_doublon.py` | Page déjà saisie, noms proches | Ibra Le Jorgo | 27/12/2026 |
+| `lecture/` | Du texte lu aux lignes | Ibra Le Jorgo | 27/12/2026 |
 | `test_contre_exemples.py` | CrossHair sur les contrats, et détection d'un bug volontaire | Ibra Le Jorgo | 26/12/2026 |
 
 **Historique** : 26/12/2026, création (T-03, phase 1), puis lignes, cohérence et suggestions (phase 2), puis page, validation et journal (phase 3).

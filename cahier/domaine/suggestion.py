@@ -5,6 +5,10 @@ Valeurs calculées, proposées au commerçant et jamais appliquées seules (M-05
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 14:08
 @ Description: Suggestions pour total, paiement, prix et quantité
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:46
 """
 from dataclasses import dataclass
 
@@ -24,7 +28,8 @@ class Suggestion:
     """Valeur possible pour un champ. Le domaine n'offre volontairement aucun moyen de l'appliquer."""
 
     champ: NomChamp
-    valeur: Montant | Quantite
+    # Un texte pour un nom de client
+    valeur: Montant | Quantite | str
 
 
 def prix_exact(total: Montant, quantite: Quantite) -> Montant | None:

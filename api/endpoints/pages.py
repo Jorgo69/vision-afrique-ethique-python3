@@ -5,6 +5,10 @@ Routes du cahier : saisir, valider, corriger, lire les dettes, exporter.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:24
 @ Description: Le système propose, le commerçant décide (T-05)
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:46
 """
 from typing import Annotated
 
@@ -71,7 +75,7 @@ def saisir(demande: Ecriture, saisie: PageSaisie) -> Response:
         """Garde la page, avec le jour du serveur."""
         page = page_du_domaine(saisie)
         brouillon = pages.creer(connexion, demande.cahier_id, page, maintenant().date())
-        return page_montree(service.controler_brouillon(brouillon))
+        return page_montree(service.controler_brouillon(brouillon, ouvrir(connexion, demande.cahier_id).journal))
 
     return demande.une_fois(saisie, agir, 201)
 
@@ -82,7 +86,8 @@ def lister(cahier_id: CahierId, cle: Cle) -> PagesMontrees:
     with lire() as connexion:
         acces.autoriser(connexion, cahier_id, cle)
         attente = pages.lister(connexion, cahier_id)
-    return PagesMontrees(pages=[page_montree(service.controler_brouillon(b)) for b in attente])
+        journal = ouvrir(connexion, cahier_id).journal
+    return PagesMontrees(pages=[page_montree(service.controler_brouillon(b, journal)) for b in attente])
 
 
 @router.get("/pages/{page_id}", summary="Relit une page en attente")
@@ -90,7 +95,8 @@ def relire(cahier_id: CahierId, page_id: PageId, cle: Cle) -> PageMontree:
     """Donne la page, ses constats et ses suggestions."""
     with lire() as connexion:
         acces.autoriser(connexion, cahier_id, cle)
-        return page_montree(service.controler_brouillon(pages.lire(connexion, cahier_id, page_id)))
+        brouillon = pages.lire(connexion, cahier_id, page_id)
+        return page_montree(service.controler_brouillon(brouillon, ouvrir(connexion, cahier_id).journal))
 
 
 @router.put("/pages/{page_id}", response_model=PageMontree, summary="Corrige une page en attente")
@@ -101,7 +107,7 @@ def modifier(demande: Ecriture, page_id: PageId, saisie: PageModifiee) -> Respon
         """Remplace la page si personne ne l'a changée."""
         page = page_du_domaine(saisie)
         brouillon = pages.remplacer(connexion, demande.cahier_id, page_id, saisie.version, page)
-        return page_montree(service.controler_brouillon(brouillon))
+        return page_montree(service.controler_brouillon(brouillon, ouvrir(connexion, demande.cahier_id).journal))
 
     return demande.une_fois(saisie, agir)
 

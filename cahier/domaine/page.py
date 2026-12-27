@@ -5,6 +5,10 @@ Page de cahier et contrôle de son total écrit (règle M-04).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 15:12
 @ Description: Compare la somme des ventes au total de page
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:46
 """
 from dataclasses import dataclass
 from enum import Enum
@@ -19,6 +23,7 @@ class RaisonPage(Enum):
     TOTAL_FAUX = "total_faux"
     TOTAL_ILLISIBLE = "total_illisible"
     SOMME_IMPOSSIBLE = "somme_impossible"
+    DEJA_SAISIE = "deja_saisie"  # F-02
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,13 +42,22 @@ class ControlePage:
     raisons: frozenset[RaisonPage]
 
 
-def controler_page(page: Page) -> ControlePage:
+def controler_page(page: Page, deja_saisie: bool = False) -> ControlePage:
     """
     Compare la somme des ventes au total écrit.
 
     @param page - page à contrôler
+    @param deja_saisie - True si la page ressemble à des écritures déjà dans les comptes
     @returns la somme calculée, à montrer au commerçant, et les raisons de vérifier
     """
+    controle = _controler_total(page)
+    if deja_saisie:
+        return ControlePage(controle.somme, controle.raisons | {RaisonPage.DEJA_SAISIE})
+    return controle
+
+
+def _controler_total(page: Page) -> ControlePage:
+    """@returns la somme des ventes, et ce qui ne va pas avec le total écrit"""
     # Les remboursements ne sont pas des ventes : ils n'entrent pas dans le total (D-024)
     totaux = [ligne.total for ligne in page.lignes if isinstance(ligne, Vente)]
     lus = [total.francs for total in totaux if isinstance(total, Montant)]

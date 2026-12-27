@@ -5,6 +5,10 @@ Lignes d'un cahier telles qu'elles ont été lues : ventes et remboursements (r�
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 14:08
 @ Description: Types Vente et Remboursement, champs absents ou illisibles
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:41
 """
 import datetime as dt
 from dataclasses import dataclass
@@ -55,6 +59,14 @@ def _verifier_date(valeur: Champ[dt.date]) -> None:
         raise LigneInvalide("La date d'une ligne ne doit pas contenir d'heure")
 
 
+def _verifier_a_confirmer(ligne: "Ligne") -> None:
+    """
+    @throws LigneInvalide si un champ à confirmer n'a pas de valeur, ou n'existe pas dans cette ligne
+    """
+    if any(isinstance(getattr(ligne, nom.value, Manque.ABSENT), Manque) for nom in ligne.a_confirmer):
+        raise LigneInvalide("Seule une valeur lue peut être à confirmer")
+
+
 def _verifier_texte(valeur: Champ[str]) -> None:
     """
     Refuse un texte vide, qui doit être déclaré ABSENT.
@@ -78,6 +90,8 @@ class Vente:
     total: Champ[Montant] = Manque.ABSENT
     paye: Champ[Montant] = Manque.ABSENT
     reste: Champ[Montant] = Manque.ABSENT
+    # Valeurs lues par une machine, que personne n'a encore regardées (D-029)
+    a_confirmer: frozenset[NomChamp] = frozenset()
 
     def __post_init__(self) -> None:
         """
@@ -85,6 +99,7 @@ class Vente:
 
         @throws LigneInvalide si la date contient une heure ou si un texte est vide
         """
+        _verifier_a_confirmer(self)
         _verifier_date(self.date)
         _verifier_texte(self.client)
         _verifier_texte(self.article)
@@ -97,6 +112,7 @@ class Remboursement:
     date: Champ[dt.date] = Manque.ABSENT
     client: Champ[str] = Manque.ABSENT
     montant: Champ[Montant] = Manque.ABSENT
+    a_confirmer: frozenset[NomChamp] = frozenset()
 
     def __post_init__(self) -> None:
         """
@@ -104,6 +120,7 @@ class Remboursement:
 
         @throws LigneInvalide si la date contient une heure ou si le client est vide
         """
+        _verifier_a_confirmer(self)
         _verifier_date(self.date)
         _verifier_texte(self.client)
 

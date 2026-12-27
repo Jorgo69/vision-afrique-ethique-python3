@@ -5,6 +5,10 @@ Corrige les lettres que l'OCR prend pour des chiffres : « s00 » pour 500.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 15:49
 @ Description: Règle simple et sans IA, mesurée à part par le banc
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:41
 """
 import re
 

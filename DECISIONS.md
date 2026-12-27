@@ -488,3 +488,24 @@
 - **Pas bloquant** : l'étape est notée après la réponse. Une panne du suivi laisse la vente passer et s'écrit dans les journaux.
 - **Plafond** : 5 000 étapes par appareil, pour ne pas remplir le disque.
 - **Rapport** : en ligne de commande, jamais par une route.
+
+## D-059 : Lire la photo dès maintenant, avec confirmation de chaque somme
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (demande de Jorgo d'aller jusqu'au bout). D-007 et D-029 restent à trancher sur de vraies photos
+- **Pourquoi sans attendre** : tout le parcours est prêt et essayé. Seul le choix du moteur dépend des vraies photos, et il tient dans un fichier.
+- **Règle M-14** : chaque somme lue exige un accord, même si la ligne est juste. C'est la règle la plus prudente de D-029.
+- **Moteur** : PP-OCRv6 petit. Libre (Apache-2.0), 31 Mo, environ 4 s par page, sur le serveur, sans service extérieur.
+- **Résultat sur les 6 pages artificielles** : 93 sommes justes, 6 déclarées illisibles, 0 fausse. **Ce ne sont pas de vraies écritures** : ne rien en conclure pour un vrai cahier.
+- **Limites vues** : une ligne entière non trouvée sur la page la plus dure, et des accents perdus (« maïs » lu « mais »). L'application doit donc montrer la photo à côté du résultat.
+- **Photo jamais gardée** : seulement le texte lu, effacé à la validation, et l'empreinte du fichier.
+- **Flou** : signalé, pas refusé. Une photo sombre n'est pas signalée, car le moteur la lit bien.
+- **OpenCV** : variante « headless », même version. RapidOCR l'exige, et l'image Docker n'a plus besoin de bibliothèques graphiques.
+
+## D-060 : Doublons repérés par le contenu
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (F-01, F-02)
+- **Même fichier** : refus 409, avec la page déjà créée. Jeter cette page permet de renvoyer la photo.
+- **Même page rephotographiée ou saisie deux fois** : raison `deja_saisie`, à accepter pour valider. Au moins la moitié des lignes doivent avoir le même client, la même somme et une date qui ne contredit pas.
+- **Pas de comparaison d'images** : il faudrait garder la photo, et deux pages d'un même cahier se ressemblent trop.
+- **Limite** : un commerçant qui revend exactement la même chose au même client le même jour verra l'alerte. Il l'accepte.
+- **Noms proches** : « Kofi » propose « Koffi » s'il est le seul à une lettre près. Rien pour les noms de trois lettres, comme Awa.

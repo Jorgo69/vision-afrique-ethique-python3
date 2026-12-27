@@ -8,8 +8,10 @@ Coupe les envois trop gros pendant leur réception (E-012).
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:19
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
+import re
+
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -24,12 +26,12 @@ class LimiteTaille:
     Placée devant l'application : sans elle, un envoi de 200 Mo est reçu en entier avant d'être refusé.
     """
 
-    def __init__(self, app: ASGIApp, photos: int, texte: int, routes_photos: tuple[str, ...]) -> None:
+    def __init__(self, app: ASGIApp, photos: int, texte: int, routes_photos: re.Pattern[str]) -> None:
         """
         @param app - application à protéger
         @param photos - octets acceptés sur les routes qui reçoivent des photos, enveloppe du formulaire comprise
         @param texte - octets acceptés partout ailleurs
-        @param routes_photos - débuts d'adresse des routes qui reçoivent des photos
+        @param routes_photos - adresses des routes qui reçoivent des photos
         """
         self.app = app
         self.photos = photos
@@ -46,7 +48,7 @@ class LimiteTaille:
             await self.app(scope, receive, send)
             return
 
-        photos = scope["path"].startswith(self.routes_photos)
+        photos = self.routes_photos.match(scope["path"]) is not None
         maximum = self.photos if photos else self.texte
         statut = 400 if photos else 413
         detail = get_error_response(ErrorCode.IMAGE_TOO_LARGE if photos else ErrorCode.REQUEST_TOO_LARGE)

@@ -5,6 +5,10 @@ Entrées et sorties des routes de pages, d'écritures et de dettes.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:24
 @ Description: Montants entiers, quantités en texte décimal, champs illisibles nommés
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 import datetime as dt
 from typing import Annotated, Literal
@@ -16,6 +20,7 @@ from cahier.domaine.coherence import Raison
 from cahier.domaine.ligne import NomChamp
 from cahier.domaine.montant import PLAFOND
 from cahier.domaine.page import RaisonPage
+from cahier.lecture.photo import Conseil
 
 LIGNES_MAX = 100
 
@@ -46,13 +51,21 @@ class _Ligne(Entree):
     date: Jour | None = None
     client: Texte | None = None
     illisibles: list[NomChamp] = Field(default_factory=list, max_length=8)
+    a_confirmer: list[NomChamp] = Field(
+        default_factory=list,
+        max_length=8,
+        description="Valeurs lues sur la photo. À renvoyer tel quel, sauf les champs que le commerçant a retapés",
+    )
 
     @model_validator(mode="after")
     def _illisibles_vides(self) -> "_Ligne":
-        """@throws ValueError si un champ est à la fois lu et illisible, ou n'existe pas dans cette ligne"""
+        """@throws ValueError si un champ cité contredit sa valeur, ou n'existe pas dans cette ligne"""
         for champ in self.illisibles:
             if getattr(self, champ.value, "") is not None:
                 raise ValueError(f"« {champ.value} » ne peut pas être illisible ici")
+        for champ in self.a_confirmer:
+            if getattr(self, champ.value, None) is None:
+                raise ValueError(f"« {champ.value} » n'a pas de valeur à confirmer")
         return self
 
 
@@ -138,6 +151,13 @@ class PageMontree(BaseModel):
     total_illisible: bool
     somme: int | None = Field(description="Somme des ventes, ou null si un total manque")
     raisons_page: list[RaisonPage]
+    lu: list[str] = Field(description="Texte lu sur la photo, à montrer à côté. Vide pour une saisie à la main")
+
+
+class PageLue(PageMontree):
+    """Page lue sur une photo. Chaque somme attend l'accord du commerçant."""
+
+    conseils: list[Conseil] = Field(description="Ce qui a pu gêner la lecture. Vide si tout va bien")
 
 
 class PagesMontrees(BaseModel):

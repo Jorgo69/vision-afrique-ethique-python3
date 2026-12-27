@@ -5,6 +5,10 @@ Fabrique une copie propre d'une photo, réduite si on le demande.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 21:38
 @ Description: Ne garde que les pixels visibles : ni GPS, ni métadonnées, ni contenu caché
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 import io
 import struct
@@ -34,6 +38,22 @@ class Reduction:
             raise ValueError(f"Le côté maximal doit être entre 1 et {COTE_MAX_WEBP}")
 
 
+def ouvrir_proprement(contenu: bytes) -> Image.Image:
+    """
+    Ouvre une photo sans rien garder d'autre que ses pixels visibles, dans le bon sens.
+
+    @param contenu - fichier reçu, contrôlé ici avant ouverture
+    @returns une image RGB sans aucune information attachée
+    @throws ImageRefusee si l'image est piégée, coupée ou illisible
+    """
+    controler_image(contenu)
+    try:
+        with Image.open(io.BytesIO(contenu), formats=FORMATS) as image:
+            return _pixels_visibles(image)
+    except (OSError, ValueError, SyntaxError, EOFError, struct.error) as e:
+        raise ImageRefusee(ErrorCode.IMAGE_CORRUPTED) from e
+
+
 def copier_proprement(contenu: bytes, reduction: Reduction | None = None) -> bytes:
     """
     Réécrit une photo à partir de ses seuls pixels visibles, dans le bon sens.
@@ -43,13 +63,7 @@ def copier_proprement(contenu: bytes, reduction: Reduction | None = None) -> byt
     @returns une image sans EXIF, GPS, commentaire, profil ni octets ajoutés
     @throws ImageRefusee si l'image est piégée, coupée ou illisible
     """
-    controler_image(contenu)
-    try:
-        with Image.open(io.BytesIO(contenu), formats=FORMATS) as image:
-            propre = _pixels_visibles(image)
-    except (OSError, ValueError, SyntaxError, EOFError, struct.error) as e:
-        raise ImageRefusee(ErrorCode.IMAGE_CORRUPTED) from e
-
+    propre = ouvrir_proprement(contenu)
     sortie = io.BytesIO()
     if reduction is None:
         # Compression rapide : cette copie sert à la lecture, puis disparaît
