@@ -518,3 +518,13 @@
 - **Clé dans le téléphone** (`localStorage`) : un script glissé dans la page pourrait la lire. D'où une règle stricte (`Content-Security-Policy`) qui refuse tout script venu d'ailleurs, et aucun texte inséré comme du HTML.
 - **Code de secours seul** : `POST /cahiers/recuperation` rend l'identifiant et une nouvelle clé. L'identifiant était trop long pour un papier. Le code est tiré au hasard sur 100 bits, et 10 essais par heure sont permis : le deviner n'est pas possible.
 - **Limites** : les fichiers de la page comptent seulement pour l'adresse, pas pour l'appelant.
+
+## D-062 : Clé d'accès pour les routes du visage
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (demande de Jorgo d'aller jusqu'au bout)
+- **Pourquoi** : `/face` était ouvert à tous. N'importe qui pouvait occuper le serveur, ou comparer un token volé à des photos.
+- **Règle** : `VISAGE_ACCES` contient une ou plusieurs clés. Obligatoire en production, sinon démarrage refusé, comme les autres secrets (E-004). Facultative en développement.
+- **Pour qui** : les serveurs des clients, pas les téléphones. Une clé dans une application se retrouve en quelques minutes.
+- **Différente des autres secrets** : la donner à un client ne lui permet ni de lire une empreinte, ni de signer un numéro d'appareil.
+- **Limites** : une clé ne dit pas quel client a appelé, et retirer une clé demande de relancer l'API. Suffisant tant qu'il y a peu de clients.
+- **Le cahier n'en demande pas** : chaque cahier a sa propre clé.

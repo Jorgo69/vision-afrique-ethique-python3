@@ -22,7 +22,7 @@ npm install --prefix ~/outils-navigateur playwright-core
 npx --prefix ~/outils-navigateur playwright-core install chromium-headless-shell
 
 # API temporaire : le parcours va plus vite qu'une personne, d'où les limites relevées
-DEBIT_PAR_MINUTE=300 DEBIT_PAR_MINUTE_ADRESSE=600 BASE_DONNEES=/tmp/essai/cahiers.db \
+ENVIRONMENT=development DEBIT_PAR_MINUTE=300 DEBIT_PAR_MINUTE_ADRESSE=600 BASE_DONNEES=/tmp/essai/cahiers.db \
   venv/bin/python -m uvicorn app:app --port 8011 --no-proxy-headers
 
 BASE_URL=http://localhost:8011 NODE_PATH=~/outils-navigateur/node_modules \

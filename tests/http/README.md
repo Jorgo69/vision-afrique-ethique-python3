@@ -12,7 +12,7 @@
 **Rôle** : tests de bout en bout, joués avec [hurl](https://hurl.dev) (gratuit, Apache-2.0) contre une API démarrée.
 
 ```bash
-venv/bin/python -m uvicorn app:app --port 8010 --no-proxy-headers --no-access-log
+ENVIRONMENT=development venv/bin/python -m uvicorn app:app --port 8010 --no-proxy-headers --no-access-log
 # dans un autre terminal, à la racine du projet :
 hurl --test --jobs 1 --file-root . --max-time 120 --variable base_url=http://localhost:8010 tests/http/*.hurl
 ```

@@ -5,7 +5,7 @@
 **Version :** 1.0.0  
 **Base URL :** `http://localhost:8000` (développement)  
 **Format :** JSON  
-**Authentification :** aucune pour le visage, `Authorization: Bearer <clé>` pour un cahier
+**Authentification :** `Authorization: Bearer <clé>`. Pour un cahier, la clé reçue à sa création. Pour le visage (`/face/…`), une des clés de `VISAGE_ACCES`, sinon 401 `FACE_ACCESS_DENIED`. En développement, `VISAGE_ACCES` vide laisse le visage ouvert
 
 ---
 

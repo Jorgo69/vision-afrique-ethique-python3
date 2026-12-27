@@ -49,6 +49,7 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 | `test_suivi.py` | Numéro de demande, journaux sans donnée personnelle | Ibra Le Jorgo | 26/12/2026 |
 | `test_appareil.py` | Numéro d'appareil signé et falsifications | Ibra Le Jorgo | 26/12/2026 |
 | `test_acces_cahier.py` | Clé et code de secours d'un cahier, croisements entre cahiers | Ibra Le Jorgo | 27/12/2026 |
+| `test_acces_visage.py` | Clé d'accès aux routes du visage | Ibra Le Jorgo | 27/12/2026 |
 | `test_idempotence.py` | Envois répétés ou simultanés | Ibra Le Jorgo | 27/12/2026 |
 | `test_parcours_cahier.py` | Saisie, validation, corrections, dettes, refus | Ibra Le Jorgo | 27/12/2026 |
 | `test_saisie_cahier.py` | Saisies mal formées, doublons, noms proches | Ibra Le Jorgo | 27/12/2026 |

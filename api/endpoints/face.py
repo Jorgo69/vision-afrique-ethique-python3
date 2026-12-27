@@ -8,7 +8,7 @@ Gestion d'erreurs améliorée avec codes standardisés.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:58
+@ Modified time: Dimanche 27 Décembre 2026 11:15
 """
 
 from collections.abc import Iterator
@@ -18,7 +18,7 @@ import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from numpy.typing import NDArray
 
-from api.dependances import reserver_place
+from api.dependances import acces_visage, reserver_place
 from core.errors import ErrorCode, get_error_response
 from core.models import MatchResponse, TokenizeResponse
 from security import TokenRefuse, chiffrer_empreinte, dechiffrer_empreinte, meme_personne
@@ -34,8 +34,8 @@ ALLOWED_CONTENT_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
 router = APIRouter(
     prefix="/face",
     tags=["Visage"],
-    # Sur le routeur : une nouvelle route visage est limitée d'office
-    dependencies=[Depends(reserver_place)],
+    # Sur le routeur : une nouvelle route visage est protégée et limitée d'office
+    dependencies=[Depends(acces_visage), Depends(reserver_place)],
 )
 
 

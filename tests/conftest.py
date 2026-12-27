@@ -10,7 +10,7 @@ rapides (`-m "not modele"`) ne chargent jamais le modèle.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:53
+@ Modified time: Dimanche 27 Décembre 2026 11:15
 """
 from __future__ import annotations
 
@@ -35,6 +35,7 @@ if TYPE_CHECKING:
 os.environ.update(
     VISION_SECRET_PART1="secret-un-reserve-aux-tests-automatiques",
     VISAGE_CLE=urlsafe_b64encode(bytes(range(32))).rstrip(b"=").decode(),
+    VISAGE_ACCES="",
     ENVIRONMENT="development",
     # Une base neuve par lancement : les tests ne touchent jamais celle de l'utilisateur
     BASE_DONNEES=f"{mkdtemp(prefix='cahier-tests-')}/cahiers.db",

@@ -8,15 +8,17 @@ Vérifications communes à plusieurs routes.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:19
+@ Modified time: Dimanche 27 Décembre 2026 11:15
 """
 import re
 from collections.abc import AsyncIterator, Callable
+from secrets import compare_digest
 from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from core.config import settings
 from core.errors import ErrorCode, get_error_response
 from services.appareil import cle_appelant
 from services.debit import Debit, cle_adresse
@@ -62,6 +64,26 @@ def cle_du_cahier(porteur: Annotated[HTTPAuthorizationCredentials | None, Depend
             headers={"WWW-Authenticate": "Bearer"},
         )
     return porteur.credentials
+
+
+_ACCES_VISAGE = HTTPBearer(auto_error=False, scheme_name="AccesVisage", description="Clé d'accès aux routes du visage")
+
+
+def acces_visage(porteur: Annotated[HTTPAuthorizationCredentials | None, Depends(_ACCES_VISAGE)]) -> None:
+    """
+    Laisse passer un client qui a une clé d'accès. Sans clé configurée, tout passe (développement).
+
+    @throws HTTPException 401 FACE_ACCESS_DENIED si la clé manque ou n'est pas la bonne
+    """
+    cles = settings.acces_visage()
+    recue = porteur.credentials.encode() if porteur else b""
+    # Comparer avec toutes, en temps constant : la durée ne dit pas laquelle est presque bonne
+    if cles and not any([compare_digest(recue, cle.encode()) for cle in cles]):
+        raise HTTPException(
+            status_code=401,
+            detail=get_error_response(ErrorCode.FACE_ACCESS_DENIED),
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
 
 def cle_idempotence(

@@ -8,7 +8,7 @@ Texte de chaque erreur : ce qui ne va pas, et quoi faire.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:52
+@ Modified time: Dimanche 27 Décembre 2026 11:15
 """
 from core.codes_erreur import ErrorCode
 
@@ -126,6 +126,11 @@ ERROR_MESSAGES: dict[ErrorCode, dict[str, str]] = {
     ErrorCode.SERVER_BUSY: {
         "message": "Service occupé",
         "details": "Trop de demandes sont déjà en attente. Réessayez après le délai indiqué par l'en-tête Retry-After."
+    },
+
+    ErrorCode.FACE_ACCESS_DENIED: {
+        "message": "Accès au visage refusé",
+        "details": "Envoyez une clé d'accès valable dans l'en-tête « Authorization: Bearer <clé> »."
     },
 
     ErrorCode.ACCESS_KEY_REQUIRED: {
