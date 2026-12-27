@@ -14,6 +14,8 @@
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
 | `domaine/` | Règles métier, sans dépendance extérieure | Ibra Le Jorgo | 26/12/2026 |
+| `service.py` | Enchaîne domaine et stockage : valider, corriger, annuler, dettes | Ibra Le Jorgo | 27/12/2026 |
+| `export.py` | CSV pour tableur, formules neutralisées | Ibra Le Jorgo | 27/12/2026 |
 | `stockage/` | Base SQLite, en ajout seul | Ibra Le Jorgo | 27/12/2026 |
 
 **Historique** : 26/12/2026, création du domaine (T-03). 27/12/2026, enregistrement (T-05).

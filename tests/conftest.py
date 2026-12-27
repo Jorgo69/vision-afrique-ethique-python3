@@ -12,9 +12,11 @@ rapides (`-m "not modele"`) ne chargent jamais le modèle.
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 10:12
 """
+import logging
 import os
 from base64 import urlsafe_b64encode
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
 from tempfile import mkdtemp
 
 import cv2
@@ -160,3 +162,39 @@ def image_recompressee_bytes(sample_image_bytes: bytes) -> bytes:
     if not ok:
         raise RuntimeError("Recompression de l'image de test impossible")
     return encodee.tobytes()
+
+
+@pytest.fixture
+def base_cahier(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+    """Base des cahiers neuve, prête à servir. @returns son fichier"""
+    from cahier.stockage import base
+    from core.config import settings
+
+    fichier = tmp_path / "donnees" / "cahiers.db"
+    monkeypatch.setattr(settings, "BASE_DONNEES", str(fichier))
+    base.preparer()
+    yield fichier
+    base._moteurs.pop(str(fichier)).dispose()
+
+
+@pytest.fixture
+def lignes(client: AsyncClient) -> Iterator[list[str]]:
+    """Journaux écrits pendant le test, tels qu'ils sortent de l'API."""
+    from core.logger import FormatJson
+
+    recues: list[str] = []
+
+    class Memoire(logging.Handler):
+        """Garde chaque ligne mise en forme."""
+
+        def emit(self, record: logging.LogRecord) -> None:
+            """Met la ligne en forme aussitôt, comme le ferait la vraie sortie."""
+            recues.append(self.format(record))
+
+    memoire = Memoire()
+    memoire.setFormatter(FormatJson())
+    # Seulement nos journaux : pas ceux de httpx, qui écrit l'adresse appelée par le test
+    memoire.addFilter(lambda record: not record.name.startswith("httpx"))
+    logging.getLogger().addHandler(memoire)
+    yield recues
+    logging.getLogger().removeHandler(memoire)

@@ -17,6 +17,9 @@
 | `tables.py` | Description des tables | Ibra Le Jorgo | 27/12/2026 |
 | `conversion.py` | Écriture vers JSON et retour, sans perte | Ibra Le Jorgo | 27/12/2026 |
 | `journal.py` | Relit, vérifie et prolonge un journal | Ibra Le Jorgo | 27/12/2026 |
+| `acces.py` | Clé d'accès, code de secours, suppression | Ibra Le Jorgo | 27/12/2026 |
+| `idempotence.py` | Une demande renvoyée donne la même réponse, sans refaire l'action | Ibra Le Jorgo | 27/12/2026 |
+| `pages.py` | Pages en attente de validation, avec leur version | Ibra Le Jorgo | 27/12/2026 |
 
 ## Ce qui protège une écriture
 1. **La base refuse** : modifier, effacer, ou insérer ailleurs qu'à la fin. Seul un cahier entier peut être supprimé.

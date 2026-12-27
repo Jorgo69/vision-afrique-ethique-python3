@@ -13,7 +13,7 @@
 ## 🚧 État du projet
 
 Projet en reconstruction, **pas prêt pour la production**. Trois modules sont prévus :
-1. **Cahier vers données** : photographier un cahier de ventes et obtenir des lignes vérifiables ([logique métier](./docs/metier/cahier.md)). À construire.
+1. **Cahier vers données** : photographier un cahier de ventes et obtenir des lignes vérifiables ([logique métier](./docs/metier/cahier.md)). La saisie à la main, la validation, les dettes et l'export fonctionnent ([mode d'emploi](./docs/api/API.md#cahier)). La lecture de la photo reste à construire.
 2. **Visage** : l'API décrite ci-dessous. Elle reconnaît une personne sur deux photos différentes.
 3. **Preuve de vie** : quatre photos, la tête tournée dans un ordre tiré au hasard. Fonctionne ; reste à mesurer avec de vraies personnes et de vraies attaques. À essayer avec sa caméra : [page de capture](./client/preuve-de-vie/README.md).
 
@@ -242,8 +242,8 @@ docker run -p 8000:8000 --env-file .env -v cahiers:/app/donnees faceauth-api   #
 
 ### Ce qui Manque
 
-❌ **Authentification** : l'API est ouverte à tous
-❌ **Détection de vivacité** : une photo imprimée n'est pas détectée
+❌ **Authentification du visage** : ces routes sont ouvertes à tous (un cahier, lui, demande sa clé)
+❌ **Preuve de vie mesurée** : elle existe, mais n'a pas encore été essayée contre de vraies attaques
 ❌ **Mesure sur des visages africains** : à faire avec des volontaires
 
 ### Ce que Vous Devez Faire

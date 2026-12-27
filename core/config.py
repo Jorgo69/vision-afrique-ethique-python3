@@ -9,10 +9,11 @@ L'API refuse de démarrer si les secrets sont absents, faibles ou publics (E-004
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:12
+@ Modified time: Dimanche 27 Décembre 2026 10:22
 """
 from base64 import urlsafe_b64decode
 from typing import Literal, Self
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import Field, ValidationError, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -77,6 +78,8 @@ class Settings(BaseSettings):
 
     # --- Base des cahiers : un seul fichier, à sauvegarder et à garder hors de git (D-041) ---
     BASE_DONNEES: str = Field(default="donnees/cahiers.db", min_length=1)
+    # Décide du jour d'envoi d'une page : une vente du matin ne doit pas paraître écrite le lendemain
+    FUSEAU: str = "Africa/Porto-Novo"
 
     # --- Analyses d'image menées en même temps ; les suivantes attendent (E-005) ---
     ANALYSES_SIMULTANEES: int = Field(default=1, ge=1, le=8)
@@ -111,6 +114,19 @@ class Settings(BaseSettings):
         if len(secret.strip()) < LONGUEUR_MINIMALE:
             raise ValueError(f"doit contenir au moins {LONGUEUR_MINIMALE} caractères")
         return secret
+
+    @field_validator("FUSEAU")
+    @classmethod
+    def _fuseau_connu(cls, fuseau: str) -> str:
+        """
+        @returns la valeur inchangée
+        @throws ValueError si ce fuseau n'existe pas : mieux vaut le savoir au démarrage
+        """
+        try:
+            ZoneInfo(fuseau)
+        except (ZoneInfoNotFoundError, ValueError, OSError) as e:
+            raise ValueError("doit être un fuseau connu, comme Africa/Porto-Novo") from e
+        return fuseau
 
     @field_validator("VISAGE_CLE", "VISAGE_CLES_ANCIENNES")
     @classmethod

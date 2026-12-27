@@ -7,19 +7,22 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:58
+@ Modified time: Dimanche 27 Décembre 2026 10:19
 """
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.utils import get_openapi
 from limits import RateLimitItemPerHour, RateLimitItemPerMinute
 
 # Import du routeur et du texte de présentation
 from api.description import DESCRIPTION
-from api.endpoints import appareil, face, vivant
+from api.endpoints import appareil, cahiers, face, pages, vivant
+from api.erreurs_cahier import brancher
+from api.erreurs_saisie import saisie_refusee
 from cahier.stockage.base import preparer
 
 # Import de la configuration et du logger
@@ -162,6 +165,10 @@ app = FaceAuthAPI(
         {
             "name": "Preuve de vie",
             "description": "Les mêmes services, avec quatre photos qui suivent des mouvements tirés au hasard"
+        },
+        {
+            "name": "Cahier",
+            "description": "Cahier de ventes et de dettes, protégé par une clé"
         }
     ]
 )
@@ -170,7 +177,9 @@ app = FaceAuthAPI(
 # suivi, total de l'adresse, création d'appareil, numéro d'appareil, débit de l'appelant, taille.
 
 # Couper les envois énormes avant de les lire : 1 Mo de marge pour l'enveloppe du formulaire
-app.add_middleware(LimiteTaille, maximum=face.MAX_IMAGE_SIZE + 1024 * 1024)
+app.add_middleware(
+    LimiteTaille, photos=face.MAX_IMAGE_SIZE + 1024 * 1024, texte=256 * 1024, routes_photos=("/face/",)
+)
 
 par_appelant = Debit(RateLimitItemPerMinute(settings.DEBIT_PAR_MINUTE))
 app.add_middleware(LimiteDebit, debit=par_appelant, cle=cle_appelant)
@@ -185,7 +194,7 @@ app.add_middleware(LimiteDebit, debit=creations, cle=cle_creation)
 par_adresse = Debit(RateLimitItemPerMinute(settings.DEBIT_PAR_MINUTE_ADRESSE))
 app.add_middleware(LimiteDebit, debit=par_adresse, cle=cle_adresse)
 
-DEBITS = (par_appelant, creations, par_adresse)
+DEBITS = (par_appelant, creations, par_adresse, cahiers.CREATIONS, cahiers.RECUPERATIONS)
 
 # Toujours en dernier : il entoure tout, donc même un refus porte un numéro de demande
 app.add_middleware(Suivi)
@@ -194,6 +203,10 @@ app.add_middleware(Suivi)
 app.include_router(face.router)
 app.include_router(vivant.router)
 app.include_router(appareil.router)
+app.include_router(cahiers.router)
+app.include_router(pages.router)
+brancher(app)
+app.add_exception_handler(RequestValidationError, saisie_refusee)
 
 
 # --- ROUTES DE SANTÉ ---

@@ -14,6 +14,7 @@ from cahier.domaine.coherence import Constat, Raison
 from cahier.domaine.journal import Annulation, Ecriture, Inscription
 from cahier.domaine.ligne import Champ, Ligne, Manque, NomChamp, Remboursement, Vente
 from cahier.domaine.montant import Montant
+from cahier.domaine.page import Page
 from cahier.domaine.quantite import Quantite
 from cahier.domaine.validation import LigneValidee, Signature
 
@@ -188,3 +189,25 @@ def depuis_texte(numero: int, texte: str) -> Ecriture:
     # ValueError couvre le JSON abîmé et tous les refus du domaine
     except (KeyError, ValueError) as e:
         raise ContenuIllisible("écriture illisible") from e
+
+
+def page_en_texte(page: Page) -> str:
+    """@returns une page saisie, en JSON"""
+    return json.dumps(
+        {"v": VERSION, "lignes": [ligne_en_json(ligne) for ligne in page.lignes], "total": _champ(page.total)}
+    )
+
+
+def page_depuis_texte(texte: str) -> Page:
+    """
+    @returns la page saisie
+    @throws ContenuIllisible si le texte ne donne pas une page valide
+    """
+    try:
+        o = _objet(json.loads(texte))
+        if o["v"] != VERSION:
+            raise ContenuIllisible("version inconnue")
+        total = _manque(o["total"]) or Montant(_entier(o["total"]))
+        return Page(tuple(ligne_depuis_json(ligne) for ligne in _liste(o["lignes"])), total)
+    except (KeyError, ValueError) as e:
+        raise ContenuIllisible("page illisible") from e

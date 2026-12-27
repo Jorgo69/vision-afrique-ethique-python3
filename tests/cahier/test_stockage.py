@@ -9,7 +9,6 @@ Journal enregistré : ajout seul, falsifications révélées, tout ou rien (T-05
 import datetime as dt
 import sqlite3
 import stat
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -23,23 +22,18 @@ from cahier.stockage import base
 from cahier.stockage.base import ecrire, lire, preparer
 from cahier.stockage.journal import JournalFalsifie, Registre, ouvrir, prolonger, sceller
 from cahier.stockage.tables import cahiers, ecritures
-from core.config import settings
 from tests.cahier.strategies import ENVOI
 
 MOMENT = Signature("test", dt.datetime(2026, 12, 26, 12, tzinfo=dt.UTC))
 
 
 @pytest.fixture
-def fichier(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
-    """Base neuve, avec deux cahiers vides."""
-    chemin = tmp_path / "donnees" / "cahiers.db"
-    monkeypatch.setattr(settings, "BASE_DONNEES", str(chemin))
-    preparer()
+def fichier(base_cahier: Path) -> Path:
+    """Base neuve, avec trois cahiers vides."""
     with ecrire() as connexion:
         for nom in ("a", "b", "vide"):
             connexion.execute(insert(cahiers).values(id=nom, cree_le="2026-12-26", sceau=sceller(nom)))
-    yield chemin
-    base._moteurs.pop(str(chemin)).dispose()
+    return base_cahier
 
 
 def validee(francs: int) -> LigneValidee:
@@ -82,7 +76,7 @@ def test_enregistrer_puis_relire(fichier: Path) -> None:
     with ecrire() as connexion:
         journal = journal.annuler(1, "doublon", MOMENT).corriger(2, validee(250), "erreur", MOMENT)
         prolonger(connexion, ouvrir(connexion, "a"), journal)
-    base._moteurs.pop(str(fichier)).dispose()
+    base._moteurs[str(fichier)].dispose()
     assert relu() == journal
     assert relu("b") == Journal()
 

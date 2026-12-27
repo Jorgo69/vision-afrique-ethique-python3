@@ -4,15 +4,22 @@ Vérifications communes à plusieurs routes.
 @ Author: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 23:34
-@ Description: Réservation d'une place dans la file d'attente des analyses
-"""
-from collections.abc import AsyncIterator
+@ Description: Place dans la file d'attente, clé du cahier, clé d'idempotence, limites par route
 
-from fastapi import HTTPException, Request
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:19
+"""
+import re
+from collections.abc import AsyncIterator, Callable
+from typing import Annotated
+
+from fastapi import Depends, Header, HTTPException, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from core.errors import ErrorCode, get_error_response
 from services.appareil import cle_appelant
-from services.debit import cle_adresse
+from services.debit import Debit, cle_adresse
 from services.execution import FilePleine, place_d_analyse
 
 # Délai conseillé quand la file est pleine : le temps qu'une dizaine d'analyses se terminent
@@ -36,3 +43,54 @@ async def reserver_place(request: Request) -> AsyncIterator[None]:
             detail=get_error_response(ErrorCode.SERVER_BUSY),
             headers={"Retry-After": str(ATTENTE_FILE_PLEINE)},
         ) from e
+
+
+# auto_error=False : garder notre format d'erreur. Fait apparaître le bouton « Authorize » de la documentation
+_PORTEUR = HTTPBearer(auto_error=False, description="Clé reçue à la création du cahier")
+_IDEMPOTENCE = re.compile(r"[A-Za-z0-9_-]{8,128}")
+
+
+def cle_du_cahier(porteur: Annotated[HTTPAuthorizationCredentials | None, Depends(_PORTEUR)]) -> str:
+    """
+    @returns la clé reçue, pas encore vérifiée
+    @throws HTTPException 401 ACCESS_KEY_REQUIRED si elle manque
+    """
+    if porteur is None or not porteur.credentials:
+        raise HTTPException(
+            status_code=401,
+            detail=get_error_response(ErrorCode.ACCESS_KEY_REQUIRED),
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return porteur.credentials
+
+
+def cle_idempotence(
+    idempotency_key: Annotated[str | None, Header(description="Identifiant neuf pour chaque action")] = None,
+) -> str:
+    """
+    @returns l'identifiant de l'action
+    @throws HTTPException 400 IDEMPOTENCY_KEY_REQUIRED : sans lui, un renvoi compterait deux fois
+    """
+    if idempotency_key is None or not _IDEMPOTENCE.fullmatch(idempotency_key):
+        raise HTTPException(400, get_error_response(ErrorCode.IDEMPOTENCY_KEY_REQUIRED))
+    return idempotency_key
+
+
+def limiter(debit: Debit) -> Callable[[Request], None]:
+    """
+    Fabrique une limite propre à une route, en plus des limites générales.
+
+    @param debit - compteur, par adresse réseau : un appareil neuf ne remet pas le compte à zéro
+    """
+
+    def compter(request: Request) -> None:
+        """@throws HTTPException 429 TOO_MANY_REQUESTS avec le délai à attendre"""
+        attente = debit.attente(cle_adresse(request.scope))
+        if attente is not None:
+            raise HTTPException(
+                status_code=429,
+                detail=get_error_response(ErrorCode.TOO_MANY_REQUESTS),
+                headers={"Retry-After": str(attente)},
+            )
+
+    return compter
