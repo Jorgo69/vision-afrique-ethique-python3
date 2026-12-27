@@ -62,6 +62,7 @@ python -m services.modeles
 # 5. Configurer les secrets
 cp .env.example .env
 # Éditez .env : l'API refuse de démarrer sans VISION_SECRET_PART1 et VISAGE_CLE
+# En production, il faut aussi VISAGE_ACCES, la clé que vos serveurs envoient pour utiliser /face
 # Créez chacun avec : python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 
 # 6. Lancer l'API
@@ -240,17 +241,18 @@ docker run -p 8000:8000 --env-file .env -v cahiers:/app/donnees faceauth-api   #
 ✅ **Validation stricte** : taille, format, dimensions
 ✅ **Photos trompeuses refusées** : plusieurs visages, visage trop petit ou flou
 ✅ **Envois limités** : 30 demandes par minute et par appareil, avec un total par adresse
+✅ **Clé d'accès pour le visage**, obligatoire en production, et une clé par cahier
 ✅ **Secrets obligatoires** : démarrage refusé s'ils sont absents, faibles ou publics
 
 ### Ce qui Manque
 
-❌ **Authentification du visage** : ces routes sont ouvertes à tous (un cahier, lui, demande sa clé)
 ❌ **Preuve de vie mesurée** : elle existe, mais n'a pas encore été essayée contre de vraies attaques
 ❌ **Mesure sur des visages africains** : à faire avec des volontaires
 
 ### Ce que Vous Devez Faire
 
 ⚠️ **Gardez une copie de `VISAGE_CLE`** en lieu sûr, jamais dans la base qui contient les tokens  
+⚠️ **Gardez `VISAGE_ACCES` sur vos serveurs** : dans une page web ou une application, elle se retrouve
 ⚠️ **Utilisez HTTPS** en production  
 ⚠️ **Ne loggez JAMAIS** les images ou embeddings  
 ⚠️ **Empêchez de modifier un token** dans votre base : remplacer celui d'une personne par le sien permettrait de se faire passer pour elle  

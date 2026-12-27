@@ -8,7 +8,7 @@ Tests des secrets obligatoires (E-004) : refus clair, sans jamais afficher un se
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:27
+@ Modified time: Dimanche 27 Décembre 2026 11:15
 """
 import os
 import secrets
@@ -24,6 +24,7 @@ from core.config import ConfigurationRefusee, charger_settings
 RACINE = Path(__file__).parents[1]
 BON_1 = "Zq8f-premier-secret-de-test-suffisamment-long"
 BON_2 = secrets.token_urlsafe(32)
+ACCES = secrets.token_urlsafe(32)
 
 
 @pytest.fixture
@@ -32,9 +33,9 @@ def charger(monkeypatch):
 
     def _charger(**variables):
         """Une variable à None est retirée de l'environnement."""
-        for nom in ("VISION_SECRET_PART1", "VISAGE_CLE", "VISAGE_CLES_ANCIENNES", "ENVIRONMENT"):
+        for nom in ("VISION_SECRET_PART1", "VISAGE_CLE", "VISAGE_CLES_ANCIENNES", "VISAGE_ACCES", "ENVIRONMENT"):
             monkeypatch.delenv(nom, raising=False)
-        for nom, valeur in variables.items():
+        for nom, valeur in ({"VISAGE_ACCES": ACCES} | variables).items():
             monkeypatch.setenv(nom, valeur)
         return charger_settings(env_file=None)
 
@@ -108,6 +109,25 @@ def test_cle_faible_refusee(charger, cle, environnement):
     with pytest.raises(ConfigurationRefusee, match="VISAGE_CLE") as refus:
         charger(VISION_SECRET_PART1=BON_1, ENVIRONMENT=environnement, **variables)
     assert not cle or cle not in str(refus.value)
+
+
+@pytest.mark.parametrize("acces", ["", " ", "trop-court", "A" * 43, BON_2, f"{ACCES},", f"{ACCES},{BON_2}"])
+def test_acces_au_visage_obligatoire_en_production(charger, acces):
+    """Absente, faible ou identique à la clé qui chiffre les visages : démarrage refusé."""
+    with pytest.raises(ConfigurationRefusee, match="VISAGE_ACCES") as refus:
+        charger(VISION_SECRET_PART1=BON_1, VISAGE_CLE=BON_2, VISAGE_ACCES=acces, ENVIRONMENT="production")
+    assert BON_2 not in str(refus.value) and ACCES not in str(refus.value)
+
+
+def test_acces_facultatif_en_developpement(charger):
+    """Essayer l'API chez soi reste simple, mais une clé mal écrite est refusée partout."""
+    bons = {"VISION_SECRET_PART1": BON_1, "VISAGE_CLE": BON_2, "ENVIRONMENT": "development"}
+    assert charger(**bons, VISAGE_ACCES="").acces_visage() == []
+    autre = secrets.token_urlsafe(32)
+    assert charger(**bons, VISAGE_ACCES=f"{ACCES}, {autre}").acces_visage() == [ACCES, autre]
+    assert ACCES not in repr(charger(**bons))
+    with pytest.raises(ConfigurationRefusee, match="VISAGE_ACCES"):
+        charger(**bons, VISAGE_ACCES="trop-court")
 
 
 def test_anciennes_cles_controlees_aussi(charger):

@@ -5,6 +5,10 @@ Routes avec preuve de vie : la personne tourne la tête dans un ordre tiré au h
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 09:58
 @ Description: POST /face/defis, /face/enregistrer et /face/verifier (T-14)
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 11:15
 """
 from collections.abc import Sequence
 from typing import Annotated
@@ -13,7 +17,7 @@ import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
 from numpy.typing import NDArray
 
-from api.dependances import reserver_place
+from api.dependances import acces_visage, reserver_place
 from api.endpoints.face import MAX_IMAGE_SIZE, traduire_erreurs, validate_image
 from core.errors import ErrorCode, get_error_response
 from core.models import ChallengeResponse, MatchResponse, TokenizeResponse
@@ -22,7 +26,7 @@ from services.defi import DUREE, NOMBRE_ORDRES, DefiRefuse, creer_defi, utiliser
 from services.execution import hors_boucle
 from services.preuve_de_vie import correspond, verifier_photos
 
-router = APIRouter(prefix="/face", tags=["Preuve de vie"])
+router = APIRouter(prefix="/face", tags=["Preuve de vie"], dependencies=[Depends(acces_visage)])
 
 type Photos = Annotated[
     list[UploadFile],

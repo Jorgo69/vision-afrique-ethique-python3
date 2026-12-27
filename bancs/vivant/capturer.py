@@ -5,6 +5,10 @@ Ouvre la page de capture sur ce PC, reliée à l'API.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:05
 @ Description: python -m bancs.vivant.capturer, puis http://localhost:8020
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 11:15
 """
 from pathlib import Path
 from typing import Annotated
@@ -13,6 +17,7 @@ import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
+from api.dependances import acces_visage
 from app import app as api
 from bancs.vivant.captures import DOSSIER, Essai, compter, garder, relire
 from services.face_extractor import preload_model
@@ -70,5 +75,7 @@ if __name__ == "__main__":
     # Le démarrage d'une application montée n'est pas joué : vérifier les modèles ici
     preload_model()
     print("Ouvrez http://localhost:8020 dans un navigateur, sur ce PC. Ctrl+C pour arrêter.")
+    # La page n'a pas de clé à montrer. Ici et pas plus haut : importer ce fichier ne doit rien ouvrir
+    api.dependency_overrides[acces_visage] = lambda: None
     # Ce PC seulement : la page montre des visages, et le navigateur refuse la caméra ailleurs sans HTTPS
     uvicorn.run(serveur, host="127.0.0.1", port=8020, proxy_headers=False, access_log=False)

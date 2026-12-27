@@ -9,7 +9,7 @@ L'API refuse de démarrer si les secrets sont absents, faibles ou publics (E-004
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:34
+@ Modified time: Dimanche 27 Décembre 2026 11:15
 """
 from base64 import urlsafe_b64decode
 from typing import Literal, Self
@@ -24,7 +24,7 @@ OCTETS_VARIES = 16
 # Débuts des secrets écrits dans le dépôt, qui est public : tout le monde les connaît
 DEBUTS_PUBLICS = ("dev_secret_part", "votre_chaine_aleatoire", "une_autre_chaine", "remplace_par")
 AIDE = (
-    "Créez VISION_SECRET_PART1 et VISAGE_CLE dans .env (modèle : .env.example), chacun avec :\n"
+    "Créez VISION_SECRET_PART1, VISAGE_CLE et VISAGE_ACCES dans .env (modèle : .env.example), chacun avec :\n"
     '  python3 -c "import secrets; print(secrets.token_urlsafe(32))"'
 )
 
@@ -64,6 +64,9 @@ class Settings(BaseSettings):
     VISAGE_CLE: str = Field(repr=False)
     # Clés précédentes, séparées par des virgules : elles lisent encore leurs tokens
     VISAGE_CLES_ANCIENNES: str = Field(default="", repr=False)
+
+    # Ouvre les routes du visage. Plusieurs clés séparées par des virgules : une par client, ou pour en changer
+    VISAGE_ACCES: str = Field(default="", repr=False)
 
     # --- Ressemblance à partir de laquelle deux visages sont la même personne (D-046) ---
     # Pas moins de 0,363 : au-dessous, plus d'un inconnu sur 1 000 serait accepté (D-044)
@@ -131,7 +134,7 @@ class Settings(BaseSettings):
             raise ValueError("doit être un fuseau connu, comme Africa/Porto-Novo") from e
         return fuseau
 
-    @field_validator("VISAGE_CLE", "VISAGE_CLES_ANCIENNES")
+    @field_validator("VISAGE_CLE", "VISAGE_CLES_ANCIENNES", "VISAGE_ACCES")
     @classmethod
     def _cles_solides(cls, texte: str, info: ValidationInfo) -> str:
         """
@@ -151,6 +154,10 @@ class Settings(BaseSettings):
         anciennes = self.VISAGE_CLES_ANCIENNES.strip()
         return [_lire_cle(cle) for cle in (self.VISAGE_CLE, *(anciennes.split(",") if anciennes else ()))]
 
+    def acces_visage(self) -> list[str]:
+        """@returns les clés qui ouvrent les routes du visage. Aucune : routes ouvertes, en développement"""
+        return [cle.strip() for cle in self.VISAGE_ACCES.split(",") if cle.strip()]
+
     @model_validator(mode="after")
     def _secrets_utilisables(self) -> Self:
         """
@@ -161,6 +168,12 @@ class Settings(BaseSettings):
         """
         if self.VISION_SECRET_PART1.strip() == self.VISAGE_CLE.strip():
             raise ValueError("VISION_SECRET_PART1 et VISAGE_CLE doivent être différents")
+        # La clé d'accès est donnée à des clients : elle ne doit rien déchiffrer ni signer
+        secrets = {s.strip() for s in (self.VISION_SECRET_PART1, self.VISAGE_CLE, *self.VISAGE_CLES_ANCIENNES.split(","))}
+        if secrets.intersection(self.acces_visage()):
+            raise ValueError("VISAGE_ACCES doit être différente des autres secrets")
+        if self.ENVIRONMENT == "production" and not self.acces_visage():
+            raise ValueError("VISAGE_ACCES est obligatoire en production : sans elle, les routes du visage sont ouvertes à tous")
         public = self.VISION_SECRET_PART1.strip().lower().startswith(DEBUTS_PUBLICS)
         if public and self.ENVIRONMENT == "production":
             raise ValueError("VISION_SECRET_PART1 est un exemple publié dans le dépôt, interdit en production")

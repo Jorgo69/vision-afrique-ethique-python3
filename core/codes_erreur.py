@@ -8,7 +8,7 @@ Codes d'erreur de l'API.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:52
+@ Modified time: Dimanche 27 Décembre 2026 11:15
 """
 from enum import Enum
 
@@ -55,6 +55,7 @@ class ErrorCode(str, Enum):
 
 
     # Cahier
+    FACE_ACCESS_DENIED = "FACE_ACCESS_DENIED"
     ACCESS_KEY_REQUIRED = "ACCESS_KEY_REQUIRED"
     NOTEBOOK_NOT_FOUND = "NOTEBOOK_NOT_FOUND"
     IDEMPOTENCY_KEY_REQUIRED = "IDEMPOTENCY_KEY_REQUIRED"
