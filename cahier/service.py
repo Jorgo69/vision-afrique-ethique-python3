@@ -5,15 +5,21 @@ Enchaîne le domaine et la base : valider une page, corriger, annuler, lire les 
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:22
 @ Description: Chaque fonction travaille dans la transaction de l'appelant
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:46
 """
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import Connection
 
 from cahier.domaine.coherence import Constat, controler
+from cahier.domaine.doublon import deja_saisie
 from cahier.domaine.journal import Annulation, Ecriture, Inscription, Journal, cle_client
-from cahier.domaine.ligne import Ligne, Vente
+from cahier.domaine.ligne import Ligne, NomChamp, Vente
+from cahier.domaine.noms import nom_proche
 from cahier.domaine.page import ControlePage, RaisonPage, controler_page
 from cahier.domaine.suggestion import Suggestion, suggerer
 from cahier.domaine.validation import LigneValidee, PageValidee, Signature, ValidationRefusee
@@ -69,17 +75,27 @@ class Dette:
     francs: int
 
 
-def controler_brouillon(brouillon: Brouillon) -> PageControlee:
-    """@returns la page avec ses constats et ses suggestions"""
+def controler_brouillon(brouillon: Brouillon, journal: Journal) -> PageControlee:
+    """
+    @param journal - comptes actuels, pour repérer une page déjà saisie et les noms connus
+    @returns la page avec ses constats et ses suggestions
+    """
+    connues = [e.validee.ligne for e in actives(journal)]
+    noms = {ligne.client: None for ligne in connues if isinstance(ligne.client, str)}
     lignes = tuple(
-        LigneControlee(
-            ligne,
-            controler(ligne, brouillon.date_envoi),
-            suggerer(ligne) if isinstance(ligne, Vente) else (),
-        )
+        LigneControlee(ligne, controler(ligne, brouillon.date_envoi), _suggestions(ligne, noms))
         for ligne in brouillon.page.lignes
     )
-    return PageControlee(brouillon, lignes, controler_page(brouillon.page))
+    return PageControlee(
+        brouillon, lignes, controler_page(brouillon.page, deja_saisie(brouillon.page.lignes, connues))
+    )
+
+
+def _suggestions(ligne: Ligne, noms: Iterable[str]) -> tuple[Suggestion, ...]:
+    """@returns les sommes calculables, et un client connu si le nom est presque le même"""
+    proche = nom_proche(ligne.client, noms) if isinstance(ligne.client, str) else None
+    client = (Suggestion(NomChamp.CLIENT, proche),) if proche else ()
+    return client + (suggerer(ligne) if isinstance(ligne, Vente) else ())
 
 
 def _enregistrer(connexion: Connection, cahier_id: str, prolongement: Callable[[Journal], Journal]) -> tuple[Ecriture, ...]:
@@ -111,11 +127,11 @@ def valider_page(
 
     @param version - version que le commerçant a sous les yeux
     @param acceptes - constats acceptés, ligne par ligne
-    @param raisons - défauts du total de page acceptés
+    @param raisons - défauts de la page acceptés, dont « déjà saisie »
     @param signature - qui valide, et quand
     @returns les écritures créées
     @throws LigneRefusee avec la place de la première ligne en cause
-    @throws ValidationRefusee si le total ou le nombre de lignes ne va pas
+    @throws ValidationRefusee si le total ou le nombre de lignes ne va pas, ou si la page semble déjà saisie
     @throws PageChangee, PageIntrouvable, PageDejaValidee ou CahierPlein
     """
     brouillon = pages.lire(connexion, cahier_id, page_id)
@@ -129,9 +145,13 @@ def valider_page(
             lignes.append(LigneValidee(ligne, brouillon.date_envoi, accepte, signature))
         except ValidationRefusee as e:
             raise LigneRefusee(rang, e) from e
-    validee = PageValidee(brouillon.page, raisons, tuple(lignes))
 
-    ajoutees = _enregistrer(connexion, cahier_id, lambda journal: journal.inscrire_page(validee))
+    def inscrire(journal: Journal) -> Journal:
+        """Compare aux comptes du moment : la même page a pu être validée depuis l'affichage."""
+        double = deja_saisie(brouillon.page.lignes, [e.validee.ligne for e in actives(journal)])
+        return journal.inscrire_page(PageValidee(brouillon.page, raisons, tuple(lignes), double))
+
+    ajoutees = _enregistrer(connexion, cahier_id, inscrire)
     pages.marquer_validee(connexion, page_id)
     return ajoutees
 

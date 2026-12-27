@@ -17,7 +17,8 @@ python-multipart==0.0.37
 # RECONNAISSANCE FACIALE (IA)
 # ============================================
 # OpenCV : Lecture des images, et exécution des modèles de visage YuNet et SFace (Apache-2.0)
-opencv-python==4.8.1.78
+# Variante « headless » : RapidOCR l'exige, et deux variantes installées ensemble s'écraseraient
+opencv-python-headless==4.8.1.78
 
 # Pillow : Lecture du format et des dimensions sans ouvrir l'image (T-11)
 pillow==13.0.0
@@ -39,6 +40,12 @@ limits==5.8.0
 # ============================================
 # SQLAlchemy : Accès à SQLite, puis à PostgreSQL le jour où il faudra plusieurs serveurs (MIT)
 sqlalchemy==2.1.10
+
+# RapidOCR : Lecture d'une photo de cahier avec PP-OCRv6 (Apache-2.0)
+rapidocr==3.10.1
+
+# ONNX Runtime : Exécute les modèles de lecture sur le processeur (MIT)
+onnxruntime==1.32.0
 
 # Alembic : Création et mise à jour des tables au démarrage (MIT)
 alembic==1.20.1

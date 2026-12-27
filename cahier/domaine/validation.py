@@ -5,6 +5,10 @@ Décision humaine sur une ligne ou une page (règles M-08 et M-09).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 15:12
 @ Description: Une ligne validée qui existe a forcément été acceptée en connaissance de cause
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:46
 """
 import datetime as dt
 from dataclasses import dataclass
@@ -103,13 +107,15 @@ class PageValidee:
     page: Page
     acceptees: frozenset[RaisonPage]
     lignes: tuple[LigneValidee, ...]
+    # Calculé par l'appelant, seul à connaître les écritures déjà enregistrées
+    deja_saisie: bool = False
 
     def __post_init__(self) -> None:
         """
-        @throws ValidationRefusee si une ligne manque ou si le total n'est pas accepté
+        @throws ValidationRefusee si une ligne manque, ou si une raison de la page n'est pas acceptée
         """
         if tuple(validee.ligne for validee in self.lignes) != self.page.lignes:
             raise ValidationRefusee("Les lignes validées ne sont pas celles de la page")
-        raisons = controler_page(self.page).raisons
+        raisons = controler_page(self.page, self.deja_saisie).raisons
         if raisons != self.acceptees:
-            raise ValidationRefusee("Le total de la page est à vérifier", raisons_page=raisons ^ self.acceptees)
+            raise ValidationRefusee("La page est à vérifier", raisons_page=raisons ^ self.acceptees)

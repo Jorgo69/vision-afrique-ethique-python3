@@ -137,3 +137,10 @@ def test_contenu_abime_refuse(avant: str, apres: str) -> None:
     assert avant in BON
     with pytest.raises(ContenuIllisible):
         depuis_texte(1, BON.replace(avant, apres))
+
+
+def test_ligne_saisie_garde_sa_forme() -> None:
+    """Le nouveau champ n'apparaît que s'il sert : les empreintes des anciennes écritures restent justes."""
+    ligne = Vente(total=Montant(500))
+    assert "a_confirmer" not in ligne_en_json(ligne)
+    assert ligne_depuis_json(ligne_en_json(ligne)) == ligne

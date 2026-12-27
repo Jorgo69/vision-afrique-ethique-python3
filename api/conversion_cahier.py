@@ -5,6 +5,10 @@ Passe des modèles de l'API aux types du domaine, et retour.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:24
 @ Description: Absent et illisible restent distincts dans les deux sens
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 from collections.abc import Iterable
 
@@ -61,8 +65,14 @@ def ligne_du_domaine(modele: LigneModele) -> Ligne:
         return champ(nom, None if valeur is None else Montant(valeur))
 
     date, client = champ(NomChamp.DATE, modele.date), champ(NomChamp.CLIENT, modele.client)
+    a_confirmer = frozenset(modele.a_confirmer)
     if isinstance(modele, RemboursementModele):
-        return Remboursement(date=date, client=client, montant=montant(NomChamp.MONTANT, modele.montant))
+        return Remboursement(
+            date=date,
+            client=client,
+            montant=montant(NomChamp.MONTANT, modele.montant),
+            a_confirmer=a_confirmer,
+        )
     return Vente(
         date=date,
         client=client,
@@ -72,6 +82,7 @@ def ligne_du_domaine(modele: LigneModele) -> Ligne:
         total=montant(NomChamp.TOTAL, modele.total),
         paye=montant(NomChamp.PAYE, modele.paye),
         reste=montant(NomChamp.RESTE, modele.reste),
+        a_confirmer=a_confirmer,
     )
 
 
@@ -100,6 +111,7 @@ def _francs(champ: Champ[Montant]) -> int | None:
 def ligne_montree(ligne: Ligne) -> VenteModele | RemboursementModele:
     """@returns la ligne, telle que l'application l'a envoyée"""
     illisibles = [nom for nom in NomChamp if getattr(ligne, nom.value, None) is Manque.ILLISIBLE]
+    a_confirmer = [nom for nom in NomChamp if nom in ligne.a_confirmer]
     if isinstance(ligne, Remboursement):
         return RemboursementModele(
             type="remboursement",
@@ -107,6 +119,7 @@ def ligne_montree(ligne: Ligne) -> VenteModele | RemboursementModele:
             client=_valeur(ligne.client),
             montant=_francs(ligne.montant),
             illisibles=illisibles,
+            a_confirmer=a_confirmer,
         )
     quantite = _valeur(ligne.quantite)
     return VenteModele(
@@ -120,6 +133,7 @@ def ligne_montree(ligne: Ligne) -> VenteModele | RemboursementModele:
         paye=_francs(ligne.paye),
         reste=_francs(ligne.reste),
         illisibles=illisibles,
+        a_confirmer=a_confirmer,
     )
 
 
@@ -134,6 +148,13 @@ def constats_du_domaine(modeles: Iterable[ConstatModele]) -> frozenset[Constat]:
     return frozenset(Constat(modele.raison, modele.champ) for modele in modeles)
 
 
+def _valeur_proposee(valeur: Montant | Quantite | str) -> int | str:
+    """@returns la valeur, sous la forme attendue dans la ligne"""
+    if isinstance(valeur, Montant):
+        return valeur.francs
+    return quantite_decimale(valeur, ".") if isinstance(valeur, Quantite) else valeur
+
+
 def page_montree(page: PageControlee) -> PageMontree:
     """@returns la page avec ses défauts et ses propositions"""
     ecrite = page.brouillon.page
@@ -146,13 +167,7 @@ def page_montree(page: PageControlee) -> PageMontree:
                 ligne=ligne_montree(ligne.ligne),
                 constats=constats_montres(ligne.constats),
                 suggestions=[
-                    SuggestionModele(
-                        champ=s.champ,
-                        valeur=s.valeur.francs
-                        if isinstance(s.valeur, Montant)
-                        else quantite_decimale(s.valeur, "."),
-                    )
-                    for s in ligne.suggestions
+                    SuggestionModele(champ=s.champ, valeur=_valeur_proposee(s.valeur)) for s in ligne.suggestions
                 ],
             )
             for ligne in page.lignes
@@ -161,6 +176,7 @@ def page_montree(page: PageControlee) -> PageMontree:
         total_illisible=ecrite.total is Manque.ILLISIBLE,
         somme=page.controle.somme,
         raisons_page=sorted(page.controle.raisons, key=lambda raison: raison.value),
+        lu=list(page.brouillon.lu),
     )
 
 

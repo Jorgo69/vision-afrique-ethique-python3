@@ -5,6 +5,10 @@ Contrôle d'une ligne : cohérente, ou à vérifier avec toutes les raisons.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 14:08
 @ Description: Règles M-02, M-03, M-07, M-10, M-12 et M-13
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:41
 """
 import datetime as dt
 from dataclasses import dataclass
@@ -30,6 +34,7 @@ class Raison(Enum):
     PAIEMENT_NON_PRECISE = "paiement_non_precise"  # M-12
     DATE_FUTURE = "date_future"  # M-07
     DATE_TROP_ANCIENNE = "date_trop_ancienne"  # M-07
+    LECTURE_A_CONFIRMER = "lecture_a_confirmer"  # M-14
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +54,8 @@ def controler(ligne: Ligne, date_envoi: dt.date) -> tuple[Constat, ...]:
     @returns tous les constats ; un résultat vide veut dire que la ligne est cohérente
     """
     constats = _illisibles(ligne) + _controler_date(ligne.date, date_envoi)
+    # Dans l'ordre des champs : un ensemble n'en a pas
+    constats += [Constat(Raison.LECTURE_A_CONFIRMER, nom) for nom in NomChamp if nom in ligne.a_confirmer]
     if isinstance(ligne, Remboursement):
         return tuple(constats + _controler_remboursement(ligne))
     return tuple(constats + _controler_calcul(ligne) + _controler_paiement(ligne) + _controler_debiteur(ligne))

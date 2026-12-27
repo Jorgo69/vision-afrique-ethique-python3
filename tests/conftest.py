@@ -10,19 +10,25 @@ rapides (`-m "not modele"`) ne chargent jamais le modèle.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:12
+@ Modified time: Dimanche 27 Décembre 2026 10:53
 """
+from __future__ import annotations
+
 import logging
 import os
 from base64 import urlsafe_b64encode
 from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 from tempfile import mkdtemp
+from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
 import pytest
 from httpx import ASGITransport, AsyncClient
+
+if TYPE_CHECKING:
+    from tests.outils_cahier import Cahier
 
 # Secrets propres aux tests, posés avant tout import de l'application :
 # les tests ne lisent jamais ceux du .env, et passent sur une copie neuve du dépôt
@@ -61,6 +67,7 @@ def interdire_modele_aux_tests_rapides(
         raise RuntimeError("Test sans marqueur 'modele' : chargement du modèle interdit")
 
     monkeypatch.setattr("services.face_extractor._get_model", refuser)
+    monkeypatch.setattr("cahier.lecture.photo.obtenir_moteur", refuser)
 
 
 @pytest.fixture(autouse=True)
@@ -175,6 +182,15 @@ def base_cahier(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pat
     base.preparer()
     yield fichier
     base._moteurs.pop(str(fichier)).dispose()
+
+
+@pytest.fixture
+async def cahier(client: AsyncClient, base_cahier: Path) -> Cahier:
+    """@returns un cahier neuf, dans une base neuve"""
+    from tests.outils_cahier import Cahier
+
+    cree = (await client.post("/cahiers")).json()
+    return Cahier(client, cree["id"], cree["cle"])
 
 
 @pytest.fixture

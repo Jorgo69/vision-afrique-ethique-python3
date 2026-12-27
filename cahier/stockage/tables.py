@@ -5,6 +5,10 @@ Tables du cahier. Les règles que la base impose elle-même sont dans migrations
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:12
 @ Description: Cahiers et écritures
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 from sqlalchemy import Column, ForeignKey, Integer, MetaData, String, Table, Text
 
@@ -62,4 +66,16 @@ pages = Table(
     Column("date_envoi", String, nullable=False),
     # NULL une fois la page validée
     Column("contenu", Text),
+    # Texte lu sur la photo, une ligne de JSON. NULL pour une page saisie à la main, ou validée
+    Column("lu", Text),
+)
+
+# Photos déjà reçues (F-01). Seulement l'empreinte : la photo elle-même n'est pas gardée
+photos = Table(
+    "photos",
+    metadonnees,
+    Column("cahier_id", String, ForeignKey("cahiers.id", ondelete="CASCADE"), primary_key=True),
+    Column("empreinte", String, primary_key=True),
+    # Jeter la page permet de renvoyer sa photo
+    Column("page_id", String, ForeignKey("pages.id", ondelete="CASCADE"), nullable=False, index=True),
 )

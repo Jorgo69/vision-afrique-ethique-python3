@@ -47,6 +47,11 @@ Le système **propose**, le commerçant **valide**. Une valeur illisible est sig
 |---|---|---|
 | M-13 | Une dette ou un remboursement sans nom de client est `à vérifier`. Une vente entièrement payée n'a pas besoin de nom. | « Riz 30 000, reste 10 000 », mais qui doit ? |
 
+### Règle ajoutée avec la lecture de photo (27/12/2026, voir D-059)
+| N° | Règle | Exemple |
+|---|---|---|
+| M-14 | Chaque somme lue par la machine est `à vérifier`, même si la ligne est juste. L'accord est conservé. | « 45 000 » lu, mais peut-être 15 000 écrit |
+
 ### Précisions
 - **Date (M-07)** : « incohérente » veut dire après le jour d'envoi, ou plus d'un an avant (D-019).
 - **Total** : obligatoire pour une vente. Quantité, prix et article sont facultatifs, mais signalés s'ils sont illisibles.
@@ -82,7 +87,7 @@ Le système **propose**, le commerçant **valide**. Une valeur illisible est sig
 | N° | Scénario | Réponse prévue |
 |---|---|---|
 | F-01 | Même photo envoyée deux fois | Empreinte du fichier, refus |
-| F-02 | Même page rephotographiée | Comparaison d'image et de contenu, alerte |
+| F-02 | Même page rephotographiée | Comparaison du contenu, alerte à accepter (D-060) |
 | F-03 | Montant modifié après validation | Historique non modifiable (M-06) |
 | F-04 | Vente antidatée | Date écrite et date d'envoi conservées toutes les deux |
 | F-05 | Texte piégé dans le cahier (SQL, HTML, formule de tableur) | Traité comme du texte, neutralisé à l'export |

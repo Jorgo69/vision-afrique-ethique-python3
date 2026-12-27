@@ -5,12 +5,16 @@ Tests de la correction des lettres prises pour des chiffres.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 15:49
 @ Description: Corrige les montants sans abîmer les mots
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:41
 """
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from bancs.ocr.chiffres import corriger_chiffres
+from cahier.lecture.chiffres import corriger_chiffres
 
 
 @pytest.mark.parametrize(

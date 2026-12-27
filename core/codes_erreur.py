@@ -5,6 +5,10 @@ Codes d'erreur de l'API.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:24
 @ Description: Un code stable par refus, que l'application peut reconnaître
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 from enum import Enum
 
@@ -64,3 +68,6 @@ class ErrorCode(str, Enum):
     VALIDATION_REFUSED = "VALIDATION_REFUSED"
     ENTRY_NOT_ACTIVE = "ENTRY_NOT_ACTIVE"
     NOTEBOOK_FULL = "NOTEBOOK_FULL"
+    PHOTO_ALREADY_SENT = "PHOTO_ALREADY_SENT"
+    NO_TEXT_FOUND = "NO_TEXT_FOUND"
+    TOO_MANY_LINES = "TOO_MANY_LINES"

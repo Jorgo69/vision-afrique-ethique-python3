@@ -13,7 +13,7 @@
 ## 🚧 État du projet
 
 Projet en reconstruction, **pas prêt pour la production**. Trois modules sont prévus :
-1. **Cahier vers données** : photographier un cahier de ventes et obtenir des lignes vérifiables ([logique métier](./docs/metier/cahier.md)). La saisie à la main, la validation, les dettes et l'export fonctionnent ([mode d'emploi](./docs/api/API.md#cahier)). La lecture de la photo reste à construire.
+1. **Cahier vers données** : photographier un cahier de ventes et obtenir des lignes vérifiables ([logique métier](./docs/metier/cahier.md)). La saisie à la main, la validation, les dettes et l'export fonctionnent ([mode d'emploi](./docs/api/API.md#cahier)). La lecture de la photo fonctionne, mais n'a été essayée que sur des pages artificielles : chaque somme lue est à confirmer.
 2. **Visage** : l'API décrite ci-dessous. Elle reconnaît une personne sur deux photos différentes.
 3. **Preuve de vie** : quatre photos, la tête tournée dans un ordre tiré au hasard. Fonctionne ; reste à mesurer avec de vraies personnes et de vraies attaques. À essayer avec sa caméra : [page de capture](./client/preuve-de-vie/README.md).
 
@@ -56,7 +56,7 @@ source venv/bin/activate  # Linux/Mac
 # 3. Installer les dépendances
 pip install -r requirements.txt
 
-# 4. Télécharger les modèles de visage (39 Mo, une seule fois)
+# 4. Télécharger les modèles de visage et de lecture (70 Mo, une seule fois)
 python -m services.modeles
 
 # 5. Configurer les secrets
@@ -293,6 +293,7 @@ Développeur Full-Stack | Bénin 🇧🇯
 ## 🙏 Remerciements
 
 - [OpenCV Zoo](https://github.com/opencv/opencv_zoo) pour les modèles YuNet et SFace
+- [RapidOCR](https://github.com/RapidAI/RapidOCR) et PaddleOCR pour la lecture des cahiers
 - [FastAPI](https://fastapi.tiangolo.com) pour le framework
 - La communauté open source africaine 🌍
 

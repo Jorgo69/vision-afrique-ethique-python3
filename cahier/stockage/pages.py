@@ -5,8 +5,13 @@ Garde les pages saisies tant qu'elles ne sont pas validées.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:22
 @ Description: Versions, pour ne jamais valider autre chose que ce qui a été vu
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 import datetime as dt
+import json
 import secrets
 from dataclasses import dataclass
 
@@ -45,25 +50,29 @@ class Brouillon:
     # Jour du premier envoi : corriger le brouillon le lendemain ne le change pas (F-04)
     date_envoi: dt.date
     page: Page
+    # Texte lu sur la photo, à montrer à côté. Vide pour une page saisie à la main
+    lu: tuple[str, ...] = ()
 
 
-def _brouillon(page_id: str, version: int, date_envoi: str, contenu: str | None) -> Brouillon:
+def _brouillon(page_id: str, version: int, date_envoi: str, contenu: str | None, lu: str | None) -> Brouillon:
     """@throws PageDejaValidee si la page n'a plus de contenu"""
     if contenu is None:
         raise PageDejaValidee
-    return Brouillon(page_id, version, dt.date.fromisoformat(date_envoi), page_depuis_texte(contenu))
+    return Brouillon(page_id, version, dt.date.fromisoformat(date_envoi), page_depuis_texte(contenu), tuple(json.loads(lu or "[]")))
 
 
-def creer(connexion: Connection, cahier_id: str, page: Page, date_envoi: dt.date) -> Brouillon:
+def creer(connexion: Connection, cahier_id: str, page: Page, date_envoi: dt.date, lu: tuple[str, ...] = ()) -> Brouillon:
     """
     Enregistre une nouvelle page.
+
+    @param lu - texte lu sur la photo, s'il y en a une
 
     @throws TropDeBrouillons au-delà de BROUILLONS_MAX pages en attente
     """
     en_attente = select(func.count()).where(pages.c.cahier_id == cahier_id, pages.c.contenu.is_not(None))
     if connexion.execute(en_attente).scalar_one() >= BROUILLONS_MAX:
         raise TropDeBrouillons
-    brouillon = Brouillon(f"p{secrets.token_urlsafe(12)}", 1, date_envoi, page)
+    brouillon = Brouillon(f"p{secrets.token_urlsafe(12)}", 1, date_envoi, page, lu)
     connexion.execute(
         insert(pages).values(
             id=brouillon.id,
@@ -71,6 +80,7 @@ def creer(connexion: Connection, cahier_id: str, page: Page, date_envoi: dt.date
             version=1,
             date_envoi=date_envoi.isoformat(),
             contenu=page_en_texte(page),
+            lu=json.dumps(lu) if lu else None,
         )
     )
     return brouillon
@@ -83,7 +93,7 @@ def lire(connexion: Connection, cahier_id: str, page_id: str) -> Brouillon:
     @throws PageDejaValidee si elle est déjà dans les comptes
     """
     ligne = connexion.execute(
-        select(pages.c.id, pages.c.version, pages.c.date_envoi, pages.c.contenu).where(
+        select(pages.c.id, pages.c.version, pages.c.date_envoi, pages.c.contenu, pages.c.lu).where(
             # Le cahier aussi : sinon une page se lirait avec la clé d'un autre cahier (F-07)
             pages.c.id == page_id,
             pages.c.cahier_id == cahier_id,
@@ -97,7 +107,7 @@ def lire(connexion: Connection, cahier_id: str, page_id: str) -> Brouillon:
 def lister(connexion: Connection, cahier_id: str) -> list[Brouillon]:
     """@returns les pages en attente, dans l'ordre de leur création"""
     lignes = connexion.execute(
-        select(pages.c.id, pages.c.version, pages.c.date_envoi, pages.c.contenu)
+        select(pages.c.id, pages.c.version, pages.c.date_envoi, pages.c.contenu, pages.c.lu)
         .where(pages.c.cahier_id == cahier_id, pages.c.contenu.is_not(None))
         .order_by(pages.c.date_envoi, pages.c.id)
     )
@@ -123,12 +133,12 @@ def remplacer(connexion: Connection, cahier_id: str, page_id: str, version: int,
     connexion.execute(
         update(pages).where(pages.c.id == page_id).values(version=version + 1, contenu=page_en_texte(page))
     )
-    return Brouillon(page_id, version + 1, ancien.date_envoi, page)
+    return Brouillon(page_id, version + 1, ancien.date_envoi, page, ancien.lu)
 
 
 def marquer_validee(connexion: Connection, page_id: str) -> None:
     """Vide une page entrée dans les comptes, sans l'oublier : la valider deux fois reste impossible."""
-    connexion.execute(update(pages).where(pages.c.id == page_id).values(contenu=None))
+    connexion.execute(update(pages).where(pages.c.id == page_id).values(contenu=None, lu=None))
 
 
 def effacer(connexion: Connection, cahier_id: str, page_id: str) -> None:

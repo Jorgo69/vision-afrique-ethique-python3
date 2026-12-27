@@ -5,6 +5,10 @@ Une demande renvoyée donne la même réponse, sans refaire l'action.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:19
 @ Description: Clé choisie par l'application, gardée 30 jours
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 import hashlib
 import time
@@ -37,6 +41,25 @@ def _maintenant() -> int:
     return int(time.time())
 
 
+def deja_donnee(connexion: Connection, cahier_id: str, cle: str, demande: bytes) -> Reponse | None:
+    """
+    Cherche la réponse déjà donnée, sans rien changer. Évite de refaire un long calcul pour rien.
+
+    @returns la réponse, ou None si cette clé n'a pas encore servi
+    @throws CleReutilisee si la clé a servi à une autre demande
+    """
+    deja = connexion.execute(
+        select(reponses.c.demande, reponses.c.statut, reponses.c.corps).where(
+            reponses.c.cahier_id == cahier_id, reponses.c.cle == cle
+        )
+    ).one_or_none()
+    if deja is None:
+        return None
+    if deja.demande != hashlib.sha256(demande).hexdigest():
+        raise CleReutilisee
+    return Reponse(deja.statut, deja.corps)
+
+
 def une_fois(
     connexion: Connection, cahier_id: str, cle: str, demande: bytes, action: Callable[[], Reponse]
 ) -> tuple[Reponse, bool]:
@@ -57,23 +80,16 @@ def une_fois(
     limite = _maintenant() - DUREE
     connexion.execute(delete(reponses).where(reponses.c.cree_le < limite))
 
-    condensat = hashlib.sha256(demande).hexdigest()
-    deja = connexion.execute(
-        select(reponses.c.demande, reponses.c.statut, reponses.c.corps).where(
-            reponses.c.cahier_id == cahier_id, reponses.c.cle == cle
-        )
-    ).one_or_none()
+    deja = deja_donnee(connexion, cahier_id, cle, demande)
     if deja is not None:
-        if deja.demande != condensat:
-            raise CleReutilisee
-        return Reponse(deja.statut, deja.corps), True
+        return deja, True
 
     reponse = action()
     connexion.execute(
         insert(reponses).values(
             cahier_id=cahier_id,
             cle=cle,
-            demande=condensat,
+            demande=hashlib.sha256(demande).hexdigest(),
             statut=reponse.statut,
             corps=reponse.corps,
             cree_le=_maintenant(),

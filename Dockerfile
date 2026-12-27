@@ -12,36 +12,27 @@ FROM python:3.12-slim
 WORKDIR /app
 
 # ============================================
-# ÉTAPE 3 : Installer les dépendances système
-# ============================================
-# libgl1, libglib2.0-0 = demandées par OpenCV
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgl1 \
-    libglib2.0-0 \
-    && rm -rf /var/lib/apt/lists/*
-
-# ============================================
-# ÉTAPE 4 : Copier les requirements
+# ÉTAPE 3 : Copier les requirements
 # ============================================
 # On copie juste requirements.txt d'abord
 # (stratégie pour cache Docker : moins de rebuild)
 COPY requirements.txt .
 
 # ============================================
-# ÉTAPE 5 : Installer les dépendances Python
+# ÉTAPE 4 : Installer les dépendances Python
 # ============================================
 # --no-cache-dir = économise de l'espace
 RUN pip install --no-cache-dir -r requirements.txt
 
 # ============================================
-# ÉTAPE 6 : Télécharger et vérifier les modèles de visage
+# ÉTAPE 5 : Télécharger et vérifier les modèles de visage et de lecture
 # ============================================
 # Inclus dans l'image : l'API n'a pas besoin d'internet. Avant le code, pour ne pas recommencer à chaque changement
 COPY services/modeles.py services/modeles.py
 RUN python -m services.modeles
 
 # ============================================
-# ÉTAPE 7 : Copier tout le code
+# ÉTAPE 6 : Copier tout le code
 # ============================================
 COPY . .
 
@@ -50,13 +41,13 @@ COPY . .
 VOLUME /app/donnees
 
 # ============================================
-# ÉTAPE 8 : Exposer le port
+# ÉTAPE 7 : Exposer le port
 # ============================================
 # Expose le port 8000 (permet à Render de rediriger le trafic)
 EXPOSE 8000
 
 # ============================================
-# ÉTAPE 9 : Commande de démarrage
+# ÉTAPE 8 : Commande de démarrage
 # ============================================
 # Lance uvicorn sur 0.0.0.0:8000
 # 0.0.0.0 = écoute sur TOUTES les interfaces réseau (important pour Render)

@@ -5,6 +5,10 @@ Texte de chaque erreur : ce qui ne va pas, et quoi faire.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:24
 @ Description: Un message et un conseil par code
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
 from core.codes_erreur import ErrorCode
 
@@ -187,5 +191,20 @@ ERROR_MESSAGES: dict[ErrorCode, dict[str, str]] = {
     ErrorCode.NOTEBOOK_FULL: {
         "message": "Cahier plein",
         "details": "20 000 écritures au plus. Exportez-le, puis créez un nouveau cahier."
+    },
+
+    ErrorCode.PHOTO_ALREADY_SENT: {
+        "message": "Cette photo a déjà été envoyée",
+        "details": "« page » donne la page qu'elle a créée. Pour la relire à neuf, jetez d'abord cette page."
+    },
+
+    ErrorCode.NO_TEXT_FOUND: {
+        "message": "Aucune ligne lue sur cette photo",
+        "details": "Prenez la page entière, bien à plat, sans flou. Vous pouvez aussi saisir la page à la main."
+    },
+
+    ErrorCode.TOO_MANY_LINES: {
+        "message": "Trop de lignes sur cette photo",
+        "details": "100 lignes au plus par photo. Photographiez une seule page à la fois."
     }
 }

@@ -7,8 +7,9 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 10:34
+@ Modified time: Dimanche 27 Décembre 2026 10:52
 """
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -20,9 +21,10 @@ from limits import RateLimitItemPerHour, RateLimitItemPerMinute
 
 # Import du routeur et du texte de présentation
 from api.description import DESCRIPTION
-from api.endpoints import appareil, cahiers, face, pages, parcours, vivant
+from api.endpoints import appareil, cahiers, face, pages, parcours, photos, vivant
 from api.erreurs_cahier import brancher
 from api.erreurs_saisie import saisie_refusee
+from cahier.lecture.moteur import verifier_modeles
 from cahier.stockage.base import preparer
 
 # Import de la configuration et du logger
@@ -58,6 +60,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     # Un modèle absent ou modifié arrête le démarrage, avec la marche à suivre
     preload_model()
+    verifier_modeles()
     # Tables créées ou mises à jour. Une base illisible arrête aussi le démarrage
     preparer()
     logger.info("✅ Application démarrée avec succès !")
@@ -186,7 +189,7 @@ app.add_middleware(Observateur)
 
 # Couper les envois énormes avant de les lire : 1 Mo de marge pour l'enveloppe du formulaire
 app.add_middleware(
-    LimiteTaille, photos=face.MAX_IMAGE_SIZE + 1024 * 1024, texte=256 * 1024, routes_photos=("/face/",)
+    LimiteTaille, photos=face.MAX_IMAGE_SIZE + 1024 * 1024, texte=256 * 1024, routes_photos=re.compile(r"/face/|/cahiers/[^/]+/photos$")
 )
 
 par_appelant = Debit(RateLimitItemPerMinute(settings.DEBIT_PAR_MINUTE))
@@ -213,6 +216,7 @@ app.include_router(vivant.router)
 app.include_router(appareil.router)
 app.include_router(cahiers.router)
 app.include_router(pages.router)
+app.include_router(photos.router)
 app.include_router(parcours.router)
 brancher(app)
 app.add_exception_handler(RequestValidationError, saisie_refusee)

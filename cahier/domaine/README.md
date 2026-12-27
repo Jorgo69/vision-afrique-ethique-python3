@@ -21,6 +21,8 @@
 | `page.py` | Total de page (M-04) | Ibra Le Jorgo | 26/12/2026 |
 | `validation.py` | Décision humaine sur une ligne ou une page (M-08, M-09) | Ibra Le Jorgo | 26/12/2026 |
 | `journal.py` | Écritures en ajout seul, corrections et dettes (M-06) | Ibra Le Jorgo | 26/12/2026 |
+| `doublon.py` | Page déjà dans les comptes (F-02) | Ibra Le Jorgo | 27/12/2026 |
+| `noms.py` | Client connu à une lettre près | Ibra Le Jorgo | 27/12/2026 |
 
 ## Enchaînement
 `ligne` → `coherence` et `suggestion` → `page` → `validation` → `journal`

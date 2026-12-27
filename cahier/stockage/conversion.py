@@ -5,6 +5,10 @@ Traduit les écritures en JSON et les relit, sans rien perdre.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:12
 @ Description: Absent, illisible et zéro restent trois choses différentes
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:41
 """
 import datetime as dt
 import json
@@ -83,7 +87,9 @@ def ligne_en_json(ligne: Ligne) -> dict[str, Json]:
     remboursement = isinstance(ligne, Remboursement)
     noms = CHAMPS_REMBOURSEMENT if remboursement else CHAMPS_VENTE
     type_ = "remboursement" if remboursement else "vente"
-    return {"type": type_} | {nom.value: _champ(getattr(ligne, nom.value)) for nom in noms}
+    # Seulement s'il y en a : une ligne saisie à la main garde exactement la même forme qu'avant
+    lus: dict[str, Json] = {"a_confirmer": [n.value for n in noms if n in ligne.a_confirmer]} if ligne.a_confirmer else {}
+    return {"type": type_} | {nom.value: _champ(getattr(ligne, nom.value)) for nom in noms} | lus
 
 
 def ligne_depuis_json(valeur: Json) -> Ligne:
@@ -94,13 +100,14 @@ def ligne_depuis_json(valeur: Json) -> Ligne:
     o = _objet(valeur)
     date = _manque(o["date"]) or dt.date.fromisoformat(_texte(o["date"]))
     client = _manque(o["client"]) or _texte(o["client"])
+    a_confirmer = frozenset(NomChamp(_texte(nom)) for nom in _liste(o.get("a_confirmer", [])))
 
     def montant(nom: str) -> Champ[Montant]:
         """@returns le montant de ce champ, ou la raison de son absence"""
         return _manque(o[nom]) or Montant(_entier(o[nom]))
 
     if o["type"] == "remboursement":
-        return Remboursement(date=date, client=client, montant=montant("montant"))
+        return Remboursement(date=date, client=client, montant=montant("montant"), a_confirmer=a_confirmer)
     if o["type"] != "vente":
         raise ContenuIllisible("type de ligne inconnu")
     return Vente(
@@ -112,6 +119,7 @@ def ligne_depuis_json(valeur: Json) -> Ligne:
         total=montant("total"),
         paye=montant("paye"),
         reste=montant("reste"),
+        a_confirmer=a_confirmer,
     )
 
 

@@ -5,6 +5,10 @@ Compare les moteurs OCR sur un dossier de pages.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 15:34
 @ Description: N'affiche que des chiffres : les textes lus restent dans donnees-privees
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 10:41
 """
 import argparse
 import json
@@ -12,9 +16,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from bancs.ocr.chiffres import corriger_chiffres
 from bancs.ocr.lire import MOTEURS
 from bancs.ocr.mesures import Mesure, mesurer
+from cahier.lecture.chiffres import corriger_chiffres
 
 RACINE = Path(__file__).parents[2]
 RESULTATS = RACINE / "donnees-privees" / "resultats"

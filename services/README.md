@@ -25,7 +25,7 @@
 | `debit.py` | Compteurs par appareil et par adresse | Ibra Le Jorgo | 26/12/2026 |
 | `taille_requete.py` | Coupe un envoi trop gros pendant la réception | Ibra Le Jorgo | 26/12/2026 |
 | `controle_image.py` | Vrai format, dimensions, passes et blocs, sans ouvrir l'image | Ibra Le Jorgo | 26/12/2026 |
-| `copie_propre.py` | Copie sans métadonnées, réduite si demandé. Pas encore utilisée par une route, prévue pour T-05 | Ibra Le Jorgo | 26/12/2026 |
+| `copie_propre.py` | Copie sans métadonnées, réduite si demandé. Sert à ouvrir les photos de cahier (T-04) | Ibra Le Jorgo | 26/12/2026 |
 | `face_extractor copy.py` | Ancienne copie, conservée, hors vérifications | Ibra Le Jorgo | 11/2025 |
 
 **Historique** : 26/12/2026, typage strict. insightface n'étant pas typé, `Visage` et `ModeleVisage` fixent ce qu'on en attend.
