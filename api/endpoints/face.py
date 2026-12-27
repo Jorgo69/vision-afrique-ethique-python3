@@ -8,7 +8,7 @@ Gestion d'erreurs améliorée avec codes standardisés.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:58
+@ Modified time: Dimanche 27 Décembre 2026 09:28
 """
 
 import numpy as np
@@ -18,7 +18,7 @@ from numpy.typing import NDArray
 from api.dependances import reserver_place
 from core.errors import ErrorCode, get_error_response
 from core.models import MatchResponse, TokenizeResponse
-from security import hash_embedding, verify_token
+from security import TokenRefuse, chiffrer_empreinte, dechiffrer_empreinte, meme_personne
 from services.controle_image import ImageRefusee, controler_image
 from services.execution import hors_boucle
 from services.face_extractor import empreinte_du_visage
@@ -120,15 +120,15 @@ async def analyser_image(image: UploadFile) -> NDArray[np.float32]:
     "/tokenize",
     response_model=TokenizeResponse,
     status_code=200,
-    summary="Génère un token cryptographique sécurisé"
+    summary="Crée un token à partir d'un visage"
 )
 async def tokenize_face(
     image: UploadFile = File(..., description="Image JPEG, PNG ou WebP (max 10MB)")
 ) -> TokenizeResponse:
     """
-    Calcule l'empreinte du visage et génère un token Argon2.
+    Calcule l'empreinte du visage et la renvoie chiffrée, dans un token à garder par l'application.
 
-    L'empreinte brute n'est jamais renvoyée.
+    Rien n'est conservé par l'API. Le token est une donnée biométrique : demander l'accord de la personne.
 
     **Codes d'erreur possibles :**
     - `NO_FACE_DETECTED` : Aucun visage dans l'image
@@ -141,21 +141,10 @@ async def tokenize_face(
     - `INVALID_IMAGE_FORMAT` : Format non supporté
     - `IMAGE_TOO_SMALL` : Dimensions < 200x200
     - `MODEL_NOT_LOADED` : Modèles absents ou en panne
-    - `HASHING_FAILED` : Échec de la génération du token
     """
 
     empreinte = await analyser_image(image)
-
-    try:
-        security_token = await hors_boucle(hash_embedding, empreinte.tolist())
-
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=500,
-            detail=get_error_response(ErrorCode.HASHING_FAILED)
-        ) from e
-
-    return TokenizeResponse(token=security_token)
+    return TokenizeResponse(token=chiffrer_empreinte(empreinte))
 
 
 # ============================================
@@ -166,50 +155,38 @@ async def tokenize_face(
     "/match",
     response_model=MatchResponse,
     status_code=200,
-    summary="Vérifie la correspondance visage-token"
+    summary="Dit si une photo et un token viennent de la même personne"
 )
 async def match_face_token(
     image: UploadFile = File(..., description="Image à vérifier"),
-    token_reference: str = Form(..., description="Token Argon2 de référence")
+    token_reference: str = Form(..., description="Token reçu de `/face/tokenize`")
 ) -> MatchResponse:
     """
-    Vérifie si le visage dans l'image correspond au token de référence.
+    Compare le visage d'une photo à celui d'un token.
 
-    **Limite connue (E-001) :** seul le fichier identique est reconnu, pas une autre photo
-    de la même personne. Ne pas utiliser pour authentifier.
+    **Limites :** sans preuve de vie, la photo d'une photo passe. Ne pas s'en servir seul pour un
+    paiement ou un accès. Précision mesurée sur des photos publiques, pas encore sur des visages africains.
 
     **Codes d'erreur possibles :**
     - Mêmes codes que `/tokenize`
-    - `INVALID_TOKEN_FORMAT` : Token mal formé
-    - `TOKEN_VERIFICATION_FAILED` : Token valide mais pas de correspondance
+    - `INVALID_TOKEN` : Token abîmé, modifié, ou créé avec une clé inconnue
     """
 
-    # Validation du token
-    if not token_reference.startswith("$argon2id$"):
-        raise HTTPException(
-            status_code=400,
-            detail=get_error_response(ErrorCode.INVALID_TOKEN_FORMAT)
-        )
+    # Le token d'abord : inutile d'analyser une photo si on ne peut pas la comparer
+    try:
+        reference = dechiffrer_empreinte(token_reference)
+    except TokenRefuse as e:
+        raise HTTPException(status_code=400, detail=get_error_response(ErrorCode.INVALID_TOKEN)) from e
 
     empreinte = await analyser_image(image)
 
-    try:
-        is_match = await hors_boucle(verify_token, empreinte.tolist(), token_reference)
-
-    except Exception as e:
-        raise HTTPException(
-            status_code=422,
-            detail=get_error_response(ErrorCode.INVALID_TOKEN_FORMAT)
-        ) from e
-
-    # Retourne le résultat
-    if is_match:
+    # Répondre oui ou non seulement : la ressemblance exacte aiderait à fabriquer un faux visage
+    if meme_personne(reference, empreinte):
         return MatchResponse(
             match_found=True,
-            detail="Correspondance d'identité vérifiée avec succès."
+            detail="Correspondance trouvée : les deux visages se ressemblent assez."
         )
-    else:
-        return MatchResponse(
-            match_found=False,
-            detail="Le visage ne correspond pas au token de référence."
-        )
+    return MatchResponse(
+        match_found=False,
+        detail="Le visage ne correspond pas au token de référence."
+    )

@@ -1,3 +1,5 @@
+> **Obsolète depuis le 27/12/2026** : le hachage Argon2 est remplacé par un chiffrement et une comparaison par ressemblance (D-049). Texte gardé pour l'historique.
+
 
 -----
 

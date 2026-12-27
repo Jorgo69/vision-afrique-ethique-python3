@@ -10,9 +10,10 @@ rapides (`-m "not modele"`) ne chargent jamais le modèle.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:57
+@ Modified time: Dimanche 27 Décembre 2026 09:27
 """
 import os
+from base64 import urlsafe_b64encode
 from collections.abc import AsyncIterator
 
 import cv2
@@ -24,7 +25,7 @@ from httpx import ASGITransport, AsyncClient
 # les tests ne lisent jamais ceux du .env, et passent sur une copie neuve du dépôt
 os.environ.update(
     VISION_SECRET_PART1="secret-un-reserve-aux-tests-automatiques",
-    VISION_SECRET_PART2="secret-deux-reserve-aux-tests-automatiques",
+    VISAGE_CLE=urlsafe_b64encode(bytes(range(32))).rstrip(b"=").decode(),
     ENVIRONMENT="development",
 )
 

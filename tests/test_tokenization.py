@@ -8,7 +8,7 @@ Vérifie la génération de tokens sécurisés.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:57
+@ Modified time: Dimanche 27 Décembre 2026 09:27
 """
 
 import pytest
@@ -25,7 +25,7 @@ async def test_tokenize_success(client, sample_image_path):
 
     Attend :
     - Status 200
-    - Token Argon2 généré
+    - Token chiffré
     - Ni âge, ni genre, ni empreinte brute
     """
     with open(sample_image_path, "rb") as f:
@@ -42,9 +42,8 @@ async def test_tokenize_success(client, sample_image_path):
     # S'assurer qu'aucune autre donnée ne sort (sécurité, D-043)
     assert set(data) == {"status", "token"}
 
-    # Vérifier le format du token Argon2
-    assert data["token"].startswith("$argon2id$")
-    assert len(data["token"]) > 50  # Token Argon2 est long
+    # Version, modèle, repère de clé, contenu chiffré
+    assert data["token"].startswith("v1.sface-2021dec.")
 
 
 # ============================================
@@ -53,11 +52,8 @@ async def test_tokenize_success(client, sample_image_path):
 
 @pytest.mark.modele
 @pytest.mark.asyncio
-async def test_tokenize_deterministic(client, sample_image_path):
-    """
-    Teste que la même image génère toujours le même token.
-    (Déterminisme du hachage)
-    """
+async def test_tokenize_jamais_deux_fois_pareil(client, sample_image_path):
+    """La même image donne deux tokens différents : comparer deux bases volées ne relie personne."""
     # Premier appel
     with open(sample_image_path, "rb") as f:
         response1 = await client.post(
@@ -74,8 +70,7 @@ async def test_tokenize_deterministic(client, sample_image_path):
         )
     token2 = response2.json()["token"]
 
-    # Les tokens doivent être identiques (même image = même hash)
-    assert token1 == token2
+    assert token1 != token2
 
 
 # ============================================

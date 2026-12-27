@@ -1,3 +1,5 @@
+> **Obsolète depuis le 27/12/2026** : le hachage Argon2 est remplacé par un chiffrement et une comparaison par ressemblance (D-049). Texte gardé pour l'historique.
+
 Documentation : Phase 2 (Job Tokenize)
 1. 🎯 Objectif de la Phase 2
 L'objectif principal était de garantir que les données biométriques brutes (embedding 512 caractéristiques) ne sortent jamais du système sans avoir été transformées en un token cryptographique irréversible.

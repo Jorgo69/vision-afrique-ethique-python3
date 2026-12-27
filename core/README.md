@@ -13,7 +13,7 @@
 
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
-| `config.py` | Variables d'environnement | Ibra Le Jorgo | 11/2025 |
+| `config.py` | Variables d'environnement, secret et clés contrôlés au démarrage | Ibra Le Jorgo | 11/2025 |
 | `models.py` | Schémas Pydantic des réponses | Ibra Le Jorgo | 11/2025 |
 | `errors.py` | Codes et messages d'erreur | Ibra Le Jorgo | 11/2025 |
 | `logger.py` | Journaux JSON avec numéro de demande | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |

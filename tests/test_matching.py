@@ -5,9 +5,17 @@ Vérifie la correspondance entre visages et tokens.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 12:46
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 09:27
 """
 
+import cv2
+import numpy as np
 import pytest
+
+from security import chiffrer_empreinte
 
 # ============================================
 # TEST 1 : Match Réussi (Même Personne)
@@ -111,7 +119,7 @@ async def test_match_no_image(client):
     Attend :
     - Status 422 (Validation Error)
     """
-    fake_token = "$argon2id$v=19$m=65536,t=2,p=4$test"
+    fake_token = "v1.sface-2021dec.test"
 
     response = await client.post(
         "/face/match",
@@ -135,7 +143,7 @@ async def test_match_no_face_in_image(client, invalid_image_bytes):
     - Status 400
     - Message d'erreur clair
     """
-    fake_token = "$argon2id$v=19$m=65536,t=2,p=4$dW5lX2F1dHJl"
+    fake_token = chiffrer_empreinte(np.eye(1, 128, dtype=np.float32)[0])
 
     response = await client.post(
         "/face/match",
@@ -158,37 +166,46 @@ async def test_match_no_face_in_image(client, invalid_image_bytes):
 
 
 # ============================================
-# TEST 6 : Défaut connu E-001 (voir ERRORS.md et D-002)
+# TEST 6 : Reconnaître une personne et non un fichier (E-001 corrigé)
 # ============================================
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="E-001 : /match compare un hash exact, il reconnaît un fichier et non une personne",
-)
-@pytest.mark.modele
-@pytest.mark.asyncio
-async def test_match_meme_photo_recompressee(
-    client, sample_image_bytes, image_recompressee_bytes
-):
-    """
-    La même photo, simplement recompressée, devrait être reconnue.
-
-    Échec attendu aujourd'hui. Quand le module visage corrigera le défaut,
-    strict=True fera échouer la suite pour rappeler de retirer le marqueur.
-    """
-    tokenize_response = await client.post(
-        "/face/tokenize",
-        files={"image": ("test.jpg", sample_image_bytes, "image/jpeg")},
-    )
-    # raise_for_status et non assert : une panne ici ne doit pas passer pour le défaut connu
-    tokenize_response.raise_for_status()
-
-    match_response = await client.post(
+async def comparer(client, reference, photo):
+    """Crée le token d'une photo, puis lui compare l'autre."""
+    creation = await client.post("/face/tokenize", files={"image": ("a.jpg", reference, "image/jpeg")})
+    creation.raise_for_status()
+    reponse = await client.post(
         "/face/match",
-        files={"image": ("test.jpg", image_recompressee_bytes, "image/jpeg")},
-        data={"token_reference": tokenize_response.json()["token"]},
+        files={"image": ("b.jpg", photo, "image/jpeg")},
+        data={"token_reference": creation.json()["token"]},
     )
-    match_response.raise_for_status()
+    reponse.raise_for_status()
+    return reponse.json()["match_found"]
 
-    assert match_response.json()["match_found"] is True
+
+@pytest.mark.modele
+async def test_match_meme_photo_recompressee(client, sample_image_bytes, image_recompressee_bytes):
+    """La même photo recompressée est reconnue. C'était le défaut E-001."""
+    assert await comparer(client, sample_image_bytes, image_recompressee_bytes) is True
+
+
+@pytest.mark.modele
+@pytest.mark.parametrize(
+    "modifier",
+    [lambda i: np.clip(i * 1.4, 0, 255).astype(np.uint8), lambda i: i[40:-40, 30:-30], lambda i: i[:, ::-1]],
+    ids=["eclaircie", "recadree", "miroir"],
+)
+async def test_match_photo_modifiee(client, sample_image_bytes, modifier):
+    """Les retouches courantes n'empêchent pas la reconnaissance."""
+    photo = cv2.imdecode(np.frombuffer(sample_image_bytes, np.uint8), cv2.IMREAD_COLOR)
+    modifiee = cv2.imencode(".jpg", modifier(photo))[1].tobytes()
+    assert await comparer(client, sample_image_bytes, modifiee) is True
+
+
+@pytest.mark.modele
+@pytest.mark.parametrize("numero", [2, 3])
+async def test_match_autre_personne(client, sample_image_bytes, numero):
+    """Une autre personne est refusée, dans les deux sens."""
+    with open(f"images/image{numero}.jpg", "rb") as f:
+        autre = f.read()
+    assert await comparer(client, sample_image_bytes, autre) is False
+    assert await comparer(client, autre, sample_image_bytes) is False

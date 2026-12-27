@@ -1,6 +1,6 @@
 ---
 objective: "L'API reconnaît une même personne sur deux photos différentes, avec un taux d'erreur mesuré, des modèles libres et des empreintes chiffrées."
-status: in-progress
+status: implemented
 ---
 
 # Plan: T-13 Reconnaître une personne, pas un fichier

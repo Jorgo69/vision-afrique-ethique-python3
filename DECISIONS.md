@@ -20,14 +20,14 @@
 
 ## D-001 : Token de visage = hash SHA-256 + Argon2
 - **Date** : novembre 2025 (notée après coup le 26/12/2026)
-- **Statut** : Remplacée par D-002
+- **Statut** : Remplacée par D-002. **Obsolète depuis le 27/12/2026**, remplacée par D-049
 - **Pourquoi à l'époque** : ne jamais stocker l'empreinte brute du visage.
 - **Pourquoi abandonnée** : un hash exige une entrée identique au bit près, alors que deux photos d'une même personne diffèrent toujours. Mesuré le 26/12/2026 : la même photo recompressée en JPEG q90 est refusée, malgré une similarité cosinus de 0,999.
 - **Ne pas y revenir sauf si** : on utilise un schéma conçu pour des données bruitées (fuzzy extractor, chiffrement homomorphe).
 
 ## D-002 : Visage = empreinte chiffrée + seuil de similarité
 - **Date** : 26/12/2026
-- **Statut** : Proposée (à détailler au début du module visage)
+- **Statut** : Acceptée, détaillée par D-049 (27/12/2026)
 - **Quoi** : chiffrer l'empreinte au repos, puis comparer par similarité cosinus avec un seuil mesuré.
 - **Conséquence** : l'empreinte redevient déchiffrable par le serveur. La gestion des clés devient critique, et la promesse « irréversible » du README est à retirer.
 
@@ -249,7 +249,7 @@
 
 ## D-031 : Le token reçu ne choisit pas le coût du calcul
 - **Date** : 26/12/2026
-- **Statut** : Acceptée (T-10, E-009)
+- **Statut** : Acceptée (T-10, E-009). **Obsolète depuis le 27/12/2026**, remplacée par D-049
 - **Quoi** : seuls les tokens portant exactement nos réglages Argon2 sont vérifiés. Les autres reçoivent `match_found: false`, comme un token abîmé.
 - **Écarté** : fixer des maximums de temps et de mémoire. Plus souple, mais inutile tant que l'API crée tous ses tokens avec les mêmes réglages.
 - **Conséquence** : pour changer ces réglages un jour, il faudra accepter les anciens et les nouveaux pendant la transition.
@@ -397,3 +397,14 @@
 - **Quoi** : `python -m services.modeles` télécharge et vérifie les fichiers. L'image Docker les contient. L'API refuse de démarrer si un fichier manque ou a changé.
 - **Pourquoi** : un modèle remplacé en cachette pourrait accepter n'importe qui, et la première demande n'attend plus un téléchargement.
 - **Conséquence** : `insightface` retiré, `onnxruntime` réservé au banc. Image Docker de 712 Mo au lieu de 1,78 Go.
+
+## D-049 : Token = empreinte chiffrée, comparée par ressemblance
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (prévue par le plan de T-13), détaille D-002 et remplace D-001 et D-031
+- **Quoi** : AES-256-GCM avec `cryptography` (Apache-2.0 ou BSD). Le token porte la version, le modèle et un repère de clé. `/face/match` déchiffre, compare au seuil de D-046, et répond oui ou non.
+- **Clé** : `VISAGE_CLE`, réservée à cet usage, 32 octets au hasard, obligatoire même en développement. `VISAGE_CLES_ANCIENNES` lit encore les anciens tokens pendant un changement. `VISION_SECRET_PART2` ne sert plus à rien et disparaît.
+- **Ce qu'on perd** : l'empreinte n'est plus irréversible. Avec la clé **et** les tokens, on la retrouve. La clé ne doit donc jamais être dans la même base.
+- **Clé perdue** : tous les tokens sont perdus, il faut reprendre une photo de chaque personne.
+- **Ressemblance exacte** : jamais renvoyée. Elle aiderait à fabriquer un faux visage, essai après essai.
+- **Token non lié à une personne** : l'API ne sait pas à qui il appartient. L'application doit empêcher de l'échanger dans sa base.
+- **Rupture de l'API** : `INVALID_TOKEN` (400) remplace `INVALID_TOKEN_FORMAT`. Un token abîmé recevait `match_found: false`, il reçoit maintenant cette erreur. `HASHING_FAILED` et `TOKEN_VERIFICATION_FAILED` retirés. Les anciens tokens Argon2 sont refusés, aucun n'est utilisé.

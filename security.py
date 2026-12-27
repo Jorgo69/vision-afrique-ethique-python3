@@ -1,5 +1,8 @@
 """
-Hachage des empreintes de visage et vérification des tokens (voir E-001 pour la limite connue).
+Tokens de visage : l'empreinte est chiffrée, puis comparée par ressemblance (D-049).
+
+Un token s'écrit « version.modèle.repère de clé.contenu chiffré ». Le contenu ne peut être ni lu
+ni modifié sans la clé du serveur, et rien n'est stocké ici.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
@@ -7,150 +10,99 @@ Hachage des empreintes de visage et vérification des tokens (voir E-001 pour la
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:58
+@ Modified time: Dimanche 27 Décembre 2026 09:28
 """
-# Import des bibliothèques de sécurité et de configuration
-
-# hashlib pour les fonctions de hachage standard (comme SHA-256)
 import hashlib
-
-# re pour contrôler la forme des tokens reçus
 import re
+import secrets
+from base64 import urlsafe_b64decode, urlsafe_b64encode
 
-# os pour les opérations basiques (non strictement nécessaire ici mais bonne pratique)
-# typing pour les annotations de type
-# numpy pour manipuler l'embedding (vecteur de floats)
 import numpy as np
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from numpy.typing import NDArray
 
-# argon2 pour le hachage coûteux en ressources (résistant à la force brute)
-from argon2 import PasswordHasher
-from argon2.exceptions import VerificationError, VerifyMismatchError
-from argon2.low_level import ARGON2_VERSION, Type, hash_secret  # ✅ AJOUTÉ
-
-# Importation des paramètres de sécurité depuis la configuration centrale
 from core.config import settings
-from core.logger import setup_logger
 
-logger = setup_logger(__name__)
+VERSION = "v1"
+# Les empreintes de deux modèles ne se comparent pas : en changer oblige à recréer les tokens
+MODELE = "sface-2021dec"
+# Nombres sur 2 octets, dans un ordre fixe : token deux fois plus court, sans effet sur la ressemblance
+_TYPE = "<f2"
+_DIMENSIONS = 128
+# Nombre au hasard exigé par AES-GCM, différent pour chaque token
+_NONCE = 12
+# 12 octets de hasard, 256 d'empreinte et 16 de contrôle donnent 379 caractères
+_FORME = re.compile(r"([a-z0-9]+\.[a-z0-9-]+\.([0-9a-f]{8}))\.([A-Za-z0-9_-]{379})")
 
-# Réglages Argon2, communs à la création et à la vérification des tokens
-TEMPS = 2         # Nombre d'itérations
-MEMOIRE = 65536   # Mémoire utilisée, en Kio
-PARALLELISME = 4  # Nombre de fils
 
-# Forme exacte de nos tokens : nos réglages, un sel de 16 octets, un condensé de 32 octets.
-# Argon2 lit ses réglages dans le token : sans ce contrôle, l'appelant choisirait le coût (E-009).
-_NOTRE_TOKEN = re.compile(
-    rf"\$argon2id\$v={ARGON2_VERSION}\$m={MEMOIRE},t={TEMPS},p={PARALLELISME}"
-    r"\$[A-Za-z0-9+/]{22}\$[A-Za-z0-9+/]{43}"
-)
+class TokenRefuse(ValueError):
+    """Token abîmé, modifié, ou créé avec une clé ou un modèle inconnus."""
 
-# Initialisation de l'instance Argon2
-# C'est l'équivalent de définir les coûts (mémoire, temps, parallélisme) pour le hachage.
-# Ces paramètres peuvent être ajustés en fonction de la performance requise.
-ph = PasswordHasher(
-    time_cost=TEMPS,
-    memory_cost=MEMOIRE,
-    parallelism=PARALLELISME
-)
 
-# --- FONCTION CLÉ : DOUBLE HACHAGE ---
+def _repere(cle: bytes) -> str:
+    """@returns de quoi reconnaître une clé dans un token, sans rien révéler d'elle"""
+    return hashlib.sha256(b"repere-de-cle" + cle).hexdigest()[:8]
 
-def hash_embedding(embedding: list[float]) -> str:
+
+def _entete(cle: bytes) -> str:
+    """@returns le début lisible des tokens créés avec cette clé"""
+    return f"{VERSION}.{MODELE}.{_repere(cle)}"
+
+
+def _en_texte(octets: bytes) -> str:
+    """@returns des caractères sûrs dans une adresse ou un formulaire"""
+    return urlsafe_b64encode(octets).rstrip(b"=").decode()
+
+
+def chiffrer_empreinte(empreinte: NDArray[np.float32]) -> str:
     """
-    Applique un double hachage irréversible et salé à l'embedding biométrique.
+    Crée un token à partir d'une empreinte. Deux appels ne donnent jamais le même.
 
-    Étape 1: Hachage rapide (SHA-256) du vecteur pour le convertir en une chaîne
-             de bytes unique et reproductible.
-    Étape 2: Hachage lent (Argon2) du résultat en utilisant les secrets du projet
-             comme "sel" renforcé.
-
-    Input: Liste de floats (l'empreinte du visage).
-    Output: Chaîne de caractères représentant le token cryptographique (irréversible).
+    @param empreinte - 128 nombres, de longueur 1
+    @returns le token
     """
+    cle = settings.cles_visage()[0]
+    entete = _entete(cle)
+    nonce = secrets.token_bytes(_NONCE)
+    # L'en-tête reste lisible, mais le modifier fait échouer le déchiffrement
+    chiffre = AESGCM(cle).encrypt(nonce, empreinte.astype(_TYPE).tobytes(), entete.encode())
+    return f"{entete}.{_en_texte(nonce + chiffre)}"
 
-    # --- 1. Préparation de la donnée brute (Hash initial reproductible) ---
 
-    # 1.1 Convertir l'embedding List[float] en array numpy (nécessaire pour tobytes())
-    embedding_array = np.array(embedding, dtype=np.float32)
+def dechiffrer_empreinte(token: str) -> NDArray[np.float32]:
+    """
+    Retrouve l'empreinte d'un token.
 
-    # 1.2 Sérialiser l'array numpy en bytes
-    # Les embeddings doivent TOUJOURS être sérialisés de manière standard (ex: little-endian)
-    embedding_bytes = embedding_array.tobytes(order='C')
+    @param token - valeur reçue, donc quelconque
+    @returns 128 nombres
+    @throws TokenRefuse si l'API ne l'a pas créé tel quel, sans préciser pourquoi
+    """
+    # La forme d'abord : un texte énorme ne coûte alors aucun calcul
+    parties = _FORME.fullmatch(token)
+    if not parties:
+        raise TokenRefuse
+    entete, repere, texte = parties.groups()
+    cle = next((c for c in settings.cles_visage() if _repere(c) == repere), None)
+    if cle is None or entete != _entete(cle):
+        raise TokenRefuse
 
-    # 1.3 Hashage rapide (SHA-256)
-    # On applique un premier hash simple sur les bytes de l'embedding.
-    # Ceci garantit que même une micro-variation dans l'embedding donne un input Argone2 complètement différent.
-    sha256_hash = hashlib.sha256(embedding_bytes).hexdigest()
-
-    # --- 2. Renforcement du Hachage (Argon2) avec les Secrets (Double Hashage) ---
-
-    # 2.1 Concaténation du hash SHA-256 avec le premier secret
-    # C'est une méthode de "salage" simple mais efficace pour les tokens biométriques.
-    # Le SECRET_PART1 est utilisé comme "mot de passe" pour Argon2 (Argon2 est conçu pour les mots de passe)
-    input_for_argon = sha256_hash + settings.VISION_SECRET_PART1
-
-    # 2.2 Hachage Argon2 (le hachage lent et sécurisé)
-    # Le SECRET_PART2 est utilisé comme un sel statique supplémentaire pour renforcer.
-    # WARNING: Le sel pour Argon2 devrait idéalement être unique par utilisateur.
-    # Ici, nous utilisons SECRET_PART2 pour une "clé statique forte".
+    octets = urlsafe_b64decode(texte + "=")
+    # Le dernier caractère porte 2 bits inutilisés : n'accepter qu'une seule écriture du token
+    if _en_texte(octets) != texte:
+        raise TokenRefuse
     try:
-        # encode(encoding='utf-8') convertit la chaîne en bytes, obligatoire pour Argon2
-        # Le 'salt' ici est le secret statique, le 'password' est la concaténation SHA + Secret1
-        token_argon2 = hash_secret(
-            secret=input_for_argon.encode('utf-8'),
-            salt=settings.VISION_SECRET_PART2.encode('utf-8')[:16],  # Argon2 nécessite exactement 16 bytes
-            time_cost=TEMPS,
-            memory_cost=MEMOIRE,
-            parallelism=PARALLELISME,
-            hash_len=32,
-            type=Type.ID  # Argon2id
-        )
+        clair = AESGCM(cle).decrypt(octets[:_NONCE], octets[_NONCE:], entete.encode())
+    except InvalidTag as e:
+        raise TokenRefuse from e
+    return np.frombuffer(clair, _TYPE, _DIMENSIONS).astype(np.float32)
 
-        # Le résultat est une chaîne de caractères formatée ($argon2id$...)
-        # hash_secret renvoie des bytes ASCII : on les décode pour tenir le type annoncé
-        return token_argon2.decode("ascii")
 
-    except Exception as e:
-        # Gestion des erreurs (ex: secrets trop courts, problème de mémoire, etc.)
-        logger.error("Hachage Argon2 impossible", exc_info=True)
-        raise RuntimeError("Échec de la génération du token sécurisé.") from e
-
-# --- FONCTION DE VÉRIFICATION (POUR PHASE 3) ---
-
-# Cette fonction ne sera utilisée qu'en Phase 3 (Job Match)
-def verify_token(embedding: list[float], hashed_token: str) -> bool:
+def meme_personne(une: NDArray[np.float32], autre: NDArray[np.float32]) -> bool:
     """
-    Vérifie si un embedding brut correspond à un token Argon2 haché.
-    (NON REQUIS POUR LA PHASE 2, MAIS PRÊT POUR LA PHASE 3)
+    Dit si deux empreintes viennent de la même personne.
 
-    Un token qui n'a pas exactement la forme des nôtres est refusé sans calcul (E-009).
+    @param une, autre - empreintes de longueur 1 du même modèle
+    @returns True à partir du seuil mesuré (D-046). La ressemblance exacte ne doit pas sortir d'ici
     """
-    # 0. Refuser avant de calculer : les réglages écrits dans le token fixent le coût
-    if not _NOTRE_TOKEN.fullmatch(hashed_token):
-        return False
-
-    # 1. Régénérer l'input SHA-256 du nouvel embedding
-    embedding_array = np.array(embedding, dtype=np.float32)
-    embedding_bytes = embedding_array.tobytes(order='C')
-    sha256_hash = hashlib.sha256(embedding_bytes).hexdigest()
-
-    # 2. Régénérer l'input Argon2
-    input_for_argon = sha256_hash + settings.VISION_SECRET_PART1
-
-    # 3. Vérification Argon2 (utilise la configuration de hachage par défaut)
-    try:
-        # Cette méthode prend l'input brut et le compare au hash stocké.
-        # Elle inclut la logique pour extraire le sel (SECRET_PART2) du hash stocké.
-        ph.verify(
-            hashed_token,
-            input_for_argon.encode('utf-8')
-        )
-        return True
-    except VerifyMismatchError:
-        # Le hachage ne correspond pas
-        return False
-    except (VerificationError, ValueError):
-        # Token illisible par Argon2. Toute autre panne remonte : la masquer ferait croire à un autre visage
-        logger.warning("Vérification Argon2 impossible", exc_info=True)
-        return False
+    return bool(une @ autre >= settings.SEUIL_RESSEMBLANCE)

@@ -9,20 +9,40 @@ L'API refuse de démarrer si les secrets sont absents, faibles ou publics (E-004
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:58
+@ Modified time: Dimanche 27 Décembre 2026 09:28
 """
+from base64 import urlsafe_b64decode
 from typing import Literal, Self
 
-from pydantic import Field, ValidationError, field_validator, model_validator
+from pydantic import Field, ValidationError, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LONGUEUR_MINIMALE = 32
+# Une clé au hasard contient environ 30 octets différents sur 32, jamais moins de 16
+OCTETS_VARIES = 16
 # Débuts des secrets écrits dans le dépôt, qui est public : tout le monde les connaît
 DEBUTS_PUBLICS = ("dev_secret_part", "votre_chaine_aleatoire", "une_autre_chaine", "remplace_par")
 AIDE = (
-    "Créez deux secrets différents dans .env (modèle : .env.example), chacun avec :\n"
+    "Créez VISION_SECRET_PART1 et VISAGE_CLE dans .env (modèle : .env.example), chacun avec :\n"
     '  python3 -c "import secrets; print(secrets.token_urlsafe(32))"'
 )
+
+
+def _lire_cle(texte: str) -> bytes:
+    """
+    Lit une clé de chiffrement créée par token_urlsafe(32).
+
+    @param texte - 43 caractères
+    @returns les 32 octets de la clé
+    @throws ValueError si ce n'est pas une vraie clé au hasard, sans la citer
+    """
+    texte = texte.strip()
+    # Une phrase choisie à la main se devine : exiger la forme exacte, et des octets variés
+    if len(texte) == 43 and texte.isascii() and texte.replace("-", "").replace("_", "").isalnum():
+        cle = urlsafe_b64decode(texte + "=")
+        if len(set(cle)) >= OCTETS_VARIES:
+            return cle
+    raise ValueError("doit être une clé créée par la commande ci-dessous, 43 caractères sans espace")
 
 
 class ConfigurationRefusee(RuntimeError):
@@ -39,7 +59,14 @@ class Settings(BaseSettings):
 
     # --- Secrets : aucune valeur par défaut, et jamais affichés (repr=False) ---
     VISION_SECRET_PART1: str = Field(repr=False)
-    VISION_SECRET_PART2: str = Field(repr=False)
+    # Chiffre les empreintes de visage, et rien d'autre. La perdre rend tous les tokens inutilisables
+    VISAGE_CLE: str = Field(repr=False)
+    # Clés précédentes, séparées par des virgules : elles lisent encore leurs tokens
+    VISAGE_CLES_ANCIENNES: str = Field(default="", repr=False)
+
+    # --- Ressemblance à partir de laquelle deux visages sont la même personne (D-046) ---
+    # Pas moins de 0,363 : au-dessous, plus d'un inconnu sur 1 000 serait accepté (D-044)
+    SEUIL_RESSEMBLANCE: float = Field(default=0.40, ge=0.363, le=0.9)
 
     # --- Environnement ---
     # Par défaut le plus strict : un oubli ne doit pas désactiver les contrôles
@@ -68,7 +95,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    @field_validator("VISION_SECRET_PART1", "VISION_SECRET_PART2")
+    @field_validator("VISION_SECRET_PART1")
     @classmethod
     def _secret_assez_long(cls, secret: str) -> str:
         """
@@ -82,20 +109,39 @@ class Settings(BaseSettings):
             raise ValueError(f"doit contenir au moins {LONGUEUR_MINIMALE} caractères")
         return secret
 
+    @field_validator("VISAGE_CLE", "VISAGE_CLES_ANCIENNES")
+    @classmethod
+    def _cles_solides(cls, texte: str, info: ValidationInfo) -> str:
+        """
+        Refuse une clé faible ou mal recopiée, dès le démarrage.
+
+        @param texte - une clé, ou plusieurs anciennes séparées par des virgules
+        @returns la valeur inchangée
+        @throws ValueError si une clé est inutilisable
+        """
+        if info.field_name == "VISAGE_CLE" or texte.strip():
+            for cle in texte.split(","):
+                _lire_cle(cle)
+        return texte
+
+    def cles_visage(self) -> list[bytes]:
+        """@returns la clé actuelle, qui crée les tokens, puis les anciennes, qui savent encore les lire"""
+        anciennes = self.VISAGE_CLES_ANCIENNES.strip()
+        return [_lire_cle(cle) for cle in (self.VISAGE_CLE, *(anciennes.split(",") if anciennes else ()))]
+
     @model_validator(mode="after")
     def _secrets_utilisables(self) -> Self:
         """
-        Refuse deux secrets identiques, et tout secret public en production.
+        Refuse un secret qui sert aussi de clé, et tout secret public en production.
 
         @returns la configuration inchangée
         @throws ValueError si les secrets ne protègent rien
         """
-        secrets = (self.VISION_SECRET_PART1, self.VISION_SECRET_PART2)
-        if secrets[0] == secrets[1]:
-            raise ValueError("les deux secrets doivent être différents")
-        publics = any(secret.strip().lower().startswith(DEBUTS_PUBLICS) for secret in secrets)
-        if publics and self.ENVIRONMENT == "production":
-            raise ValueError("un des secrets est un exemple publié dans le dépôt, interdit en production")
+        if self.VISION_SECRET_PART1.strip() == self.VISAGE_CLE.strip():
+            raise ValueError("VISION_SECRET_PART1 et VISAGE_CLE doivent être différents")
+        public = self.VISION_SECRET_PART1.strip().lower().startswith(DEBUTS_PUBLICS)
+        if public and self.ENVIRONMENT == "production":
+            raise ValueError("VISION_SECRET_PART1 est un exemple publié dans le dépôt, interdit en production")
         return self
 
 

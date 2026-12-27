@@ -7,7 +7,7 @@ Schémas Pydantic pour la validation et documentation des données.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:58
+@ Modified time: Dimanche 27 Décembre 2026 09:28
 """
 
 
@@ -35,8 +35,8 @@ class TokenizeResponse(BaseModel):
     )
     token: str = Field(
         ...,
-        description="Token cryptographique Argon2 (irréversible, sécurisé pour stockage BDD)",
-        examples=["$argon2id$v=19$m=65536,t=2,p=4$dW5lX2F1dHJl..."],
+        description="Empreinte du visage, chiffrée. Donnée biométrique : à garder avec l'accord de la personne",
+        examples=["v1.sface-2021dec.3f9a1c07.Qm9uam91ciBsZXMgY3VyaWV1eA..."],
         min_length=50
     )
 
@@ -44,7 +44,7 @@ class TokenizeResponse(BaseModel):
         json_schema_extra={
         "example": {
             "status": "success",
-            "token": "$argon2id$v=19$m=65536,t=2,p=4$dW5lX2F1dHJlX2NoYWluZQ$+Ag6nAszhHAb9GObNNHmtayySFARMFvOx7vaOOabulY"
+            "token": "v1.sface-2021dec.3f9a1c07.Qm9uam91ciBsZXMgY3VyaWV1eA..."
         }
     }
     )
@@ -60,7 +60,7 @@ class MatchResponse(BaseModel):
     )
     match_found: bool = Field(
         ...,
-        description="True si le visage correspond au token, False sinon"
+        description="True si les deux visages se ressemblent assez, False sinon"
     )
     detail: str = Field(
         ...,
@@ -75,7 +75,7 @@ class MatchResponse(BaseModel):
                 "value": {
                     "status": "success",
                     "match_found": True,
-                    "detail": "Correspondance d'identité vérifiée avec succès."
+                    "detail": "Correspondance trouvée : les deux visages se ressemblent assez."
                 }
             },
             {

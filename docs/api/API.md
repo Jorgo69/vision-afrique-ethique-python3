@@ -136,9 +136,9 @@ curl http://localhost:8000/health
 
 #### POST `/face/tokenize`
 
-Génère un token cryptographique sécurisé (Argon2) à partir d'un visage.
+Crée un token : l'empreinte du visage, chiffrée. L'API ne garde rien.
 
-> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
+> ⚠️ **Limites** : sans preuve de vie, la photo d'une photo passe. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
 
 ##### Paramètres
 
@@ -172,18 +172,18 @@ token = response.json()["token"]
 ```json
 {
   "status": "success",
-  "token": "$argon2id$v=19$m=65536,t=2,p=4$dW5lX2F1dHJl..."
+  "token": "v1.sface-2021dec.3f9a1c07.Qm9uam91ci..."
 }
 ```
 
 **Champs :**
 - `status` : `"success"`
-- `token` : Token Argon2 (128+ caractères)
+- `token` : version, modèle, repère de clé et empreinte chiffrée, séparés par des points. 405 caractères : prévoir une colonne de type texte
 
 **⚠️ Important :**
 - L'empreinte brute n'est **jamais** renvoyée
-- Le token est **irréversible** (impossible de retrouver l'embedding)
-- Le même **fichier** génère toujours le même token ; une autre photo du même visage en génère un différent
+- Le token est **chiffré** : illisible sans la clé du serveur, mais cela reste une donnée biométrique
+- Deux appels avec la même photo donnent deux tokens différents : ne pas les comparer entre eux, utiliser `/face/match`
 
 ##### Codes d'Erreur Possibles
 
@@ -201,7 +201,6 @@ token = response.json()["token"]
 | 422 | `MISSING_IMAGE` | Paramètre `image` manquant |
 | 500 | `MODEL_NOT_LOADED` | Modèles absents ou en panne |
 | 500 | `EXTRACTION_FAILED` | Erreur inattendue |
-| 500 | `HASHING_FAILED` | Échec génération token |
 
 ---
 
@@ -209,16 +208,16 @@ token = response.json()["token"]
 
 #### POST `/face/match`
 
-Vérifie si un fichier image correspond à un token de référence.
+Dit si une photo et un token viennent de la même personne. La ressemblance exacte n'est jamais donnée : elle aiderait à fabriquer un faux visage.
 
-> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
+> ⚠️ **Limites** : sans preuve de vie, la photo d'une photo passe. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
 
 ##### Paramètres
 
 | Nom | Type | Requis | Description |
 |-----|------|--------|-------------|
 | `image` | File | ✅ Oui | Image du visage à vérifier |
-| `token_reference` | String | ✅ Oui | Token Argon2 de référence |
+| `token_reference` | String | ✅ Oui | Token reçu de `/face/tokenize` |
 
 ##### Exemple de Requête
 
@@ -226,7 +225,7 @@ Vérifie si un fichier image correspond à un token de référence.
 ```bash
 curl -X POST "http://localhost:8000/face/match" \
   -F "image=@photo_verification.jpg" \
-  -F "token_reference=\$argon2id\$v=19\$m=65536..."
+  -F "token_reference=v1.sface-2021dec.3f9a1c07.Qm9uam91ci..."
 ```
 
 **Python (Workflow Complet) :**
@@ -244,7 +243,7 @@ reference_token = response.json()["token"]
 # Stockez reference_token en BDD
 # Ex: db.users.update({"id": user_id}, {"face_token": reference_token})
 
-# Étape 2 : Vérification (à chaque authentification)
+# Étape 2 : Vérification, avec une autre photo
 with open("selfie_verification.jpg", "rb") as f:
     response = requests.post(
         "http://localhost:8000/face/match",
@@ -254,9 +253,9 @@ with open("selfie_verification.jpg", "rb") as f:
 
 result = response.json()
 if result["match_found"]:
-    print("✅ Identité vérifiée !")
+    print("✅ Même personne")
 else:
-    print("❌ Identité non vérifiée")
+    print("❌ Autre personne")
 ```
 
 **PHP (Laravel) :**
@@ -272,7 +271,7 @@ $response = Http::attach('image', $imageContent, 'selfie.jpg')
     ]);
 
 if ($response->json()['match_found']) {
-    // Authentification réussie
+    // Même personne : à utiliser en plus d'un mot de passe
 }
 ```
 
@@ -283,7 +282,7 @@ if ($response->json()['match_found']) {
 {
   "status": "success",
   "match_found": true,
-  "detail": "Correspondance d'identité vérifiée avec succès."
+  "detail": "Correspondance trouvée : les deux visages se ressemblent assez."
 }
 ```
 
@@ -302,7 +301,7 @@ Mêmes codes que `/face/tokenize` + :
 
 | Code HTTP | Code Erreur | Description |
 |-----------|-------------|-------------|
-| 400 | `INVALID_TOKEN_FORMAT` | Token mal formé |
+| 400 | `INVALID_TOKEN` | Token abîmé, modifié, ou créé avec une clé inconnue |
 | 422 | `MISSING_TOKEN` | Paramètre manquant |
 
 ---
@@ -444,33 +443,15 @@ Deux inconnus flous se ressemblent trop. Essuyez l'objectif, tenez l'appareil sa
 
 #### Erreurs de Token (400, 422)
 
-##### `INVALID_TOKEN_FORMAT`
+##### `INVALID_TOKEN`
 
-**Message :** "Format de token invalide"
+**Message :** "Token invalide"
 
-**Détails :**
-```
-Le token doit être au format Argon2 ($argon2id$...)
-```
+L'API n'a pas créé ce token tel quel : il est abîmé, modifié, ou vient d'une clé retirée ou d'un ancien modèle.
 
 **Solutions :**
-- Vérifier que le token commence par `$argon2id$`
-- Utiliser le token exact retourné par `/face/tokenize`
-
----
-
-##### `TOKEN_VERIFICATION_FAILED`
-
-**Message :** "Échec de la vérification du token"
-
-**Détails :**
-```
-Le token est valide mais ne correspond pas au visage fourni.
-```
-
-**Solutions :**
-- Vérifier que le token correspond bien à la personne
-- Refaire une photo de meilleure qualité
+- Vérifier qu'il est copié et stocké en entier
+- Sinon, demander une nouvelle photo et recréer un token avec `/face/tokenize`
 
 ---
 
@@ -507,20 +488,6 @@ Une erreur inattendue est survenue pendant le traitement.
 
 ---
 
-##### `HASHING_FAILED`
-
-**Message :** "Échec de la génération du token sécurisé"
-
-**Détails :**
-```
-Erreur serveur : impossible de créer le token cryptographique.
-```
-
-**Solutions :**
-- Contacter l'administrateur
-
----
-
 ##### `INTERNAL_ERROR`
 
 **Message :** "Erreur inattendue". Réessayez, puis signalez le problème avec le `X-Request-ID` de la réponse.
@@ -551,7 +518,9 @@ Ces deux réponses portent un en-tête `Retry-After` : le nombre de secondes à 
 
 ## Exemples d'Intégration
 
-### Scénario 1 : Authentification Biométrique (cible, inutilisable tant que E-001 est ouvert)
+### Scénario : Vérification du Visage, en plus d'un mot de passe
+
+Le visage ne suffit pas seul : une photo imprimée passerait.
 
 **Backend (Node.js + Express) :**
 ```javascript
@@ -585,6 +554,10 @@ app.post('/register', upload.single('selfie'), async (req, res) => {
 // Connexion d'un utilisateur
 app.post('/login', upload.single('selfie'), async (req, res) => {
   const user = await User.findOne({ email: req.body.email });
+  // Vérifier d'abord le mot de passe
+  if (!user || !(await user.verifierMotDePasse(req.body.password))) {
+    return res.status(401).json({ error: 'Identité non vérifiée' });
+  }
   
   const form = new FormData();
   form.append('image', req.file.buffer, 'selfie.jpg');

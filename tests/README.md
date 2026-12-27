@@ -9,7 +9,7 @@
 
 # tests
 
-**Rôle** : tests automatiques de l'API et du hachage.
+**Rôle** : tests automatiques de l'API et des tokens.
 
 ## Lancer
 ```bash
@@ -34,11 +34,11 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 | `test_contrat_api.py` | Statuts et codes d'erreur des routes visage, avec un faux modèle | Ibra Le Jorgo | 26/12/2026 |
 | `test_analyse_non_bloquante.py` | L'API répond pendant une analyse | Ibra Le Jorgo | 26/12/2026 |
 | `test_config.py` | Secrets obligatoires, démarrage refusé sinon | Ibra Le Jorgo | 26/12/2026 |
-| `test_security.py` | Hachage et vérification des tokens | Ibra Le Jorgo | 26/12/2026 |
+| `test_security.py` | Chiffrement des tokens, falsifications, changement de clé, seuil | Ibra Le Jorgo | 26/12/2026 |
 | `test_moteur_visage.py` | Vrais modèles : variations d'une photo, photos refusées | Ibra Le Jorgo | 27/12/2026 |
 | `test_modeles.py` | Modèle absent ou modifié : démarrage refusé | Ibra Le Jorgo | 27/12/2026 |
 | `test_tokenization.py` | `/face/tokenize` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
-| `test_matching.py` | `/face/match`, dont le défaut connu E-001 | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
+| `test_matching.py` | `/face/match` : même personne, autre personne | Ibra Le Jorgo | 11/2025, modifié le 27/12/2026 |
 | `test_health.py` | `/` et `/health` | Ibra Le Jorgo | 11/2025, modifié le 26/12/2026 |
 | `test_envois_pieges.py` | Images géantes, faux formats, envois énormes sur un vrai serveur | Ibra Le Jorgo | 26/12/2026 |
 | `test_copie_propre.py` | Copie sans métadonnées, réduction | Ibra Le Jorgo | 26/12/2026 |
@@ -58,4 +58,4 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 
 ## Décisions
 - Un test sans marqueur `modele` qui touche au modèle échoue : les tests rapides le restent.
-- E-001 est en `xfail(strict=True)` : le jour où il est corrigé, la suite demande de retirer le marqueur.
+- E-001 était en `xfail(strict=True)` jusqu'à sa correction le 27/12/2026. Aucun échec attendu depuis.

@@ -8,7 +8,7 @@ Chaque erreur a un code unique et un message clair.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:58
+@ Modified time: Dimanche 27 Décembre 2026 09:28
 """
 
 from enum import Enum
@@ -30,13 +30,11 @@ class ErrorCode(str, Enum):
     FACE_BLURRY = "FACE_BLURRY"
 
     # Erreurs de token (400)
-    INVALID_TOKEN_FORMAT = "INVALID_TOKEN_FORMAT"
-    TOKEN_VERIFICATION_FAILED = "TOKEN_VERIFICATION_FAILED"
+    INVALID_TOKEN = "INVALID_TOKEN"
 
     # Erreurs serveur (500)
     MODEL_NOT_LOADED = "MODEL_NOT_LOADED"
     EXTRACTION_FAILED = "EXTRACTION_FAILED"
-    HASHING_FAILED = "HASHING_FAILED"
     INTERNAL_ERROR = "INTERNAL_ERROR"
 
     # Erreurs de validation (422)
@@ -130,14 +128,9 @@ ERROR_MESSAGES = {
         "details": "Essuyez l'objectif, tenez l'appareil sans bouger et reprenez la photo avec plus de lumière."
     },
 
-    ErrorCode.INVALID_TOKEN_FORMAT: {
-        "message": "Format de token invalide",
-        "details": "Le token doit être au format Argon2 ($argon2id$...)"
-    },
-
-    ErrorCode.TOKEN_VERIFICATION_FAILED: {
-        "message": "Échec de la vérification du token",
-        "details": "Le token est valide mais ne correspond pas au visage fourni."
+    ErrorCode.INVALID_TOKEN: {
+        "message": "Token invalide",
+        "details": "Ce token est abîmé, ou a été créé avec une ancienne clé. Vérifiez qu'il est copié en entier, sinon recréez-le avec POST /face/tokenize."
     },
 
     ErrorCode.MODEL_NOT_LOADED: {
@@ -148,11 +141,6 @@ ERROR_MESSAGES = {
     ErrorCode.EXTRACTION_FAILED: {
         "message": "Échec de l'analyse du visage",
         "details": "Une erreur inattendue est survenue pendant le traitement de l'image."
-    },
-
-    ErrorCode.HASHING_FAILED: {
-        "message": "Échec de la génération du token sécurisé",
-        "details": "Erreur serveur : impossible de créer le token cryptographique."
     },
 
     ErrorCode.INTERNAL_ERROR: {

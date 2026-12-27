@@ -20,8 +20,27 @@ HTTP 200
 [Captures]
 token: jsonpath "$.token"
 [Asserts]
-jsonpath "$.token" startsWith "$argon2id$"
+jsonpath "$.token" startsWith "v1.sface-2021dec."
 jsonpath "$.*" count == 2
+
+# Autre fichier de la même personne, recadré, éclairci et recompressé : reconnu (E-001)
+POST {{base_url}}/face/match
+[MultipartFormData]
+image: file,tests/fixtures/meme_visage.jpg; image/jpeg
+token_reference: {{token}}
+HTTP 200
+[Asserts]
+jsonpath "$.match_found" == true
+jsonpath "$.*" count == 3
+
+# Token modifié : refusé
+POST {{base_url}}/face/match
+[MultipartFormData]
+image: file,tests/fixtures/test_face.jpg; image/jpeg
+token_reference: {{token}}A
+HTTP 400
+[Asserts]
+jsonpath "$.detail.error.code" == "INVALID_TOKEN"
 
 # Même fichier : reconnu
 POST {{base_url}}/face/match

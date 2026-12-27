@@ -5,6 +5,10 @@ Crée et vérifie les numéros d'appareil (D-037).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 23:28
 @ Description: Numéro au hasard signé par l'API, vérifié sans rien stocker
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 09:28
 """
 import hashlib
 import hmac
@@ -34,7 +38,7 @@ def _condenser(usage: str, texte: str) -> bytes:
     @param usage - rend les condensés de deux usages différents sans rapport entre eux
     @param texte - texte à condenser
     """
-    # PART1 et non PART2, dont une partie est lisible dans chaque token (E-006)
+    # Un secret à part : la clé des visages ne sert qu'à les chiffrer
     cle = hmac.digest(settings.VISION_SECRET_PART1.encode(), usage.encode(), hashlib.sha256)
     return hmac.digest(cle, texte.encode(), hashlib.sha256)
 

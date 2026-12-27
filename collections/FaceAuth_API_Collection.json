@@ -93,12 +93,12 @@
                 "tokenize"
               ]
             },
-            "description": "Génère un token Argon2 sécurisé à partir d'un visage.\n\n**✅ Recommandé pour la production** : Le token est irréversible et peut être stocké en BDD.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"success\",\n  \"token\": \"$argon2id$v=19$m=65536,t=2,p=4$...\"\n}\n```\n\n**Note:** Le token est automatiquement sauvegardé dans la variable `{{face_token}}` pour les tests suivants."
+            "description": "Génère un token chiffré à partir d'un visage.\n\nLe token est une donnée biométrique : demander l'accord de la personne avant de le garder.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"success\",\n  \"token\": \"v1.sface-2021dec.3f9a1c07.Qm9uam91ci...\"\n}\n```\n\n**Note:** Le token est automatiquement sauvegardé dans la variable `{{face_token}}` pour les tests suivants."
           },
           "response": []
         }
       ],
-      "description": "Génération de tokens cryptographiques sécurisés (Argon2)"
+      "description": "Création de tokens : empreintes chiffrées"
     },
     {
       "name": "✅ Matching",
@@ -135,7 +135,7 @@
                 "match"
               ]
             },
-            "description": "Vérifie si un visage correspond à un token de référence.\n\n**Test:** Utilisez la MÊME image que pour `/face/tokenize`.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"success\",\n  \"match_found\": true,\n  \"detail\": \"Correspondance d'identité vérifiée avec succès.\"\n}\n```\n\n**Note:** Le token est automatiquement utilisé depuis la variable `{{face_token}}` si vous avez exécuté Tokenize avant."
+            "description": "Vérifie si un visage correspond à un token de référence.\n\n**Test:** Utilisez la MÊME image que pour `/face/tokenize`.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"success\",\n  \"match_found\": true,\n  \"detail\": \"Correspondance trouvée : les deux visages se ressemblent assez.\"\n}\n```\n\n**Note:** Le token est automatiquement utilisé depuis la variable `{{face_token}}` si vous avez exécuté Tokenize avant."
           },
           "response": []
         },
@@ -206,7 +206,7 @@
                 "match"
               ]
             },
-            "description": "Test d'erreur : token mal formé.\n\n**Erreur attendue:**\n```json\n{\n  \"detail\": {\n    \"error\": {\n      \"code\": \"INVALID_TOKEN_FORMAT\",\n      \"message\": \"Format de token invalide\",\n      \"details\": \"Le token doit être au format Argon2...\"\n    }\n  }\n}\n```"
+            "description": "Test d'erreur : token mal formé.\n\n**Erreur attendue:**\n```json\n{\n  \"detail\": {\n    \"error\": {\n      \"code\": \"INVALID_TOKEN\",\n      \"message\": \"Token invalide\",\n      \"details\": \"Ce token est abîmé, ou a été créé avec une ancienne clé...\"\n    }\n  }\n}\n```"
           },
           "response": []
         }

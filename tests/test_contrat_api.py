@@ -12,17 +12,18 @@ Non-régression du contrat HTTP des routes visage, avec un faux modèle rapide.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:57
+@ Modified time: Dimanche 27 Décembre 2026 09:27
 """
 import cv2
 import numpy as np
 import pytest
 
+from security import chiffrer_empreinte
 from tests.conftest import FauxModele
 
 ROUTES = ["/face/tokenize", "/face/match"]
-# Bon préfixe : /match doit dépasser le contrôle du token pour atteindre l'image
-TOKEN = {"token_reference": "$argon2id$quelconque"}
+# Vrai token d'une autre personne : /match doit dépasser son contrôle pour atteindre l'image
+TOKEN = {"token_reference": chiffrer_empreinte(np.eye(1, 128, dtype=np.float32)[0])}
 
 
 @pytest.fixture
@@ -102,7 +103,7 @@ async def test_parcours_valide(client, installer, visage, sample_image_bytes):
 
     jeton = (await envoyer(client, "/face/tokenize", sample_image_bytes)).json()
     assert set(jeton) == {"status", "token"}
-    assert jeton["token"].startswith("$argon2id$")
+    assert jeton["token"].startswith("v1.sface-2021dec.")
 
     accord = await envoyer(
         client, "/face/match", sample_image_bytes, data={"token_reference": jeton["token"]}
@@ -158,39 +159,32 @@ async def test_extract_retiree(client, installer, visage, sample_image_bytes):
         assert retire not in documentation
 
 
-@pytest.mark.parametrize(
-    ("route", "fonction", "statut", "attendu"),
-    [
-        ("/face/tokenize", "hash_embedding", 500, "HASHING_FAILED"),
-        ("/face/match", "verify_token", 422, "INVALID_TOKEN_FORMAT"),
-    ],
-)
-async def test_hachage_en_panne(
-    client, installer, visage, sample_image_bytes, monkeypatch, route, fonction, statut, attendu
-):
-    """Une panne du hachage ou de la vérification donne son propre code d'erreur."""
-
-    def en_panne(*args):
-        """Remplace le calcul Argon2."""
-        raise RuntimeError("panne")
-
+@pytest.mark.parametrize("fin", ["", "abime", "é", "\0", "A" * 379, "A" * 10_000], ids=["vide", "abime", "accent", "nul", "faux", "long"])
+async def test_token_refuse_sans_analyse(client, installer, visage, sample_image_bytes, fin):
+    """Un token qui commence bien mais que l'API n'a pas créé est refusé, sans calcul de visage."""
     installer(visage)
-    monkeypatch.setattr(f"api.endpoints.face.{fonction}", en_panne)
-    response = await envoyer(client, route, sample_image_bytes)
-    assert (response.status_code, code(response)) == (statut, attendu)
-    assert "panne" not in response.text
+    entete = TOKEN["token_reference"].rsplit(".", 1)[0]
+    response = await envoyer(client, "/face/match", sample_image_bytes, data={"token_reference": f"{entete}.{fin}"})
+    assert (response.status_code, code(response)) == (400, "INVALID_TOKEN")
+    assert visage.empreintes == 0
 
 
-@pytest.mark.parametrize("fin", ["", "abime", "é", "\0", "A" * 10_000], ids=["vide", "abime", "accent", "nul", "long"])
-async def test_token_abime_sans_erreur(client, installer, visage, sample_image_bytes, fin):
-    """Un token abîmé qui commence bien ne correspond à personne, sans erreur."""
-    installer(visage)
-    response = await envoyer(client, "/face/match", sample_image_bytes, data={"token_reference": "$argon2id$" + fin})
-    assert (response.status_code, response.json()["match_found"]) == (200, False)
+async def test_ressemblance_jamais_renvoyee(client, installer, sample_image_bytes):
+    """Seulement oui ou non : un score aiderait à fabriquer un faux visage, essai après essai."""
+    reponses = []
+    # 0,41 et 0,99 : deux réponses « oui » doivent être impossibles à distinguer
+    for score in (0.41, 0.99, 0.39, -0.5):
+        vecteur = np.zeros(128, np.float32)
+        vecteur[:2] = score, (1 - score**2) ** 0.5
+        installer(FauxModele(120, empreinte=vecteur))
+        reponses.append((await envoyer(client, "/face/match", sample_image_bytes)).json())
+    assert reponses[0] == reponses[1] != reponses[2] == reponses[3]
+    assert [r["match_found"] for r in reponses] == [True, True, False, False]
+    assert set(reponses[0]) == {"status", "match_found", "detail"}
 
 
 async def test_token_controle_avant_image(client, installer):
     """Avec un token et une image mauvais, l'erreur du token passe en premier."""
     installer(None)
     response = await envoyer(client, "/face/match", b"", data={"token_reference": "abc"})
-    assert (response.status_code, code(response)) == (400, "INVALID_TOKEN_FORMAT")
+    assert (response.status_code, code(response)) == (400, "INVALID_TOKEN")

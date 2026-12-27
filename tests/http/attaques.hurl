@@ -64,7 +64,7 @@ image: file,tests/fixtures/test_face.jpg; image/jpeg
 token_reference: ' OR 1=1 --
 HTTP 400
 [Asserts]
-jsonpath "$.detail.error.code" == "INVALID_TOKEN_FORMAT"
+jsonpath "$.detail.error.code" == "INVALID_TOKEN"
 
 # Injection HTML dans le token : jamais renvoyée dans la réponse
 POST {{base_url}}/face/match
@@ -73,18 +73,17 @@ image: file,tests/fixtures/test_face.jpg; image/jpeg
 token_reference: <script>alert(1)</script>
 HTTP 400
 [Asserts]
-jsonpath "$.detail.error.code" == "INVALID_TOKEN_FORMAT"
+jsonpath "$.detail.error.code" == "INVALID_TOKEN"
 body not contains "<script>"
 
-# Token aux réglages piégés (E-009) : plusieurs minutes de calcul si l'API les acceptait,
-# donc --max-time 120 ferait échouer cette requête
+# Ancien token Argon2, aux réglages piégés (E-009) : refusé sans calcul
 POST {{base_url}}/face/match
 [MultipartFormData]
 image: file,tests/fixtures/test_face.jpg; image/jpeg
 token_reference: $argon2id$v=19$m=65536,t=4000,p=4$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HTTP 200
+HTTP 400
 [Asserts]
-jsonpath "$.match_found" == false
+jsonpath "$.detail.error.code" == "INVALID_TOKEN"
 
 # Token absent
 POST {{base_url}}/face/match

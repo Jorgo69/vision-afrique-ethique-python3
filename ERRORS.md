@@ -17,7 +17,8 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Pourquoi non détecté** : le test comparait une photo à elle-même.
 - **Leçon** : tester avec deux photos différentes d'une même personne.
 - **Suivi (26/12/2026)** : documenté par `test_match_meme_photo_recompressee`, en échec attendu.
-- **Statut** : ouvert (module 2)
+- **Correction (27/12/2026)** : comparaison par ressemblance (T-13, D-049). Essai par l'API sur des photos publiques : 109 personnes sur 112 reconnues sur une autre photo, 0 inconnu accepté sur 112.
+- **Statut** : corrigé
 
 ## E-002 : la suite de tests ne démarre pas
 - **Constat (26/12/2026)** : `ImportError` sur `load_insightface_model` dans `tests/conftest.py`.
@@ -55,8 +56,8 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Constat (26/12/2026)** : les 16 premiers caractères de `VISION_SECRET_PART2` servent de sel, et Argon2 écrit le sel en clair (base64) dans le token.
 - **Risque** : ce secret n'en est pas un, et le sel est le même pour tout le monde.
 - **Atténuation** : `VISION_SECRET_PART1` n'apparaît pas dans le token.
-- **Correction prévue** : disparaît avec le remplacement du hachage (D-002, module 2).
-- **Statut** : ouvert
+- **Correction (27/12/2026)** : `VISION_SECRET_PART2` et le hachage ont disparu. Un test cherche la clé et l'empreinte dans le token (T-13, D-049).
+- **Statut** : corrigé
 
 ## E-007 : suggestion tirée d'un total douteux
 - **Constat (26/12/2026)** : total 3 000, déjà payé 20 000, 2 sacs, prix illisible : le système proposait un prix de 1 500.

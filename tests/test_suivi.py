@@ -8,7 +8,7 @@ Numéro de demande et journaux sans donnée personnelle (D-037).
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 08:57
+@ Modified time: Dimanche 27 Décembre 2026 09:27
 """
 import asyncio
 import json
@@ -136,7 +136,7 @@ async def test_rien_de_personnel_dans_les_journaux(client, modele, lignes, sampl
     await envoyer(client, sample_image_bytes, "/face/match", data={"token_reference": token})
     texte = "\n".join(lignes).lower()
     assert len(fins(lignes)) == 3
-    for interdit in ("âge", "genre", "gender", "argon2", "0.0883", "127.0.0.1", "a.jpg"):
+    for interdit in ("âge", "genre", "gender", "v1.sface", "0.0883", "127.0.0.1", "a.jpg"):
         assert interdit not in texte
 
 
