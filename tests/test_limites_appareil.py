@@ -5,6 +5,10 @@ Limites par appareil et par adresse (T-12 phase 3).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 23:33
 @ Description: Adresse partagée, création en masse, file accaparée
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:57
 """
 import asyncio
 import threading
@@ -25,7 +29,7 @@ def ouvrir(adresse=ADRESSE, numero=None):
     return AsyncClient(transport=ASGITransport(app=app, client=(adresse, 1)), base_url="http://test", headers=entetes)
 
 
-async def appeler(nombre=1, adresse=ADRESSE, numero=None, methode="GET", chemin="/face/extract"):
+async def appeler(nombre=1, adresse=ADRESSE, numero=None, methode="GET", chemin="/face/tokenize"):
     """Envoie des demandes et renvoie leurs statuts. 405 veut dire que toutes les limites sont passées."""
     async with ouvrir(adresse, numero) as appelant:
         return [(await appelant.request(methode, chemin)).status_code for _ in range(nombre)]
@@ -34,7 +38,7 @@ async def appeler(nombre=1, adresse=ADRESSE, numero=None, methode="GET", chemin=
 async def analyser(contenu, adresse=ADRESSE, numero=None):
     """Envoie une image à analyser et renvoie le statut."""
     async with ouvrir(adresse, numero) as appelant:
-        return (await appelant.post("/face/extract", files={"image": ("a.jpg", contenu, "image/jpeg")})).status_code
+        return (await appelant.post("/face/tokenize", files={"image": ("a.jpg", contenu, "image/jpeg")})).status_code
 
 
 # ============================================
@@ -104,7 +108,7 @@ def modele_bloque(client, monkeypatch):
     class Modele:
         """Reste dans l'analyse jusqu'au signal."""
 
-        def get(self, img):
+        def detecter(self, image):
             """Attend, puis ne trouve aucun visage."""
             liberer.wait(10)
             return []

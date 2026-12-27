@@ -5,6 +5,10 @@ Numéro de demande et journaux sans donnée personnelle (D-037).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 23:10
 @ Description: X-Request-ID sur toutes les réponses, journaux JSON, pannes inattendues
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 09:27
 """
 import asyncio
 import json
@@ -16,6 +20,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from httpx import ASGITransport, AsyncClient
+
+from tests.conftest import FauxModele
 
 ENTETE = "x-request-id"
 
@@ -45,21 +51,10 @@ def lignes(client):
 
 @pytest.fixture
 def modele(client, monkeypatch):
-    """Installe un faux modèle qui trouve un visage reconnaissable dans les journaux."""
-
-    class Visage:
-        """Âge et empreinte faciles à chercher."""
-
-        age, gender, embedding = 47, 1, np.full(512, 0.123456, np.float32)
-
-    class Modele:
-        """Trouve toujours ce visage."""
-
-        def get(self, img):
-            """Imite l'analyse."""
-            return [Visage()]
-
-    monkeypatch.setattr("services.face_extractor._get_model", Modele)
+    """Installe un faux modèle dont l'empreinte est reconnaissable dans les journaux."""
+    # Vecteur déjà de longueur 1 : ses valeurs ne changent pas quand l'API l'uniformise
+    empreinte = np.full(128, 128**-0.5, np.float32)
+    monkeypatch.setattr("services.face_extractor._get_model", lambda: FauxModele(120, empreinte=empreinte))
 
 
 def fins(lignes):
@@ -67,7 +62,7 @@ def fins(lignes):
     return [ligne for ligne in map(json.loads, lignes) if "statut" in ligne]
 
 
-async def envoyer(client, contenu, route="/face/extract", **options):
+async def envoyer(client, contenu, route="/face/tokenize", **options):
     """Envoie une image."""
     return await client.post(route, files={"image": ("a.jpg", contenu, "image/jpeg")}, **options)
 
@@ -77,12 +72,12 @@ async def test_numero_sur_toutes_les_reponses(client, modele, sample_image_bytes
     reponses = [
         await envoyer(client, sample_image_bytes),
         await envoyer(client, b"pas une image"),
-        await client.post("/face/extract"),
+        await client.post("/face/tokenize"),
         await client.get("/health"),
         await client.get("/inconnue"),
-        await client.post("/face/extract", content=b"x", headers={"content-length": "99999999"}),
+        await client.post("/face/tokenize", content=b"x", headers={"content-length": "99999999"}),
     ]
-    reponses += [await client.get("/face/extract") for _ in range(30)]
+    reponses += [await client.get("/face/tokenize") for _ in range(30)]
     assert [r.status_code for r in reponses[:6]] == [200, 400, 422, 200, 404, 400]
     assert reponses[-1].status_code == 429
     numeros = [r.headers.get_list(ENTETE) for r in reponses]
@@ -114,7 +109,7 @@ async def test_ligne_de_fin_utile(client, lignes):
         "appareil": None,
         "message": "Demande terminée",
         "methode": "POST",
-        "route": "/face/extract",
+        "route": "/face/tokenize",
         "statut": 400,
         "code": "IMAGE_CORRUPTED",
     }
@@ -141,10 +136,8 @@ async def test_rien_de_personnel_dans_les_journaux(client, modele, lignes, sampl
     await envoyer(client, sample_image_bytes, "/face/match", data={"token_reference": token})
     texte = "\n".join(lignes).lower()
     assert len(fins(lignes)) == 3
-    for interdit in ("47", "âge", "genre", "gender", "argon2", "0.1234", "127.0.0.1", "a.jpg"):
-        # Une durée ou un numéro peut contenir 47 par hasard : ne chercher les nombres que dans les messages
-        messages = " ".join(json.loads(x)["message"] for x in lignes) if interdit == "47" else texte
-        assert interdit not in messages
+    for interdit in ("âge", "genre", "gender", "v1.sface", "0.0883", "127.0.0.1", "a.jpg"):
+        assert interdit not in texte
 
 
 async def test_texte_de_l_appelant_jamais_journalise(client, lignes):

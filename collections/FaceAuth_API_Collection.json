@@ -16,8 +16,12 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/",
-              "host": ["{{base_url}}"],
-              "path": [""]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                ""
+              ]
             },
             "description": "Endpoint simple pour vérifier que l'API répond.\n\n**Réponse attendue:**\n```json\n{\n  \"message\": \"API Vision Afrique Éthique en ligne.\"\n}\n```"
           },
@@ -30,71 +34,19 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/health",
-              "host": ["{{base_url}}"],
-              "path": ["health"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
             },
-            "description": "Vérifie l'état de santé de l'API et du modèle InsightFace.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"healthy\",\n  \"model_loaded\": true,\n  \"version\": \"1.0.0\"\n}\n```"
+            "description": "Vérifie l'état de santé de l'API et des modèles de visage.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"healthy\",\n  \"model_loaded\": true,\n  \"version\": \"1.0.0\"\n}\n```"
           },
           "response": []
         }
       ],
       "description": "Endpoints pour vérifier le bon fonctionnement de l'API"
-    },
-    {
-      "name": "👤 Face Extraction",
-      "item": [
-        {
-          "name": "Extract - Extraire les features d'un visage",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "image",
-                  "type": "file",
-                  "src": "/chemin/vers/votre/image.jpg",
-                  "description": "Image JPEG, PNG ou WebP contenant un visage (max 10MB)"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{base_url}}/face/extract",
-              "host": ["{{base_url}}"],
-              "path": ["face", "extract"]
-            },
-            "description": "Extrait l'âge, le genre et l'embedding biométrique (512D) d'un visage.\n\n**⚠️ Attention:** L'embedding brut est retourné. Pour la production, utilisez `/face/tokenize`.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"success\",\n  \"age\": 24,\n  \"gender\": \"M\",\n  \"embedding\": [-0.088, 1.089, ...]\n}\n```"
-          },
-          "response": []
-        },
-        {
-          "name": "Extract - Test avec image invalide",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "image",
-                  "type": "file",
-                  "src": "",
-                  "description": "Ne sélectionnez aucun fichier ou un fichier non-image"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{base_url}}/face/extract",
-              "host": ["{{base_url}}"],
-              "path": ["face", "extract"]
-            },
-            "description": "Test d'erreur : image invalide ou manquante.\n\n**Erreur attendue:**\n```json\n{\n  \"detail\": {\n    \"error\": {\n      \"code\": \"IMAGE_CORRUPTED\",\n      \"message\": \"Image corrompue ou illisible\",\n      \"details\": \"...\"\n    }\n  }\n}\n```"
-          },
-          "response": []
-        }
-      ],
-      "description": "Extraction de features biométriques brutes (âge, genre, embedding)"
     },
     {
       "name": "🔐 Tokenization",
@@ -110,8 +62,6 @@
                   "if (pm.response.code === 200) {",
                   "    const response = pm.response.json();",
                   "    pm.collectionVariables.set(\"face_token\", response.token);",
-                  "    pm.collectionVariables.set(\"face_age\", response.age);",
-                  "    pm.collectionVariables.set(\"face_gender\", response.gender);",
                   "    console.log(\"✅ Token sauvegardé:\", response.token.substring(0, 50) + \"...\");",
                   "}"
                 ],
@@ -135,15 +85,20 @@
             },
             "url": {
               "raw": "{{base_url}}/face/tokenize",
-              "host": ["{{base_url}}"],
-              "path": ["face", "tokenize"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "face",
+                "tokenize"
+              ]
             },
-            "description": "Génère un token Argon2 sécurisé à partir d'un visage.\n\n**✅ Recommandé pour la production** : Le token est irréversible et peut être stocké en BDD.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"success\",\n  \"age\": 24,\n  \"gender\": \"M\",\n  \"token\": \"$argon2id$v=19$m=65536,t=2,p=4$...\"\n}\n```\n\n**Note:** Le token est automatiquement sauvegardé dans la variable `{{face_token}}` pour les tests suivants."
+            "description": "Génère un token chiffré à partir d'un visage.\n\nLe token est une donnée biométrique : demander l'accord de la personne avant de le garder.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"success\",\n  \"token\": \"v1.sface-2021dec.3f9a1c07.Qm9uam91ci...\"\n}\n```\n\n**Note:** Le token est automatiquement sauvegardé dans la variable `{{face_token}}` pour les tests suivants."
           },
           "response": []
         }
       ],
-      "description": "Génération de tokens cryptographiques sécurisés (Argon2)"
+      "description": "Création de tokens : empreintes chiffrées"
     },
     {
       "name": "✅ Matching",
@@ -172,10 +127,15 @@
             },
             "url": {
               "raw": "{{base_url}}/face/match",
-              "host": ["{{base_url}}"],
-              "path": ["face", "match"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "face",
+                "match"
+              ]
             },
-            "description": "Vérifie si un visage correspond à un token de référence.\n\n**Test:** Utilisez la MÊME image que pour `/face/tokenize`.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"success\",\n  \"match_found\": true,\n  \"detail\": \"Correspondance d'identité vérifiée avec succès.\"\n}\n```\n\n**Note:** Le token est automatiquement utilisé depuis la variable `{{face_token}}` si vous avez exécuté Tokenize avant."
+            "description": "Vérifie si un visage correspond à un token de référence.\n\n**Test:** Utilisez la MÊME image que pour `/face/tokenize`.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"success\",\n  \"match_found\": true,\n  \"detail\": \"Correspondance trouvée : les deux visages se ressemblent assez.\"\n}\n```\n\n**Note:** Le token est automatiquement utilisé depuis la variable `{{face_token}}` si vous avez exécuté Tokenize avant."
           },
           "response": []
         },
@@ -203,8 +163,13 @@
             },
             "url": {
               "raw": "{{base_url}}/face/match",
-              "host": ["{{base_url}}"],
-              "path": ["face", "match"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "face",
+                "match"
+              ]
             },
             "description": "Test de non-correspondance : utiliser une image DIFFÉRENTE.\n\n**Réponse attendue:**\n```json\n{\n  \"status\": \"success\",\n  \"match_found\": false,\n  \"detail\": \"Le visage ne correspond pas au token de référence.\"\n}\n```"
           },
@@ -233,10 +198,15 @@
             },
             "url": {
               "raw": "{{base_url}}/face/match",
-              "host": ["{{base_url}}"],
-              "path": ["face", "match"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "face",
+                "match"
+              ]
             },
-            "description": "Test d'erreur : token mal formé.\n\n**Erreur attendue:**\n```json\n{\n  \"detail\": {\n    \"error\": {\n      \"code\": \"INVALID_TOKEN_FORMAT\",\n      \"message\": \"Format de token invalide\",\n      \"details\": \"Le token doit être au format Argon2...\"\n    }\n  }\n}\n```"
+            "description": "Test d'erreur : token mal formé.\n\n**Erreur attendue:**\n```json\n{\n  \"detail\": {\n    \"error\": {\n      \"code\": \"INVALID_TOKEN\",\n      \"message\": \"Token invalide\",\n      \"details\": \"Ce token est abîmé, ou a été créé avec une ancienne clé...\"\n    }\n  }\n}\n```"
           },
           "response": []
         }
@@ -263,9 +233,14 @@
               ]
             },
             "url": {
-              "raw": "{{base_url}}/face/extract",
-              "host": ["{{base_url}}"],
-              "path": ["face", "extract"]
+              "raw": "{{base_url}}/face/tokenize",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "face",
+                "tokenize"
+              ]
             },
             "description": "Test : image dépassant la limite de 10MB.\n\n**Erreur attendue:**\n```json\n{\n  \"detail\": {\n    \"error\": {\n      \"code\": \"IMAGE_TOO_LARGE\",\n      \"message\": \"Image trop volumineuse\",\n      \"details\": \"Taille maximale autorisée : 10 MB...\"\n    }\n  }\n}\n```"
           },
@@ -288,9 +263,14 @@
               ]
             },
             "url": {
-              "raw": "{{base_url}}/face/extract",
-              "host": ["{{base_url}}"],
-              "path": ["face", "extract"]
+              "raw": "{{base_url}}/face/tokenize",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "face",
+                "tokenize"
+              ]
             },
             "description": "Test : image sans visage détectable.\n\n**Erreur attendue:**\n```json\n{\n  \"detail\": {\n    \"error\": {\n      \"code\": \"NO_FACE_DETECTED\",\n      \"message\": \"Aucun visage détecté dans l'image\",\n      \"details\": \"Assurez-vous que...\"\n    }\n  }\n}\n```"
           },
@@ -306,9 +286,14 @@
               "formdata": []
             },
             "url": {
-              "raw": "{{base_url}}/face/extract",
-              "host": ["{{base_url}}"],
-              "path": ["face", "extract"]
+              "raw": "{{base_url}}/face/tokenize",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "face",
+                "tokenize"
+              ]
             },
             "description": "Test : aucun fichier envoyé.\n\n**Erreur attendue:**\n```json\n{\n  \"detail\": [\n    {\n      \"type\": \"missing\",\n      \"loc\": [\"body\", \"image\"],\n      \"msg\": \"Field required\"\n    }\n  ]\n}\n```\n\n**Code HTTP:** 422"
           },
@@ -326,16 +311,6 @@
     },
     {
       "key": "face_token",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "face_age",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "face_gender",
       "value": "",
       "type": "string"
     }

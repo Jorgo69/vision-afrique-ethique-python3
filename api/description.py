@@ -5,6 +5,10 @@ Texte de présentation affiché en tête de la documentation de l'API.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 23:11
 @ Description: Présentation, démarrage rapide et consignes de sécurité
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 09:28
 """
 DESCRIPTION = """
 ## API de Reconnaissance Faciale Privacy-First
@@ -12,13 +16,13 @@ DESCRIPTION = """
 **FaceAuth** est un moteur de reconnaissance faciale open source conçu pour :
 
 - ✅ **Protéger la vie privée** : Aucune image ni empreinte conservée après traitement
-- ✅ **Sécuriser les données** : Tokens cryptographiques Argon2 irréversibles
+- ✅ **Sécuriser les données** : Empreintes chiffrées, illisibles sans la clé du serveur
 - ✅ **Faciliter l'intégration** : API REST simple et bien documentée
 - ✅ **Open Source** : Code transparent, auditable par tous
 
 ---
 
-> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
+> ⚠️ **Limites** : sans preuve de vie, la photo d'une photo passe. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
 
 ---
 
@@ -26,9 +30,9 @@ DESCRIPTION = """
 
 **Workflow en 3 étapes :**
 
-1. **Enregistrement** : Tokeniser un visage avec `POST /face/tokenize`
+1. **Enregistrement** : Avec l'accord de la personne, `POST /face/tokenize`
 2. **Stockage** : Sauvegarder le token en base de données
-3. **Comparaison** : `POST /face/match`, avec la limite ci-dessus
+3. **Comparaison** : `POST /face/match`, avec une autre photo et les limites ci-dessus
 
 ---
 
@@ -42,10 +46,10 @@ DESCRIPTION = """
 ### 🔒 Sécurité
 
 ⚠️ **Important avant déploiement :**
-- Changez les secrets dans `.env`
+- Gardez une copie de `VISAGE_CLE` : sans elle, tous les tokens sont perdus
+- Un token est une donnée biométrique : accord explicite obligatoire, loi à vérifier avec un juriste
 - Utilisez HTTPS en production
 - Lancez uvicorn avec `--no-proxy-headers`, sinon la limite de débit peut être contournée
-- N'exposez pas `/face/extract` : elle renvoie l'empreinte brute
 - Ne loggez JAMAIS les images
 
 ---

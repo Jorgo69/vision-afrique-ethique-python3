@@ -14,7 +14,6 @@
 1. [Informations Générales](#informations-générales)
 2. [Endpoints](#endpoints)
    - [Health Checks](#health-checks)
-   - [Extraction](#extraction)
    - [Tokenization](#tokenization)
    - [Matching](#matching)
 3. [Codes d'Erreur](#codes-derreur)
@@ -77,7 +76,7 @@ Il distingue deux appareils derrière la même adresse. L'en-tête est facultati
 
 ```bash
 curl -X POST http://localhost:8000/appareils
-curl -X POST http://localhost:8000/face/extract -H "X-Device-ID: a1..." -F "image=@photo.jpg"
+curl -X POST http://localhost:8000/face/tokenize -H "X-Device-ID: a1..." -F "image=@photo.jpg"
 ```
 
 Ce numéro n'est pas un mot de passe et ne donne accès à rien. Il ne contient aucune information sur le téléphone.
@@ -126,136 +125,20 @@ curl http://localhost:8000/health
 
 **Champs :**
 - `status` : `"healthy"` ou `"unhealthy"`
-- `model_loaded` : `true` si le modèle InsightFace est chargé
+- `model_loaded` : `true` si les modèles de visage sont chargés en mémoire
 - `version` : Version de l'API
 
 ---
 
-### Extraction
-
-#### POST `/face/extract`
-
-Extrait les features biométriques d'un visage : âge, genre et embedding (vecteur 512D).
-
-**⚠️ Attention :** L'empreinte brute du visage est retournée. Ne pas exposer cette route publiquement.
-
-##### Paramètres
-
-| Nom | Type | Requis | Description |
-|-----|------|--------|-------------|
-| `image` | File | ✅ Oui | Image JPEG, PNG ou WebP (max 10MB) |
-
-##### Exemple de Requête
-
-**cURL :**
-```bash
-curl -X POST "http://localhost:8000/face/extract" \
-  -H "Content-Type: multipart/form-data" \
-  -F "image=@/chemin/vers/photo.jpg"
-```
-
-**Python :**
-```python
-import requests
-
-with open("photo.jpg", "rb") as f:
-    response = requests.post(
-        "http://localhost:8000/face/extract",
-        files={"image": f}
-    )
-
-data = response.json()
-print(f"Âge: {data['age']}, Genre: {data['gender']}")
-```
-
-**JavaScript (Node.js) :**
-```javascript
-const FormData = require('form-data');
-const fs = require('fs');
-const axios = require('axios');
-
-const form = new FormData();
-form.append('image', fs.createReadStream('photo.jpg'));
-
-axios.post('http://localhost:8000/face/extract', form, {
-  headers: form.getHeaders()
-})
-.then(response => {
-  console.log(response.data);
-});
-```
-
-**PHP (Laravel) :**
-```php
-use Illuminate\Support\Facades\Http;
-
-$response = Http::attach(
-    'image', 
-    file_get_contents(storage_path('photo.jpg')), 
-    'photo.jpg'
-)->post('http://localhost:8000/face/extract');
-
-$data = $response->json();
-```
-
-##### Réponse (200 OK)
-```json
-{
-  "status": "success",
-  "age": 24,
-  "gender": "M",
-  "embedding": [
-    -0.08886908739805222,
-    1.0893865823745728,
-    0.14056840538978577,
-    ...
-    // 512 valeurs au total
-  ]
-}
-```
-
-**Champs :**
-- `status` : `"success"`
-- `age` : Âge estimé (entier)
-- `gender` : `"M"` (Masculin) ou `"F"` (Féminin)
-- `embedding` : Vecteur de 512 floats (représentation biométrique)
-
-##### Codes d'Erreur Possibles
-
-| Code HTTP | Code Erreur | Description |
-|-----------|-------------|-------------|
-| 400 | `NO_FACE_DETECTED` | Aucun visage dans l'image |
-| 400 | `IMAGE_TOO_LARGE` | Image > 10 MB |
-| 400 | `IMAGE_DIMENSIONS_TOO_LARGE` | Image > 50 mégapixels |
-| 400 | `IMAGE_CORRUPTED` | Fichier illisible |
-| 400 | `INVALID_IMAGE_FORMAT` | Format non supporté |
-| 400 | `IMAGE_TOO_SMALL` | Dimensions < 200x200 |
-| 422 | `MISSING_IMAGE` | Paramètre `image` manquant |
-| 500 | `MODEL_NOT_LOADED` | Modèle non initialisé |
-| 500 | `EXTRACTION_FAILED` | Erreur inattendue |
-
-##### Exemple d'Erreur
-```json
-{
-  "detail": {
-    "error": {
-      "code": "NO_FACE_DETECTED",
-      "message": "Aucun visage détecté dans l'image",
-      "details": "Assurez-vous que :\n- Le visage est visible et bien cadré\n- L'image est bien éclairée\n- Le visage occupe au moins 20% de l'image"
-    }
-  }
-}
-```
-
----
+> `/face/extract` a été retirée le 27/12/2026, avec l'âge et le genre (D-043).
 
 ### Tokenization
 
 #### POST `/face/tokenize`
 
-Génère un token cryptographique sécurisé (Argon2) à partir d'un visage.
+Crée un token : l'empreinte du visage, chiffrée. L'API ne garde rien.
 
-> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
+> ⚠️ **Limites** : sans preuve de vie, la photo d'une photo passe. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
 
 ##### Paramètres
 
@@ -289,30 +172,35 @@ token = response.json()["token"]
 ```json
 {
   "status": "success",
-  "age": 24,
-  "gender": "M",
-  "token": "$argon2id$v=19$m=65536,t=2,p=4$dW5lX2F1dHJl..."
+  "token": "v1.sface-2021dec.3f9a1c07.Qm9uam91ci..."
 }
 ```
 
 **Champs :**
 - `status` : `"success"`
-- `age` : Âge estimé (métadonnée)
-- `gender` : Genre estimé (métadonnée)
-- `token` : Token Argon2 (128+ caractères)
+- `token` : version, modèle, repère de clé et empreinte chiffrée, séparés par des points. 405 caractères : prévoir une colonne de type texte
 
 **⚠️ Important :**
-- L'embedding brut n'est **JAMAIS** retourné
-- Le token est **irréversible** (impossible de retrouver l'embedding)
-- Le même **fichier** génère toujours le même token ; une autre photo du même visage en génère un différent
+- L'empreinte brute n'est **jamais** renvoyée
+- Le token est **chiffré** : illisible sans la clé du serveur, mais cela reste une donnée biométrique
+- Deux appels avec la même photo donnent deux tokens différents : ne pas les comparer entre eux, utiliser `/face/match`
 
 ##### Codes d'Erreur Possibles
 
-Mêmes codes que `/face/extract` + :
-
 | Code HTTP | Code Erreur | Description |
 |-----------|-------------|-------------|
-| 500 | `HASHING_FAILED` | Échec génération token |
+| 400 | `NO_FACE_DETECTED` | Aucun visage dans l'image |
+| 400 | `MULTIPLE_FACES` | Plusieurs visages, passants compris |
+| 400 | `FACE_TOO_SMALL` | Visage de moins de 40 pixels de large |
+| 400 | `FACE_BLURRY` | Visage flou |
+| 400 | `IMAGE_TOO_LARGE` | Image > 10 MB |
+| 400 | `IMAGE_DIMENSIONS_TOO_LARGE` | Image > 50 mégapixels |
+| 400 | `IMAGE_CORRUPTED` | Fichier illisible |
+| 400 | `INVALID_IMAGE_FORMAT` | Format non supporté |
+| 400 | `IMAGE_TOO_SMALL` | Dimensions < 200x200 |
+| 422 | `MISSING_IMAGE` | Paramètre `image` manquant |
+| 500 | `MODEL_NOT_LOADED` | Modèles absents ou en panne |
+| 500 | `EXTRACTION_FAILED` | Erreur inattendue |
 
 ---
 
@@ -320,16 +208,16 @@ Mêmes codes que `/face/extract` + :
 
 #### POST `/face/match`
 
-Vérifie si un fichier image correspond à un token de référence.
+Dit si une photo et un token viennent de la même personne. La ressemblance exacte n'est jamais donnée : elle aiderait à fabriquer un faux visage.
 
-> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
+> ⚠️ **Limites** : sans preuve de vie, la photo d'une photo passe. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
 
 ##### Paramètres
 
 | Nom | Type | Requis | Description |
 |-----|------|--------|-------------|
 | `image` | File | ✅ Oui | Image du visage à vérifier |
-| `token_reference` | String | ✅ Oui | Token Argon2 de référence |
+| `token_reference` | String | ✅ Oui | Token reçu de `/face/tokenize` |
 
 ##### Exemple de Requête
 
@@ -337,7 +225,7 @@ Vérifie si un fichier image correspond à un token de référence.
 ```bash
 curl -X POST "http://localhost:8000/face/match" \
   -F "image=@photo_verification.jpg" \
-  -F "token_reference=\$argon2id\$v=19\$m=65536..."
+  -F "token_reference=v1.sface-2021dec.3f9a1c07.Qm9uam91ci..."
 ```
 
 **Python (Workflow Complet) :**
@@ -355,7 +243,7 @@ reference_token = response.json()["token"]
 # Stockez reference_token en BDD
 # Ex: db.users.update({"id": user_id}, {"face_token": reference_token})
 
-# Étape 2 : Vérification (à chaque authentification)
+# Étape 2 : Vérification, avec une autre photo
 with open("selfie_verification.jpg", "rb") as f:
     response = requests.post(
         "http://localhost:8000/face/match",
@@ -365,9 +253,9 @@ with open("selfie_verification.jpg", "rb") as f:
 
 result = response.json()
 if result["match_found"]:
-    print("✅ Identité vérifiée !")
+    print("✅ Même personne")
 else:
-    print("❌ Identité non vérifiée")
+    print("❌ Autre personne")
 ```
 
 **PHP (Laravel) :**
@@ -383,7 +271,7 @@ $response = Http::attach('image', $imageContent, 'selfie.jpg')
     ]);
 
 if ($response->json()['match_found']) {
-    // Authentification réussie
+    // Même personne : à utiliser en plus d'un mot de passe
 }
 ```
 
@@ -394,7 +282,7 @@ if ($response->json()['match_found']) {
 {
   "status": "success",
   "match_found": true,
-  "detail": "Correspondance d'identité vérifiée avec succès."
+  "detail": "Correspondance trouvée : les deux visages se ressemblent assez."
 }
 ```
 
@@ -413,7 +301,7 @@ Mêmes codes que `/face/tokenize` + :
 
 | Code HTTP | Code Erreur | Description |
 |-----------|-------------|-------------|
-| 400 | `INVALID_TOKEN_FORMAT` | Token mal formé |
+| 400 | `INVALID_TOKEN` | Token abîmé, modifié, ou créé avec une clé inconnue |
 | 422 | `MISSING_TOKEN` | Paramètre manquant |
 
 ---
@@ -446,7 +334,7 @@ Mêmes codes que `/face/tokenize` + :
 Assurez-vous que :
 - Le visage est visible et bien cadré
 - L'image est bien éclairée
-- Le visage occupe au moins 20% de l'image
+- La personne est assez proche de l'appareil
 ```
 
 **Solutions :**
@@ -529,35 +417,41 @@ Utilisez une image de meilleure qualité.
 
 ---
 
-#### Erreurs de Token (400, 422)
+##### `MULTIPLE_FACES`
 
-##### `INVALID_TOKEN_FORMAT`
+**Message :** "Plusieurs visages dans l'image"
 
-**Message :** "Format de token invalide"
-
-**Détails :**
-```
-Le token doit être au format Argon2 ($argon2id$...)
-```
-
-**Solutions :**
-- Vérifier que le token commence par `$argon2id$`
-- Utiliser le token exact retourné par `/face/tokenize`
+L'API ne choisit pas à votre place : elle pourrait enregistrer la mauvaise personne. Reprenez la photo avec une seule personne, sans passant derrière elle, ou recadrez l'image.
 
 ---
 
-##### `TOKEN_VERIFICATION_FAILED`
+##### `FACE_TOO_SMALL`
 
-**Message :** "Échec de la vérification du token"
+**Message :** "Visage trop petit"
 
-**Détails :**
-```
-Le token est valide mais ne correspond pas au visage fourni.
-```
+Rapprochez-vous de l'appareil. Le visage doit mesurer au moins 40 pixels de large.
+
+---
+
+##### `FACE_BLURRY`
+
+**Message :** "Visage flou"
+
+Deux inconnus flous se ressemblent trop. Essuyez l'objectif, tenez l'appareil sans bouger et reprenez la photo avec plus de lumière.
+
+---
+
+#### Erreurs de Token (400, 422)
+
+##### `INVALID_TOKEN`
+
+**Message :** "Token invalide"
+
+L'API n'a pas créé ce token tel quel : il est abîmé, modifié, ou vient d'une clé retirée ou d'un ancien modèle.
 
 **Solutions :**
-- Vérifier que le token correspond bien à la personne
-- Refaire une photo de meilleure qualité
+- Vérifier qu'il est copié et stocké en entier
+- Sinon, demander une nouvelle photo et recréer un token avec `/face/tokenize`
 
 ---
 
@@ -565,23 +459,23 @@ Le token est valide mais ne correspond pas au visage fourni.
 
 ##### `MODEL_NOT_LOADED`
 
-**Message :** "Modèle de reconnaissance faciale non chargé"
+**Message :** "Reconnaissance de visage indisponible"
 
 **Détails :**
 ```
-Erreur serveur : le service est en cours d'initialisation.
-Réessayez dans quelques secondes.
+Erreur serveur : les modèles ne répondent pas.
+Réessayez plus tard, puis signalez le problème.
 ```
 
 **Solutions :**
-- Attendre quelques secondes
-- Contacter l'administrateur si le problème persiste
+- Consulter les journaux avec le `X-Request-ID` de la réponse
+- Relancer `python -m services.modeles`, puis l'API
 
 ---
 
 ##### `EXTRACTION_FAILED`
 
-**Message :** "Échec de l'extraction des features"
+**Message :** "Échec de l'analyse du visage"
 
 **Détails :**
 ```
@@ -591,20 +485,6 @@ Une erreur inattendue est survenue pendant le traitement.
 **Solutions :**
 - Réessayer avec une autre image
 - Contacter le support si le problème persiste
-
----
-
-##### `HASHING_FAILED`
-
-**Message :** "Échec de la génération du token sécurisé"
-
-**Détails :**
-```
-Erreur serveur : impossible de créer le token cryptographique.
-```
-
-**Solutions :**
-- Contacter l'administrateur
 
 ---
 
@@ -638,7 +518,9 @@ Ces deux réponses portent un en-tête `Retry-After` : le nombre de secondes à 
 
 ## Exemples d'Intégration
 
-### Scénario 1 : Authentification Biométrique (cible, inutilisable tant que E-001 est ouvert)
+### Scénario : Vérification du Visage, en plus d'un mot de passe
+
+Le visage ne suffit pas seul : une photo imprimée passerait.
 
 **Backend (Node.js + Express) :**
 ```javascript
@@ -663,9 +545,7 @@ app.post('/register', upload.single('selfie'), async (req, res) => {
   // Sauvegarder en BDD
   await User.create({
     email: req.body.email,
-    face_token: token,
-    age: response.data.age,
-    gender: response.data.gender
+    face_token: token
   });
   
   res.json({ success: true });
@@ -674,6 +554,10 @@ app.post('/register', upload.single('selfie'), async (req, res) => {
 // Connexion d'un utilisateur
 app.post('/login', upload.single('selfie'), async (req, res) => {
   const user = await User.findOne({ email: req.body.email });
+  // Vérifier d'abord le mot de passe
+  if (!user || !(await user.verifierMotDePasse(req.body.password))) {
+    return res.status(401).json({ error: 'Identité non vérifiée' });
+  }
   
   const form = new FormData();
   form.append('image', req.file.buffer, 'selfie.jpg');
@@ -693,47 +577,6 @@ app.post('/login', upload.single('selfie'), async (req, res) => {
     res.status(401).json({ error: 'Identité non vérifiée' });
   }
 });
-```
-
----
-
-### Scénario 2 : Widget de Vérification d'Âge
-
-**Frontend (React) :**
-```jsx
-import { useState } from 'react';
-
-function AgeVerification() {
-  const [verified, setVerified] = useState(false);
-  
-  const handleCapture = async (imageBlob) => {
-    const formData = new FormData();
-    formData.append('image', imageBlob);
-    
-    const response = await fetch('http://localhost:8000/face/extract', {
-      method: 'POST',
-      body: formData
-    });
-    
-    const data = await response.json();
-    
-    if (data.age >= 18) {
-      setVerified(true);
-    } else {
-      alert('Vous devez avoir 18 ans ou plus');
-    }
-  };
-  
-  return (
-    <div>
-      {!verified ? (
-        <WebcamCapture onCapture={handleCapture} />
-      ) : (
-        <p>✅ Âge vérifié : accès autorisé</p>
-      )}
-    </div>
-  );
-}
 ```
 
 ---
@@ -760,4 +603,4 @@ function AgeVerification() {
 
 ---
 
-**Dernière mise à jour :** 30 Novembre 2025
+**Dernière mise à jour :** 27 Décembre 2026

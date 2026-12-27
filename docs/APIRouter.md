@@ -1,3 +1,5 @@
+> **Obsolète depuis le 27/12/2026** pour tout ce qui parle d'InsightFace, de `MODEL_NAME`, de l'âge, du genre ou de `/face/extract` : remplacés par YuNet et SFace (D-043, D-046). Texte gardé pour l'historique.
+
 C'est une excellente remarque, et vous avez tout à fait raison \! 👏
 
 La manière dont j'ai structuré `app.py` dans la Phase 1 était **volontairement simpliste** pour se concentrer uniquement sur la fonctionnalité de base et le respect des instructions de commentaires ligne par ligne pour les débutants.

@@ -16,13 +16,7 @@ python-multipart==0.0.37
 # ============================================
 # RECONNAISSANCE FACIALE (IA)
 # ============================================
-# InsightFace : Librairie de reconnaissance faciale (modèles ML pré-entraînés)
-insightface==0.7.3
-
-# ONNX Runtime : Moteur d'exécution pour les modèles ONNX utilisés par InsightFace
-onnxruntime==1.18.1
-
-# OpenCV : Traitement d'images (lecture, décodage, transformation)
+# OpenCV : Lecture des images, et exécution des modèles de visage YuNet et SFace (Apache-2.0)
 opencv-python==4.8.1.78
 
 # Pillow : Lecture du format et des dimensions sans ouvrir l'image (T-11)
@@ -34,8 +28,8 @@ numpy==1.26.4
 # ============================================
 # SÉCURITÉ & CRYPTOGRAPHIE
 # ============================================
-# Argon2 : Algorithme de hachage sécurisé pour les tokens biométriques
-argon2-cffi==23.1.0
+# Cryptography : Chiffrement AES-256-GCM des empreintes de visage (Apache-2.0 ou BSD-3-Clause)
+cryptography==51.0.1
 
 # Limits : Compteur de demandes par adresse, en mémoire (F-08)
 limits==5.8.0

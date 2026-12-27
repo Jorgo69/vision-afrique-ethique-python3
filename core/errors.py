@@ -5,6 +5,10 @@ Chaque erreur a un code unique et un message clair.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 23:28
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 09:28
 """
 
 from enum import Enum
@@ -21,15 +25,16 @@ class ErrorCode(str, Enum):
     IMAGE_CORRUPTED = "IMAGE_CORRUPTED"
     INVALID_IMAGE_FORMAT = "INVALID_IMAGE_FORMAT"
     IMAGE_TOO_SMALL = "IMAGE_TOO_SMALL"
+    MULTIPLE_FACES = "MULTIPLE_FACES"
+    FACE_TOO_SMALL = "FACE_TOO_SMALL"
+    FACE_BLURRY = "FACE_BLURRY"
 
     # Erreurs de token (400)
-    INVALID_TOKEN_FORMAT = "INVALID_TOKEN_FORMAT"
-    TOKEN_VERIFICATION_FAILED = "TOKEN_VERIFICATION_FAILED"
+    INVALID_TOKEN = "INVALID_TOKEN"
 
     # Erreurs serveur (500)
     MODEL_NOT_LOADED = "MODEL_NOT_LOADED"
     EXTRACTION_FAILED = "EXTRACTION_FAILED"
-    HASHING_FAILED = "HASHING_FAILED"
     INTERNAL_ERROR = "INTERNAL_ERROR"
 
     # Erreurs de validation (422)
@@ -80,7 +85,7 @@ class APIError:
 ERROR_MESSAGES = {
     ErrorCode.NO_FACE_DETECTED: {
         "message": "Aucun visage détecté dans l'image",
-        "details": "Assurez-vous que :\n- Le visage est visible et bien cadré\n- L'image est bien éclairée\n- Le visage occupe au moins 20% de l'image"
+        "details": "Assurez-vous que :\n- Le visage est visible et bien cadré\n- L'image est bien éclairée\n- La personne est assez proche de l'appareil"
     },
 
     ErrorCode.IMAGE_TOO_LARGE: {
@@ -108,29 +113,34 @@ ERROR_MESSAGES = {
         "details": "Dimensions minimales : 200x200 pixels. Utilisez une image de meilleure qualité."
     },
 
-    ErrorCode.INVALID_TOKEN_FORMAT: {
-        "message": "Format de token invalide",
-        "details": "Le token doit être au format Argon2 ($argon2id$...)"
+    ErrorCode.MULTIPLE_FACES: {
+        "message": "Plusieurs visages dans l'image",
+        "details": "Reprenez la photo avec une seule personne, sans passant derrière elle, ou recadrez l'image."
     },
 
-    ErrorCode.TOKEN_VERIFICATION_FAILED: {
-        "message": "Échec de la vérification du token",
-        "details": "Le token est valide mais ne correspond pas au visage fourni."
+    ErrorCode.FACE_TOO_SMALL: {
+        "message": "Visage trop petit",
+        "details": "Rapprochez-vous de l'appareil. Le visage doit mesurer au moins 40 pixels de large."
+    },
+
+    ErrorCode.FACE_BLURRY: {
+        "message": "Visage flou",
+        "details": "Essuyez l'objectif, tenez l'appareil sans bouger et reprenez la photo avec plus de lumière."
+    },
+
+    ErrorCode.INVALID_TOKEN: {
+        "message": "Token invalide",
+        "details": "Ce token est abîmé, ou a été créé avec une ancienne clé. Vérifiez qu'il est copié en entier, sinon recréez-le avec POST /face/tokenize."
     },
 
     ErrorCode.MODEL_NOT_LOADED: {
-        "message": "Modèle de reconnaissance faciale non chargé",
-        "details": "Erreur serveur : le service est en cours d'initialisation. Réessayez dans quelques secondes."
+        "message": "Reconnaissance de visage indisponible",
+        "details": "Erreur serveur : les modèles ne répondent pas. Réessayez plus tard, puis signalez le problème."
     },
 
     ErrorCode.EXTRACTION_FAILED: {
-        "message": "Échec de l'extraction des features",
+        "message": "Échec de l'analyse du visage",
         "details": "Une erreur inattendue est survenue pendant le traitement de l'image."
-    },
-
-    ErrorCode.HASHING_FAILED: {
-        "message": "Échec de la génération du token sécurisé",
-        "details": "Erreur serveur : impossible de créer le token cryptographique."
     },
 
     ErrorCode.INTERNAL_ERROR: {

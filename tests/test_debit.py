@@ -9,6 +9,10 @@ Envois massifs (F-08) : débit par adresse et file d'attente limitée.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 23:33
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:57
 """
 import asyncio
 import socket
@@ -23,7 +27,7 @@ from httpx import ASGITransport, AsyncClient
 ADRESSE = "10.0.0.1"
 
 
-async def demander(adresse=ADRESSE, nombre=1, chemin="/face/extract", **options):
+async def demander(adresse=ADRESSE, nombre=1, chemin="/face/tokenize", **options):
     """Envoie des demandes depuis une adresse et renvoie les réponses. GET suffit : il compte aussi."""
     from app import app
 
@@ -72,9 +76,9 @@ async def test_sante_jamais_limitee(client, chemin):
 
 async def test_changer_de_route_ne_contourne_rien(client):
     """Toutes les routes partagent le même compteur."""
-    for chemin in ("/face/extract", "/face/tokenize", "/face/match"):
+    for chemin in ("/face/tokenize", "/face/match", "/face/inconnue"):
         await demander(nombre=10, chemin=chemin)
-    assert (await demander(chemin="/face/extract/"))[0].status_code == 429
+    assert (await demander(chemin="/face/tokenize/"))[0].status_code == 429
 
 
 @pytest.mark.parametrize(
@@ -128,7 +132,7 @@ def test_vrai_serveur_refuse_avant_de_lire(client):
                 # Taille annoncée correcte, mais contenu jamais envoyé pour la dernière demande
                 verbe = "POST" if numero == 30 else "GET"
                 taille = "Content-Length: 5000000\r\n" if numero == 30 else ""
-                entete = f"{verbe} /face/extract HTTP/1.1\r\nHost: t\r\nX-Forwarded-For: 6.6.6.{numero}\r\n{taille}\r\n"
+                entete = f"{verbe} /face/tokenize HTTP/1.1\r\nHost: t\r\nX-Forwarded-For: 6.6.6.{numero}\r\n{taille}\r\n"
                 prise.sendall(entete.encode())
                 statuts.append(prise.recv(200).split()[1])
         assert statuts == [b"405"] * 30 + [b"429"]
@@ -154,7 +158,7 @@ def modele_bloque(client, monkeypatch):
     class Modele:
         """Reste dans l'analyse jusqu'au signal."""
 
-        def get(self, img):
+        def detecter(self, image):
             """Attend, puis ne trouve aucun visage."""
             liberer.wait(10)
             return []
@@ -167,7 +171,7 @@ def modele_bloque(client, monkeypatch):
 async def envoyer(client, contenu, numero=None):
     """Envoie une image à analyser, depuis un appareil donné ou sans numéro."""
     entetes = {"X-Device-ID": numero} if numero else {}
-    return await client.post("/face/extract", files={"image": ("a.jpg", contenu, "image/jpeg")}, headers=entetes)
+    return await client.post("/face/tokenize", files={"image": ("a.jpg", contenu, "image/jpeg")}, headers=entetes)
 
 
 async def test_file_pleine_puis_videe(client, modele_bloque, sample_image_bytes):

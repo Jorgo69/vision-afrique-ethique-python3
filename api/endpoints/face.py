@@ -5,17 +5,23 @@ Gestion d'erreurs améliorée avec codes standardisés.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 22:06
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 09:28
 """
 
+import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from numpy.typing import NDArray
 
 from api.dependances import reserver_place
 from core.errors import ErrorCode, get_error_response
-from core.models import FaceExtractionResponse, MatchResponse, TokenizeResponse
-from security import hash_embedding, verify_token
+from core.models import MatchResponse, TokenizeResponse
+from security import TokenRefuse, chiffrer_empreinte, dechiffrer_empreinte, meme_personne
 from services.controle_image import ImageRefusee, controler_image
 from services.execution import hors_boucle
-from services.face_extractor import Caracteristiques, extract_features_from_image
+from services.face_extractor import empreinte_du_visage
 
 # Limites de sécurité
 MAX_IMAGE_SIZE = 10 * 1024 * 1024  # 10 MB
@@ -24,7 +30,7 @@ ALLOWED_CONTENT_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
 # Création du routeur
 router = APIRouter(
     prefix="/face",
-    tags=["Extraction"],
+    tags=["Visage"],
     # Sur le routeur : une nouvelle route visage est limitée d'office
     dependencies=[Depends(reserver_place)],
 )
@@ -66,10 +72,10 @@ async def validate_image(image: UploadFile) -> bytes:
 
 
 # ============================================
-# FONCTION UTILITAIRE : Analyse commune aux trois routes
+# FONCTION UTILITAIRE : Analyse commune aux routes
 # ============================================
 
-async def analyser_image(image: UploadFile) -> Caracteristiques:
+async def analyser_image(image: UploadFile) -> NDArray[np.float32]:
     """
     Valide puis analyse une image, avec les mêmes codes d'erreur pour toutes les routes.
 
@@ -77,31 +83,25 @@ async def analyser_image(image: UploadFile) -> Caracteristiques:
         image: Fichier envoyé par l'appelant
 
     Returns:
-        Caracteristiques: L'âge, le genre et l'embedding du visage
+        NDArray: L'empreinte du visage, à ne jamais renvoyer à l'appelant
 
     Raises:
-        HTTPException: Si l'image est refusée, l'analyse échoue ou aucun visage n'est trouvé
+        HTTPException: Si la photo est refusée ou si l'analyse échoue
     """
     image_bytes = await validate_image(image)
 
     try:
-        features = await hors_boucle(extract_features_from_image, image_bytes)
+        return await hors_boucle(empreinte_du_visage, image_bytes)
+
+    except ImageRefusee as e:
+        # Photo inutilisable : le code dit pourquoi, et son message quoi faire
+        raise HTTPException(status_code=400, detail=get_error_response(e.code)) from e
 
     except RuntimeError as e:
         # Le service signale ainsi un modèle absent ou une détection en panne
         raise HTTPException(
             status_code=500,
             detail=get_error_response(ErrorCode.MODEL_NOT_LOADED)
-        ) from e
-
-    except ValueError as e:
-        # Le service met le code dans le message : le retrouver pour accuser l'image et non l'API
-        for code in (ErrorCode.IMAGE_CORRUPTED, ErrorCode.IMAGE_TOO_SMALL):
-            if code.value in str(e):
-                raise HTTPException(status_code=400, detail=get_error_response(code)) from e
-        raise HTTPException(
-            status_code=500,
-            detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
         ) from e
 
     except Exception as e:
@@ -111,153 +111,82 @@ async def analyser_image(image: UploadFile) -> Caracteristiques:
             detail=get_error_response(ErrorCode.EXTRACTION_FAILED)
         ) from e
 
-    # Une image valide sans visage n'est pas une panne, mais aucune route ne peut continuer
-    if features is None:
-        raise HTTPException(
-            status_code=400,
-            detail=get_error_response(ErrorCode.NO_FACE_DETECTED)
-        )
-
-    return features
-
 
 # ============================================
-# ROUTE 1 : /extract
-# ============================================
-
-@router.post(
-    "/extract",
-    response_model=FaceExtractionResponse,
-    status_code=200,
-    summary="Extrait les features biométriques d'un visage"
-)
-async def extract_features(
-    image: UploadFile = File(..., description="Image JPEG, PNG ou WebP (max 10MB)")
-) -> FaceExtractionResponse:
-    """
-    Extrait l'âge, le genre et l'embedding biométrique d'un visage.
-
-    **Codes d'erreur possibles :**
-    - `NO_FACE_DETECTED` : Aucun visage dans l'image
-    - `IMAGE_TOO_LARGE` : Image > 10MB
-    - `IMAGE_DIMENSIONS_TOO_LARGE` : Image > 50 mégapixels
-    - `IMAGE_CORRUPTED` : Image illisible
-    - `INVALID_IMAGE_FORMAT` : Format non supporté
-    - `IMAGE_TOO_SMALL` : Dimensions < 200x200
-    - `MODEL_NOT_LOADED` : Modèle non initialisé
-    """
-
-    features = await analyser_image(image)
-
-    # Retourne les features
-    return FaceExtractionResponse(
-        age=features["age"],
-        gender=features["gender"],
-        embedding=features["embedding"]
-    )
-
-
-# ============================================
-# ROUTE 2 : /tokenize
+# ROUTE 1 : /tokenize
 # ============================================
 
 @router.post(
     "/tokenize",
     response_model=TokenizeResponse,
     status_code=200,
-    summary="Génère un token cryptographique sécurisé"
+    summary="Crée un token à partir d'un visage"
 )
 async def tokenize_face(
     image: UploadFile = File(..., description="Image JPEG, PNG ou WebP (max 10MB)")
 ) -> TokenizeResponse:
     """
-    Extrait les features et génère un token Argon2 irréversible.
+    Calcule l'empreinte du visage et la renvoie chiffrée, dans un token à garder par l'application.
 
-    **Le token peut être stocké en base de données de manière sécurisée.**
-    L'embedding biométrique brut n'est JAMAIS retourné.
+    Rien n'est conservé par l'API. Le token est une donnée biométrique : demander l'accord de la personne.
 
     **Codes d'erreur possibles :**
-    - Mêmes codes que `/extract`
-    - `HASHING_FAILED` : Échec de la génération du token
+    - `NO_FACE_DETECTED` : Aucun visage dans l'image
+    - `MULTIPLE_FACES` : Plusieurs visages, passants compris
+    - `FACE_TOO_SMALL` : Visage de moins de 40 pixels de large
+    - `FACE_BLURRY` : Visage flou
+    - `IMAGE_TOO_LARGE` : Image > 10MB
+    - `IMAGE_DIMENSIONS_TOO_LARGE` : Image > 50 mégapixels
+    - `IMAGE_CORRUPTED` : Image illisible
+    - `INVALID_IMAGE_FORMAT` : Format non supporté
+    - `IMAGE_TOO_SMALL` : Dimensions < 200x200
+    - `MODEL_NOT_LOADED` : Modèles absents ou en panne
     """
 
-    features = await analyser_image(image)
-
-    # Hachage de l'embedding
-    embedding_brut = features["embedding"]
-
-    try:
-        security_token = await hors_boucle(hash_embedding, embedding_brut)
-
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=500,
-            detail=get_error_response(ErrorCode.HASHING_FAILED)
-        ) from e
-
-    # Retourne le token et les métadonnées (SANS l'embedding)
-    return TokenizeResponse(
-        age=features["age"],
-        gender=features["gender"],
-        token=security_token
-    )
+    empreinte = await analyser_image(image)
+    return TokenizeResponse(token=chiffrer_empreinte(empreinte))
 
 
 # ============================================
-# ROUTE 3 : /match
+# ROUTE 2 : /match
 # ============================================
 
 @router.post(
     "/match",
     response_model=MatchResponse,
     status_code=200,
-    summary="Vérifie la correspondance visage-token"
+    summary="Dit si une photo et un token viennent de la même personne"
 )
 async def match_face_token(
     image: UploadFile = File(..., description="Image à vérifier"),
-    token_reference: str = Form(..., description="Token Argon2 de référence")
+    token_reference: str = Form(..., description="Token reçu de `/face/tokenize`")
 ) -> MatchResponse:
     """
-    Vérifie si le visage dans l'image correspond au token de référence.
+    Compare le visage d'une photo à celui d'un token.
 
-    **Limite connue (E-001) :** seul le fichier identique est reconnu, pas une autre photo
-    de la même personne. Ne pas utiliser pour authentifier.
+    **Limites :** sans preuve de vie, la photo d'une photo passe. Ne pas s'en servir seul pour un
+    paiement ou un accès. Précision mesurée sur des photos publiques, pas encore sur des visages africains.
 
     **Codes d'erreur possibles :**
     - Mêmes codes que `/tokenize`
-    - `INVALID_TOKEN_FORMAT` : Token mal formé
-    - `TOKEN_VERIFICATION_FAILED` : Token valide mais pas de correspondance
+    - `INVALID_TOKEN` : Token abîmé, modifié, ou créé avec une clé inconnue
     """
 
-    # Validation du token
-    if not token_reference.startswith("$argon2id$"):
-        raise HTTPException(
-            status_code=400,
-            detail=get_error_response(ErrorCode.INVALID_TOKEN_FORMAT)
-        )
-
-    features = await analyser_image(image)
-
-    # Vérification du token
-    embedding_brut_actuel = features["embedding"]
-
+    # Le token d'abord : inutile d'analyser une photo si on ne peut pas la comparer
     try:
-        is_match = await hors_boucle(verify_token, embedding_brut_actuel, token_reference)
+        reference = dechiffrer_empreinte(token_reference)
+    except TokenRefuse as e:
+        raise HTTPException(status_code=400, detail=get_error_response(ErrorCode.INVALID_TOKEN)) from e
 
-    except Exception as e:
-        raise HTTPException(
-            status_code=422,
-            detail=get_error_response(ErrorCode.INVALID_TOKEN_FORMAT)
-        ) from e
+    empreinte = await analyser_image(image)
 
-    # Retourne le résultat
-    if is_match:
+    # Répondre oui ou non seulement : la ressemblance exacte aiderait à fabriquer un faux visage
+    if meme_personne(reference, empreinte):
         return MatchResponse(
             match_found=True,
-            detail="Correspondance d'identité vérifiée avec succès."
+            detail="Correspondance trouvée : les deux visages se ressemblent assez."
         )
-    else:
-        return MatchResponse(
-            match_found=False,
-            detail="Le visage ne correspond pas au token de référence."
-        )
+    return MatchResponse(
+        match_found=False,
+        detail="Le visage ne correspond pas au token de référence."
+    )

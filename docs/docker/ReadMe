@@ -1,3 +1,5 @@
+> **Obsolète depuis le 27/12/2026** pour tout ce qui parle d'InsightFace, de `MODEL_NAME`, de l'âge, du genre ou de `/face/extract` : remplacés par YuNet et SFace (D-043, D-046). `VISION_SECRET_PART2` est remplacé par `VISAGE_CLE` (D-049). Texte gardé pour l'historique.
+
 # 🐳 Guide Complet : Dockeriser ton API FaceAuth pour Render
 
 ## 📚 Comprendre Docker et Render (Les Bases)

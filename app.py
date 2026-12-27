@@ -4,6 +4,10 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 23:28
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 08:58
 """
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -36,8 +40,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     Gère le cycle de vie de l'application.
 
     Startup:
-    - Si LAZY_LOAD_MODEL=False: charge le modèle immédiatement (ancien comportement)
-    - Si LAZY_LOAD_MODEL=True: le modèle se chargera au 1er appel API (économise RAM)
+    - Vérifie les fichiers des modèles, et refuse de démarrer s'ils sont absents ou modifiés
+    - Les charge tout de suite si LAZY_LOAD_MODEL=False, sinon au premier appel
 
     Shutdown:
     - Nettoie les ressources
@@ -47,23 +51,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.info(f"Environnement: {settings.ENVIRONMENT}")
     logger.info(f"Lazy loading: {settings.LAZY_LOAD_MODEL}")
 
-    try:
-        # Optionnel: pré-charge le modèle selon la config
-        preload_model()
-        logger.info("✅ Application démarrée avec succès !")
-
-    except Exception as e:
-        logger.error(f"❌ Erreur au démarrage: {e}")
-        # Ne pas crasher l'app au startup avec lazy loading
-        # Le modèle se chargera à la première requête
-        if not settings.LAZY_LOAD_MODEL:
-            raise
+    # Un modèle absent ou modifié arrête le démarrage, avec la marche à suivre
+    preload_model()
+    logger.info("✅ Application démarrée avec succès !")
 
     yield  # L'application tourne ici
 
     # =============== SHUTDOWN ===============
     logger.info("🛑 Arrêt : Nettoyage des ressources...")
-    # Note: InsightFace n'a pas besoin de cleanup spécial
     logger.info("✅ Application arrêtée proprement")
 
 
@@ -153,8 +148,8 @@ app = FaceAuthAPI(
             "description": "Numéro qui distingue deux appareils derrière la même adresse"
         },
         {
-            "name": "Extraction",
-            "description": "Extraction de features biométriques (âge, genre, embedding) et génération de tokens sécurisés"
+            "name": "Visage",
+            "description": "Création d'un token à partir d'une photo, et vérification"
         }
     ]
 )
@@ -242,7 +237,7 @@ async def health_check() -> dict[str, str | bool]:
 
     **Champs :**
     - `status` : `"healthy"` si tout fonctionne
-    - `model_loaded` : `true` si le modèle InsightFace est chargé en mémoire
+    - `model_loaded` : `true` si les modèles de visage sont chargés en mémoire
     - `lazy_loading` : `true` si lazy loading est activé (modèle se charge au 1er appel)
     - `version` : Version actuelle de l'API
 
@@ -250,11 +245,11 @@ async def health_check() -> dict[str, str | bool]:
     - `200` : API opérationnelle
     - `503` : API en maintenance
     """
-    from services.face_extractor import INSIGHTFACE_MODEL
+    from services.face_extractor import MODELE
 
     return {
         "status": "healthy",
-        "model_loaded": INSIGHTFACE_MODEL is not None,
+        "model_loaded": MODELE is not None,
         "lazy_loading": settings.LAZY_LOAD_MODEL,
         "version": "1.0.0"
     }

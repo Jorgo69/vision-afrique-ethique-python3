@@ -7,8 +7,13 @@ rapides (`-m "not modele"`) ne chargent jamais le modèle.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Samedi 26 Décembre 2026 22:05
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Dimanche 27 Décembre 2026 09:27
 """
 import os
+from base64 import urlsafe_b64encode
 from collections.abc import AsyncIterator
 
 import cv2
@@ -20,7 +25,7 @@ from httpx import ASGITransport, AsyncClient
 # les tests ne lisent jamais ceux du .env, et passent sur une copie neuve du dépôt
 os.environ.update(
     VISION_SECRET_PART1="secret-un-reserve-aux-tests-automatiques",
-    VISION_SECRET_PART2="secret-deux-reserve-aux-tests-automatiques",
+    VISAGE_CLE=urlsafe_b64encode(bytes(range(32))).rstrip(b"=").decode(),
     ENVIRONMENT="development",
 )
 
@@ -30,8 +35,8 @@ os.environ.update(
 
 @pytest.fixture(scope="session")
 def modele_charge() -> None:
-    """Charge le modèle InsightFace une seule fois pour toute la session."""
-    # Import local : importer insightface est lent, les tests rapides s'en passent
+    """Charge les modèles de visage une seule fois pour toute la session."""
+    # Import local : l'application lit sa configuration dès l'import
     from services.face_extractor import _get_model
 
     _get_model()
@@ -61,6 +66,38 @@ def compteur_de_debit_neuf(request: pytest.FixtureRequest) -> None:
 
         for debit in DEBITS:
             debit.vider()
+
+
+class FauxModele:
+    """Remplace les modèles de visage : trouve des visages de la largeur donnée, ou lève l'erreur fournie."""
+
+    # Damier : très net, quel que soit le réglage
+    DAMIER = np.kron(np.indices((28, 28)).sum(0) % 2, np.ones((4, 4))).astype(np.uint8) * 255
+
+    def __init__(self, *largeurs, empreinte=None, redresse=None, erreur=None):
+        """Prépare la réponse que donnera l'analyse."""
+        self.largeurs = largeurs
+        self.vecteur = np.arange(1, 129, dtype=np.float32) if empreinte is None else empreinte
+        self.redresse = cv2.cvtColor(self.DAMIER, cv2.COLOR_GRAY2BGR) if redresse is None else redresse
+        self.erreur = erreur
+        self.empreintes = 0
+
+    def detecter(self, image):
+        """Imite la recherche des visages."""
+        from services.face_extractor import Visage
+
+        if self.erreur:
+            raise self.erreur
+        return [Visage(largeur, np.zeros(15, np.float32)) for largeur in self.largeurs]
+
+    def redresser(self, image, visage):
+        """Renvoie toujours le même visage redressé."""
+        return self.redresse
+
+    def empreinte(self, redresse):
+        """Renvoie l'empreinte préparée, et compte les calculs."""
+        self.empreintes += 1
+        return self.vecteur
 
 
 # ============================================

@@ -14,10 +14,10 @@
 
 Projet en reconstruction, **pas prêt pour la production**. Trois modules sont prévus :
 1. **Cahier vers données** : photographier un cahier de ventes et obtenir des lignes vérifiables ([logique métier](./docs/metier/cahier.md)). À construire.
-2. **Visage** : l'API décrite ci-dessous, à réparer.
+2. **Visage** : l'API décrite ci-dessous. Elle reconnaît une personne sur deux photos différentes.
 3. **Preuve de vie** : après le module visage.
 
-> ⚠️ **Limite connue (E-001)** : `/face/match` ne reconnaît que le **fichier identique**. Une autre photo de la même personne, ou la même photo recompressée, est refusée. **Ne pas l'utiliser pour un paiement, une authentification ou un contrôle d'accès.** Il n'y a pas non plus de détection de vivacité.
+> ⚠️ **Limites** : sans preuve de vie, la photo d'une photo passe. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
 
 Suivi : [tâches](./TASKS.md), [décisions](./DECISIONS.md), [erreurs connues](./ERRORS.md).
 
@@ -27,7 +27,7 @@ Suivi : [tâches](./TASKS.md), [décisions](./DECISIONS.md), [erreurs connues](.
 
 FaceAuth est un **moteur de reconnaissance faciale** conçu pour être :
 - ✅ **Privacy-First** : Aucune image ni empreinte conservée après traitement
-- ✅ **Sécurisé** : Tokens cryptographiques irréversibles (Argon2)
+- ✅ **Sécurisé** : Empreintes chiffrées (AES-256-GCM), illisibles sans la clé du serveur
 - ✅ **Open Source** : Code transparent, auditable par tous
 - ✅ **Modulaire** : Architecture propre et extensible
 - ✅ **Accessible** : Auto-hébergeable
@@ -56,12 +56,15 @@ source venv/bin/activate  # Linux/Mac
 # 3. Installer les dépendances
 pip install -r requirements.txt
 
-# 4. Configurer les secrets
-cp .env.example .env
-# Éditez .env : l'API refuse de démarrer sans deux secrets de 32 caractères
-# et refuse les secrets d'exemple quand ENVIRONMENT=production
+# 4. Télécharger les modèles de visage (39 Mo, une seule fois)
+python -m services.modeles
 
-# 5. Lancer l'API
+# 5. Configurer les secrets
+cp .env.example .env
+# Éditez .env : l'API refuse de démarrer sans VISION_SECRET_PART1 et VISAGE_CLE
+# Créez chacun avec : python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+
+# 6. Lancer l'API
 uvicorn app:app --reload --no-proxy-headers --no-access-log
 ```
 
@@ -73,7 +76,7 @@ uvicorn app:app --reload --no-proxy-headers --no-access-log
 
 ## 📋 Utilisation
 
-Aucun usage réel n'est recommandé tant que E-001 est ouvert. L'API sert aujourd'hui à expérimenter :
+Pour expérimenter, avec des photos de personnes qui sont d'accord :
 ```python
 import requests
 
@@ -84,11 +87,11 @@ with open("photo.jpg", "rb") as f:
     reponse = requests.post(f"{URL}/face/tokenize", files={"image": ("photo.jpg", f, "image/jpeg")})
 token = reponse.json()["token"]
 
-# Comparer : vrai seulement avec exactement le même fichier
-with open("photo.jpg", "rb") as f:
+# Comparer avec une autre photo de la même personne
+with open("autre_photo.jpg", "rb") as f:
     reponse = requests.post(
         f"{URL}/face/match",
-        files={"image": ("photo.jpg", f, "image/jpeg")},
+        files={"image": ("autre_photo.jpg", f, "image/jpeg")},
         data={"token_reference": token},
     )
 print(reponse.json()["match_found"])
@@ -98,31 +101,8 @@ print(reponse.json()["match_found"])
 
 ## 🔌 Endpoints Principaux
 
-### POST `/face/extract`
-Extrait les features biométriques d'un visage.
-
-**Requête :**
-```bash
-curl -X POST "http://localhost:8000/face/extract" \
-  -F "image=@photo.jpg"
-```
-
-**Réponse :**
-```json
-{
-  "status": "success",
-  "age": 24,
-  "gender": "M",
-  "embedding": [0.123, -0.456, ...] // 512 dimensions
-}
-```
-
-⚠️ **Cette route renvoie l'empreinte brute du visage**, une donnée biométrique sensible. Ne pas l'exposer publiquement.
-
----
-
 ### POST `/face/tokenize`
-Génère un token sécurisé (à stocker en BDD).
+Crée un token : l'empreinte du visage, chiffrée. L'API ne garde rien, c'est à l'application de le conserver.
 
 **Requête :**
 ```bash
@@ -134,24 +114,22 @@ curl -X POST "http://localhost:8000/face/tokenize" \
 ```json
 {
   "status": "success",
-  "age": 24,
-  "gender": "M",
-  "token": "$argon2id$v=19$m=65536,t=2,p=4$..."
+  "token": "v1.sface-2021dec.3f9a1c07.Qm9uam91ci..."
 }
 ```
 
-L'empreinte brute n'est pas renvoyée par cette route.
+Deux appels avec la même photo donnent deux tokens différents. Le token reste une **donnée biométrique**.
 
 ---
 
 ### POST `/face/match`
-Vérifie si un **fichier** correspond à un token (voir la limite E-001 plus haut).
+Dit si une photo et un token viennent de la même personne, par oui ou par non (voir les limites plus haut).
 
 **Requête :**
 ```bash
 curl -X POST "http://localhost:8000/face/match" \
   -F "image=@photo.jpg" \
-  -F "token_reference=$argon2id$v=19$..."
+  -F "token_reference=v1.sface-2021dec.3f9a1c07.Qm9uam91ci..."
 ```
 
 **Réponse :**
@@ -159,7 +137,7 @@ curl -X POST "http://localhost:8000/face/match" \
 {
   "status": "success",
   "match_found": true,
-  "detail": "Correspondance d'identité vérifiée avec succès."
+  "detail": "Correspondance trouvée : les deux visages se ressemblent assez."
 }
 ```
 
@@ -190,8 +168,10 @@ Toutes les erreurs suivent ce format :
 | `IMAGE_CORRUPTED` | Fichier illisible |
 | `INVALID_IMAGE_FORMAT` | Format non supporté |
 | `IMAGE_TOO_SMALL` | Dimensions < 200x200 |
-| `INVALID_TOKEN_FORMAT` | Token mal formé |
-| `TOKEN_VERIFICATION_FAILED` | Pas de correspondance |
+| `MULTIPLE_FACES` | Plusieurs visages, passants compris |
+| `FACE_TOO_SMALL` | Visage de moins de 40 pixels de large |
+| `FACE_BLURRY` | Visage flou |
+| `INVALID_TOKEN` | Token abîmé, modifié, ou créé avec une clé inconnue |
 | `MODEL_NOT_LOADED` | Modèle non initialisé |
 | `TOO_MANY_REQUESTS` | Trop de demandes pour cet appareil ou cette adresse |
 | `SERVER_BUSY` | Trop d'analyses en attente |
@@ -211,7 +191,7 @@ pytest -v
 pytest --cov=services --cov=api --cov=core
 
 # Tests d'un module spécifique
-pytest tests/test_extraction.py -v
+pytest tests/test_moteur_visage.py -v
 ```
 
 Mode d'emploi complet : [tests](./tests/README.md) et [tests HTTP](./tests/http/README.md). Résultats datés : [TASKS.md](./TASKS.md).
@@ -224,11 +204,12 @@ vision-afrique-ethique/
 ├── api/endpoints/     # Routes HTTP
 ├── core/              # Configuration, schémas, erreurs
 ├── services/          # Analyse d'image
+├── modeles/           # Modèles de visage, téléchargés, hors du dépôt
 ├── tests/             # Tests automatiques, dont http/ (hurl)
 ├── docs/              # Documentation, dont metier/
 ├── aidd_docs/         # Plans de développement
 ├── app.py             # Point d'entrée
-├── security.py        # Hachage Argon2
+├── security.py        # Chiffrement et comparaison des empreintes
 ├── DECISIONS.md       # Choix et raisons
 ├── TASKS.md           # Progression
 └── ERRORS.md          # Erreurs connues
@@ -241,7 +222,7 @@ vision-afrique-ethique/
 # Build
 docker build -t faceauth-api .
 
-# Run : secrets lus dans .env, car en changer rend les anciens tokens inutilisables
+# Run : clé lue dans .env. La perdre rend tous les tokens inutilisables
 docker run -p 8000:8000 --env-file .env faceauth-api
 ```
 
@@ -251,10 +232,11 @@ docker run -p 8000:8000 --env-file .env faceauth-api
 
 ### Ce que Nous Faisons
 
-✅ **Hachage Argon2id** des empreintes dans `/face/tokenize`
+✅ **Empreintes chiffrées** en AES-256-GCM, avec changement de clé possible. Un token modifié est refusé
 ✅ **Images non conservées** après traitement
 ✅ **Journaux sans donnée personnelle** : ni âge, ni genre, ni adresse réseau
 ✅ **Validation stricte** : taille, format, dimensions
+✅ **Photos trompeuses refusées** : plusieurs visages, visage trop petit ou flou
 ✅ **Envois limités** : 30 demandes par minute et par appareil, avec un total par adresse
 ✅ **Secrets obligatoires** : démarrage refusé s'ils sont absents, faibles ou publics
 
@@ -262,13 +244,22 @@ docker run -p 8000:8000 --env-file .env faceauth-api
 
 ❌ **Authentification** : l'API est ouverte à tous
 ❌ **Détection de vivacité** : une photo imprimée n'est pas détectée
+❌ **Mesure sur des visages africains** : à faire avec des volontaires
 
 ### Ce que Vous Devez Faire
 
-⚠️ **Changez les secrets** dans `.env`  
+⚠️ **Gardez une copie de `VISAGE_CLE`** en lieu sûr, jamais dans la base qui contient les tokens  
 ⚠️ **Utilisez HTTPS** en production  
 ⚠️ **Ne loggez JAMAIS** les images ou embeddings  
-⚠️ **Rotez les secrets** régulièrement
+⚠️ **Empêchez de modifier un token** dans votre base : remplacer celui d'une personne par le sien permettrait de se faire passer pour elle  
+⚠️ **Changez de clé** en cas de doute : mettez l'ancienne dans `VISAGE_CLES_ANCIENNES` le temps de recréer les tokens. Si elle a été volée, retirez-la et recréez tout
+
+### Données Biométriques et Loi
+
+Une empreinte chiffrée reste une donnée biométrique : avec la clé, le serveur peut la relire.
+
+- **Accord explicite** : expliquez à quoi sert le visage, combien de temps le token est gardé, et comment le faire effacer. Proposez une autre solution à ceux qui refusent.
+- **Au Bénin** : la loi 2017-20 interdit ces traitements sauf exceptions, dont l'accord explicite (article 394), et demande une autorisation préalable de l'Autorité de protection des données (article 407). Loi révisée en 2020, version révisée non lue : **à confirmer avec un juriste avant toute mise en ligne** (D-045).
 
 ---
 
@@ -286,7 +277,7 @@ Nous accueillons toutes les contributions !
 
 ## 📄 Licence
 
-Ce projet est sous licence **MIT**. Le modèle de visage `buffalo_l` a sa propre licence, **non commerciale** (D-008).
+Ce projet est sous licence **MIT**. Les modèles de visage ont la leur : YuNet (MIT) et SFace (Apache-2.0). OpenCV ne dit pas sur quelles photos SFace a été entraîné, point à éclaircir avant un usage commercial (D-046).
 
 ---
 
@@ -301,7 +292,7 @@ Développeur Full-Stack | Bénin 🇧🇯
 
 ## 🙏 Remerciements
 
-- [InsightFace](https://github.com/deepinsight/insightface) pour le modèle de reconnaissance
+- [OpenCV Zoo](https://github.com/opencv/opencv_zoo) pour les modèles YuNet et SFace
 - [FastAPI](https://fastapi.tiangolo.com) pour le framework
 - La communauté open source africaine 🌍
 

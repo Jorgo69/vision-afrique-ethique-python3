@@ -30,8 +30,6 @@ if response.status_code == 200:
     data = response.json()
     token = data["token"]
     print(f"✅ Token généré")
-    print(f"   Âge: {data['age']}")
-    print(f"   Genre: {data['gender']}")
     print(f"   Token: {token[:50]}...")
 else:
     print(f"❌ Erreur: {response.json()}")

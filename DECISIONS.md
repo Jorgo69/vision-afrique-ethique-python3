@@ -20,14 +20,14 @@
 
 ## D-001 : Token de visage = hash SHA-256 + Argon2
 - **Date** : novembre 2025 (notée après coup le 26/12/2026)
-- **Statut** : Remplacée par D-002
+- **Statut** : Remplacée par D-002. **Obsolète depuis le 27/12/2026**, remplacée par D-049
 - **Pourquoi à l'époque** : ne jamais stocker l'empreinte brute du visage.
 - **Pourquoi abandonnée** : un hash exige une entrée identique au bit près, alors que deux photos d'une même personne diffèrent toujours. Mesuré le 26/12/2026 : la même photo recompressée en JPEG q90 est refusée, malgré une similarité cosinus de 0,999.
 - **Ne pas y revenir sauf si** : on utilise un schéma conçu pour des données bruitées (fuzzy extractor, chiffrement homomorphe).
 
 ## D-002 : Visage = empreinte chiffrée + seuil de similarité
 - **Date** : 26/12/2026
-- **Statut** : Proposée (à détailler au début du module visage)
+- **Statut** : Acceptée, détaillée par D-049 (27/12/2026)
 - **Quoi** : chiffrer l'empreinte au repos, puis comparer par similarité cosinus avec un seuil mesuré.
 - **Conséquence** : l'empreinte redevient déchiffrable par le serveur. La gestion des clés devient critique, et la promesse « irréversible » du README est à retirer.
 
@@ -249,7 +249,7 @@
 
 ## D-031 : Le token reçu ne choisit pas le coût du calcul
 - **Date** : 26/12/2026
-- **Statut** : Acceptée (T-10, E-009)
+- **Statut** : Acceptée (T-10, E-009). **Obsolète depuis le 27/12/2026**, remplacée par D-049
 - **Quoi** : seuls les tokens portant exactement nos réglages Argon2 sont vérifiés. Les autres reçoivent `match_found: false`, comme un token abîmé.
 - **Écarté** : fixer des maximums de temps et de mémoire. Plus souple, mais inutile tant que l'API crée tous ses tokens avec les mêmes réglages.
 - **Conséquence** : pour changer ces réglages un jour, il faudra accepter les anciens et les nouveaux pendant la transition.
@@ -350,3 +350,61 @@
 - **Quoi** : 1) reconnaissance de visage réparée, 2) preuve de vie, 3) cahier.
 - **Pourquoi** : la reconnaissance est l'idée principale du projet, et elle ne reconnaît aujourd'hui qu'un fichier identique (E-001).
 - **Cahier en pause** : rien n'est effacé. T-02, T-04, T-05 et le reste de T-06 reprendront sur demande. Le plan de T-05 est validé.
+
+## D-043 : Retirer l'âge, le genre et `/face/extract`
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (validée par Jorgo le 26/12/2026)
+- **Pourquoi** : l'âge et le genre viennent de `buffalo_l`, interdit en usage commercial (D-008). Ils ne servent pas à reconnaître. Sans eux, `/face/extract` ne renverrait plus que l'empreinte brute.
+- **Conséquence** : rupture de l'API, sans effet aujourd'hui car rien n'est en ligne.
+
+## D-044 : Barres de précision de la reconnaissance
+- **Date** : 26/12/2026
+- **Statut** : Acceptée (validée par Jorgo le 26/12/2026, avant la mesure)
+- **Quoi** : une autre personne acceptée 1 fois sur 1 000 au plus, et la bonne personne refusée 5 fois sur 100 au plus.
+- **Visages africains** : résultats donnés à part. Une étude de 2019 trouve environ deux fois plus d'erreurs sur ces visages. Aucun chiffre ne sera annoncé avant de les avoir mesurés avec des volontaires.
+
+## D-045 : Biométrie et loi béninoise
+- **Date** : 26/12/2026
+- **Statut** : Point d'attention, à confirmer avec un juriste
+- **Constat** : loi 2017-20, article 394 : traitement des données biométriques interdit sauf exceptions, dont le consentement explicite. Article 407 : autorisation préalable de l'Autorité de protection des données.
+- **Limite** : loi révisée fin 2020, version révisée non lue. Le texte lu est un document scanné.
+- **Conséquence** : rien n'empêche de développer. À régler avant toute mise en ligne avec de vrais utilisateurs.
+
+## D-046 : SFace, avec un seuil de 0,40
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (choix prévu par le plan de T-13)
+- **Quoi** : YuNet trouve le visage, SFace le compare. Même personne à partir de 0,40.
+- **Pourquoi SFace** : précision équivalente à AuraFace sur les mêmes 840 personnes, mais environ 17 fois plus rapide et 3 fois moins de mémoire. Aucune dépendance en plus.
+- **Pourquoi 0,40** : à 0,363, l'erreur est juste sous la barre et la dépasse sur certains groupes. À 0,40, une autre personne est acceptée 1 fois sur 4 300 environ et la bonne personne refusée 1,7 fois sur 100. Les barres de D-044 sont tenues avec de la marge.
+- **Limite 1, visages africains** : non mesurés. LFW les représente mal. Le seuil sera revérifié avec des volontaires.
+- **Limite 2, photos d'entraînement** : le fichier est sous Apache-2.0, mais OpenCV ne dit pas sur quelles photos il a été entraîné. L'article d'origine cite CASIA-WebFace, VGGFace2 et MS-Celeb-1M, sans que rien confirme que ce fichier en vienne. À éclaircir avant un usage commercial.
+- **Repli** : AuraFace, dont les auteurs disent avoir utilisé des données permises en usage commercial.
+- **Détails** : `bancs/visage/README.md`
+
+## D-047 : Un seul visage, assez grand et assez net
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (prévue par le plan de T-13)
+- **Quoi** : refus de plusieurs visages, d'un visage de moins de 40 pixels de large, ou trop flou.
+- **Pourquoi plusieurs visages** : avant, le premier trouvé était pris. On pouvait enregistrer ou reconnaître la mauvaise personne. Un passant au fond compte aussi : il faut recadrer.
+- **Pourquoi le flou** : deux inconnus flous se ressemblent. Jusqu'à 3 % passaient pour la même personne, contre 0,02 % avec des photos nettes.
+- **Lumière** : la netteté est calculée par rapport au contraste, pour ne pas refuser une photo sombre mais nette.
+- **Limite** : réglé sur des photos publiques. À revérifier avec les volontaires.
+- **Détails** : `bancs/visage/README.md`
+
+## D-048 : Modèles vérifiés au démarrage, jamais téléchargés par l'API
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (prévue par le plan de T-13)
+- **Quoi** : `python -m services.modeles` télécharge et vérifie les fichiers. L'image Docker les contient. L'API refuse de démarrer si un fichier manque ou a changé.
+- **Pourquoi** : un modèle remplacé en cachette pourrait accepter n'importe qui, et la première demande n'attend plus un téléchargement.
+- **Conséquence** : `insightface` retiré, `onnxruntime` réservé au banc. Image Docker de 712 Mo au lieu de 1,78 Go.
+
+## D-049 : Token = empreinte chiffrée, comparée par ressemblance
+- **Date** : 27/12/2026
+- **Statut** : Acceptée (prévue par le plan de T-13), détaille D-002 et remplace D-001 et D-031
+- **Quoi** : AES-256-GCM avec `cryptography` (Apache-2.0 ou BSD). Le token porte la version, le modèle et un repère de clé. `/face/match` déchiffre, compare au seuil de D-046, et répond oui ou non.
+- **Clé** : `VISAGE_CLE`, réservée à cet usage, 32 octets au hasard, obligatoire même en développement. `VISAGE_CLES_ANCIENNES` lit encore les anciens tokens pendant un changement. `VISION_SECRET_PART2` ne sert plus à rien et disparaît.
+- **Ce qu'on perd** : l'empreinte n'est plus irréversible. Avec la clé **et** les tokens, on la retrouve. La clé ne doit donc jamais être dans la même base.
+- **Clé perdue** : tous les tokens sont perdus, il faut reprendre une photo de chaque personne.
+- **Ressemblance exacte** : jamais renvoyée. Elle aiderait à fabriquer un faux visage, essai après essai.
+- **Token non lié à une personne** : l'API ne sait pas à qui il appartient. L'application doit empêcher de l'échanger dans sa base.
+- **Rupture de l'API** : `INVALID_TOKEN` (400) remplace `INVALID_TOKEN_FORMAT`. Un token abîmé recevait `match_found: false`, il reçoit maintenant cette erreur. `HASHING_FAILED` et `TOKEN_VERIFICATION_FAILED` retirés. Les anciens tokens Argon2 sont refusés, aucun n'est utilisé.
