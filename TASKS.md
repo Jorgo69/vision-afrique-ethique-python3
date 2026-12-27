@@ -38,7 +38,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 ## Modules suivants
 | N° | Branche | Contenu | Terminé quand | Statut |
 |---|---|---|---|---|
-| T-14 | `feat/preuve-de-vie` | Module 3 : ordres de mouvement au hasard, photos vérifiées, mesure sur de vraies attaques (D-050) | Barres de D-051 tenues, et ce qui n'est pas arrêté est écrit | En cours |
+| T-14 | `feat/preuve-de-vie` | Module 3 : ordres de mouvement au hasard, photos vérifiées, mesure sur de vraies attaques (D-050) | Barres de D-051 tenues, et ce qui n'est pas arrêté est écrit | Code terminé, mesure en attente de volontaires (D-054) |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -83,3 +83,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **27/12/2026** : tous les plans, présents et à venir, sont validés d'avance par Jorgo. Ordre : T-14, puis le cahier (T-05, T-06, T-04), puis le reste.
 - **27/12/2026** : T-14 phase 1 terminée. Défi signé à usage unique et lecture du sens de la tête (D-052). 44 nouveaux tests, 21 erreurs volontaires : 20 repérées, la dernière ne change rien au résultat. Photo plate lue comme tournée : 0,81 %, sous la barre de 1 %.
 - **27/12/2026** : T-14 phase 2 terminée. `/face/defis`, `/face/enregistrer` et `/face/verifier` (D-053). 22 nouveaux tests, 18 erreurs volontaires sur 18 repérées.
+- **27/12/2026** : T-14 phase 3, code terminé. Page de capture essayée dans un navigateur avec une fausse caméra, protocole et calcul des taux prêts. **Il manque la mesure** : 60 essais de vraies personnes, 60 photos imprimées, 60 photos sur écran. Mode d'emploi dans `bancs/vivant/README.md`.

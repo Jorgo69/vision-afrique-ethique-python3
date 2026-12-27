@@ -443,3 +443,10 @@
 - **Quand le défi est usé** : après le contrôle des fichiers et du token, qui n'apprennent rien sur le visage, et avant l'analyse. Chaque essai sur le visage coûte donc un défi.
 - **Essai avec les vrais modèles** : 12 personnes de LFW, 36 bonnes personnes sur 36 acceptées, 0 autre sur 36, 0 complice sur 36. Photos choisies de face et bien tournées : ce n'est pas un taux de refus réel.
 - **Tests du dépôt** : le parcours réussi utilise un modèle simulé. Aucune photo de personne réelle n'est déformée pour fabriquer une tête tournée.
+
+## D-054 : La preuve de vie est livrée avant sa mesure réelle
+- **Date** : 27/12/2026
+- **Statut** : Acceptée
+- **Quoi** : page de capture, protocole et calcul des taux sont prêts. Les barres de D-051 ne sont **pas encore vérifiées** : il faut de vraies personnes, des photos imprimées et des écrans.
+- **MiniFASNet** : pas branché. Sans vraies attaques, impossible de savoir s'il aide. À reprendre seulement si les barres ne sont pas tenues.
+- **Point à surveiller** : la mesure du sens varie d'environ 0,07 quand une photo est agrandie. Une tête tournée juste à la limite (0,30) peut être refusée, d'où la consigne d'environ 40 degrés.
