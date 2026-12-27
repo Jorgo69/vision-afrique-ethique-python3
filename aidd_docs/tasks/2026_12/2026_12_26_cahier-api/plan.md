@@ -1,6 +1,6 @@
 ---
 objective: "Un commerçant saisit, corrige, valide et exporte son cahier par l'API, sans vente en double, sans modification cachée et sans accès au cahier d'un autre."
-status: pending
+status: in-progress
 ---
 
 # Plan: T-05 API du cahier, sans la lecture de photo

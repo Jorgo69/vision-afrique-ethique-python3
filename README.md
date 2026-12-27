@@ -223,7 +223,7 @@ vision-afrique-ethique/
 docker build -t faceauth-api .
 
 # Run : clé lue dans .env. La perdre rend tous les tokens inutilisables
-docker run -p 8000:8000 --env-file .env faceauth-api
+docker run -p 8000:8000 --env-file .env -v cahiers:/app/donnees faceauth-api   # cahiers gardés dans un volume
 ```
 
 ---

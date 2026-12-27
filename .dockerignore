@@ -39,6 +39,7 @@ README.md
 .dockerignore
 Dockerfile
 donnees-privees/
+donnees/
 modeles/
 bancs/
 

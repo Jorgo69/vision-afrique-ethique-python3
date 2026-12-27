@@ -45,6 +45,10 @@ RUN python -m services.modeles
 # ============================================
 COPY . .
 
+# Base des cahiers : à garder hors du conteneur, sinon elle disparaît avec lui
+# docker run -v cahiers:/app/donnees ...
+VOLUME /app/donnees
+
 # ============================================
 # ÉTAPE 8 : Exposer le port
 # ============================================

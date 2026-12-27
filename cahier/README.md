@@ -14,7 +14,8 @@
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
 | `domaine/` | Règles métier, sans dépendance extérieure | Ibra Le Jorgo | 26/12/2026 |
+| `stockage/` | Base SQLite, en ajout seul | Ibra Le Jorgo | 27/12/2026 |
 
-**Historique** : 26/12/2026, création du domaine (T-03).
+**Historique** : 26/12/2026, création du domaine (T-03). 27/12/2026, enregistrement (T-05).
 
 **Logique métier** : `docs/metier/cahier.md`.

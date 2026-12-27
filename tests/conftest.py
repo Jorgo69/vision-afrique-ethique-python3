@@ -10,11 +10,12 @@ rapides (`-m "not modele"`) ne chargent jamais le modèle.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:27
+@ Modified time: Dimanche 27 Décembre 2026 10:12
 """
 import os
 from base64 import urlsafe_b64encode
 from collections.abc import AsyncIterator
+from tempfile import mkdtemp
 
 import cv2
 import numpy as np
@@ -27,6 +28,8 @@ os.environ.update(
     VISION_SECRET_PART1="secret-un-reserve-aux-tests-automatiques",
     VISAGE_CLE=urlsafe_b64encode(bytes(range(32))).rstrip(b"=").decode(),
     ENVIRONMENT="development",
+    # Une base neuve par lancement : les tests ne touchent jamais celle de l'utilisateur
+    BASE_DONNEES=f"{mkdtemp(prefix='cahier-tests-')}/cahiers.db",
 )
 
 # ============================================

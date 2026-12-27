@@ -20,6 +20,7 @@ from limits import RateLimitItemPerHour, RateLimitItemPerMinute
 # Import du routeur et du texte de présentation
 from api.description import DESCRIPTION
 from api.endpoints import appareil, face, vivant
+from cahier.stockage.base import preparer
 
 # Import de la configuration et du logger
 from core.config import settings
@@ -53,6 +54,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     # Un modèle absent ou modifié arrête le démarrage, avec la marche à suivre
     preload_model()
+    # Tables créées ou mises à jour. Une base illisible arrête aussi le démarrage
+    preparer()
     logger.info("✅ Application démarrée avec succès !")
 
     yield  # L'application tourne ici

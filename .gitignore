@@ -98,6 +98,9 @@ logs/
 # ============================================
 donnees-privees/
 
+# Base des cahiers : noms, ventes et dettes
+/donnees/
+
 # Modèles OCR et polices, téléchargés par bancs/ocr/preparer.py
 bancs/ocr/modeles/
 

@@ -20,8 +20,8 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-02 | `spike/ocr-cahier` | Comparer les OCR sur 20 à 30 vraies photos | Taux de montants exacts mesuré, D-007 tranchée | En pause (D-042) : banc prêt, photos attendues |
 | T-03 | `feat/cahier-domaine` | Montants, lignes, règles de cohérence, sans OCR ni web | Règles M-01 à M-13 testées | Fait |
 | T-04 | `feat/cahier-lecture` | Photo vers lignes proposées, avec confiance | Seuils fixés en T-02 atteints | En pause (D-042) |
-| T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export, avec `Idempotency-Key` et suivi du parcours (D-037) | Parcours complet vert en hurl et curl | En pause, plan validé (D-042) |
-| T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | En pause (D-042) |
+| T-05 | `feat/cahier-api` | Envoi, relecture, correction, validation, export, avec `Idempotency-Key` et suivi du parcours (D-037) | Parcours complet vert en hurl et curl | En cours |
+| T-06 | `feat/cahier-antifraude` | Doublons, injections, fichiers piégés, limites de débit | Chaque scénario F-xx a son test | Après T-05 |
 | T-07 | `refactor/routes-visage` | Regrouper les trois blocs d'erreurs identiques de `face.py` (339 lignes, plafond 300), activer `BLE001` | Moins de 300 lignes, contrat HTTP inchangé | Fait |
 | T-08 | `fix/secrets-obligatoires` | Refuser de démarrer hors développement sans secrets (E-004) | Démarrage refusé, prouvé par un test | Fait |
 | T-09 | `fix/analyse-non-bloquante` | Sortir le calcul de la boucle d'événements (E-005), avant T-05 | `/health` répond en moins d'une seconde pendant une analyse | Fait |
@@ -84,3 +84,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **27/12/2026** : T-14 phase 1 terminée. Défi signé à usage unique et lecture du sens de la tête (D-052). 44 nouveaux tests, 21 erreurs volontaires : 20 repérées, la dernière ne change rien au résultat. Photo plate lue comme tournée : 0,81 %, sous la barre de 1 %.
 - **27/12/2026** : T-14 phase 2 terminée. `/face/defis`, `/face/enregistrer` et `/face/verifier` (D-053). 22 nouveaux tests, 18 erreurs volontaires sur 18 repérées.
 - **27/12/2026** : T-14 phase 3, code terminé. Page de capture essayée dans un navigateur avec une fausse caméra, protocole et calcul des taux prêts. **Il manque la mesure** : 60 essais de vraies personnes, 60 photos imprimées, 60 photos sur écran. Mode d'emploi dans `bancs/vivant/README.md`.
+- **27/12/2026** : reprise du cahier. T-05 phase 1 terminée : base SQLite et journal en ajout seul (D-055). 51 nouveaux tests, 27 erreurs volontaires : 26 repérées, la dernière ne change rien au résultat.

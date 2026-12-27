@@ -29,6 +29,8 @@ venv/bin/python -m pytest tests/cahier
 | `test_journal.py` | Historique intact, dettes exactes sur des opérations au hasard | Ibra Le Jorgo | 26/12/2026 |
 | `test_parcours.py` | De la page lue à la dette | Ibra Le Jorgo | 26/12/2026 |
 | `test_isolement.py` | Aucun import extérieur dans le domaine | Ibra Le Jorgo | 26/12/2026 |
+| `test_conversion.py` | Écritures vers JSON et retour | Ibra Le Jorgo | 27/12/2026 |
+| `test_stockage.py` | Ajout seul, falsifications, coupure | Ibra Le Jorgo | 27/12/2026 |
 | `test_contre_exemples.py` | CrossHair sur les contrats, et détection d'un bug volontaire | Ibra Le Jorgo | 26/12/2026 |
 
 **Historique** : 26/12/2026, création (T-03, phase 1), puis lignes, cohérence et suggestions (phase 2), puis page, validation et journal (phase 3).

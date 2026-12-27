@@ -9,7 +9,7 @@ L'API refuse de démarrer si les secrets sont absents, faibles ou publics (E-004
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Dimanche 27 Décembre 2026 09:28
+@ Modified time: Dimanche 27 Décembre 2026 10:12
 """
 from base64 import urlsafe_b64decode
 from typing import Literal, Self
@@ -74,6 +74,9 @@ class Settings(BaseSettings):
 
     # --- Chargement du modèle au premier appel (True) ou au démarrage (False) ---
     LAZY_LOAD_MODEL: bool = True
+
+    # --- Base des cahiers : un seul fichier, à sauvegarder et à garder hors de git (D-041) ---
+    BASE_DONNEES: str = Field(default="donnees/cahiers.db", min_length=1)
 
     # --- Analyses d'image menées en même temps ; les suivantes attendent (E-005) ---
     ANALYSES_SIMULTANEES: int = Field(default=1, ge=1, le=8)

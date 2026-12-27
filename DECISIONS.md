@@ -450,3 +450,11 @@
 - **Quoi** : page de capture, protocole et calcul des taux sont prêts. Les barres de D-051 ne sont **pas encore vérifiées** : il faut de vraies personnes, des photos imprimées et des écrans.
 - **MiniFASNet** : pas branché. Sans vraies attaques, impossible de savoir s'il aide. À reprendre seulement si les barres ne sont pas tenues.
 - **Point à surveiller** : la mesure du sens varie d'environ 0,07 quand une photo est agrandie. Une tête tournée juste à la limite (0,30) peut être refusée, d'où la consigne d'environ 40 degrés.
+
+## D-055 : Reprise du cahier, et protection du journal
+- **Date** : 27/12/2026
+- **Statut** : Acceptée. Lève la pause de D-042 : la reconnaissance et la preuve de vie sont livrées
+- **Sceau** : ajouté au plan. Sans lui, effacer les dernières écritures ne se voyait pas, car les empreintes restantes sont justes.
+- **Clé des empreintes** : tirée de `VISION_SECRET_PART1`, pour ne pas demander un troisième secret. Conséquence : il ne doit plus changer une fois des cahiers créés.
+- **Suppression** : un cahier entier seulement. Ses données sont vraiment effacées du fichier, pas seulement masquées.
+- **Non détecté** : le fichier entier remplacé par une ancienne copie.
