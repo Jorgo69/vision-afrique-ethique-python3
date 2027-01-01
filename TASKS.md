@@ -51,6 +51,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-24 | `feat/carte-sur-pc` | Essai avec le téléphone d'un autre, carte restée sur le PC | Le téléphone ne reçoit que le verdict, prouvé par un test | Fait |
 | T-25 | `feat/camera-arriere` | Caméra arrière au choix, guidée à la voix (D-072) | Un téléphone à la caméra avant médiocre suffit | Page prête, à essayer sur un vrai téléphone |
 | T-26 | `fix/meme-personne` | Moins de refus à tort pendant les mouvements (E-023, D-073) | Refus à tort en baisse, aucun complice accepté | Fait, à confirmer en vrai |
+| T-27 | `fix/nettete-lumiere` | Ne plus confondre lumière de côté et flou (E-024, D-074) | Photos nettes de côté acceptées, flou fort refusé | Fait, à confirmer en vrai |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -123,3 +124,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **01/01/2027** : T-25, page prête. Parcours complet dans Chromium avec la caméra arrière. **Il manque l'essai sur un vrai téléphone.**
 - **01/01/2027** : essai de Jorgo avec la page T-25 : 3 images floues sur 56, contre 66 sur 107 juste avant, mais enregistrement refusé (`DIFFERENT_PEOPLE`).
 - **01/01/2027** : T-26 terminée. Gauche et droite ne sont plus comparées entre elles, et la page garde la plus nette de trois images. **À confirmer sur un vrai téléphone.**
+- **01/01/2027** : essai de Jorgo avec sa caméra arrière : enregistrement accepté, ressemblance la plus faible 0,64 pour 0,40 demandé. 86 images sur 120 dites floues à tort : E-024, corrigé par T-27.

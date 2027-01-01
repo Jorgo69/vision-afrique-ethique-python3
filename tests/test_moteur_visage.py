@@ -5,6 +5,10 @@ Vrais modèles de visage : détection, qualité, variations d'une photo (T-13 ph
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 08:57
 @ Description: YuNet et SFace sur la photo de test, seuil 0,40 de D-046
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 21:08
 """
 import cv2
 import numpy as np
@@ -144,6 +148,21 @@ def test_nettete_ne_depend_pas_de_la_lumiere():
     assert nettete(sombre) == pytest.approx(nettete(damier), rel=0.1)
     assert nettete(sombre) > NETTETE_MIN
     assert nettete(np.zeros((112, 112, 3), np.uint8)) == 0
+
+
+@pytest.mark.modele
+@pytest.mark.parametrize("cote", [1, -1])
+def test_lumiere_de_cote_n_est_pas_du_flou(photo, cote):
+    """Une fenêtre sur le côté éclaire la moitié du visage : la photo reste nette (E-024)."""
+    from services.face_extractor import reperer_visage
+
+    # Un peu adoucie, comme une caméra de téléphone
+    redresse = cv2.GaussianBlur(reperer_visage(encoder(photo)).redresse, (0, 0), 1)
+    ombre = 0.05 + 0.95 / (1 + np.exp(-cote * (np.arange(112) - 56) / 3))
+    eclairee = (redresse * ombre[None, :, None]).astype(np.uint8)
+    assert nettete(eclairee) > NETTETE_MIN
+    floue = cv2.GaussianBlur(redresse, (0, 0), 3)
+    assert nettete((floue * ombre[None, :, None]).astype(np.uint8)) < NETTETE_MIN
 
 
 @pytest.mark.parametrize("lumiere", [1, 0.5, 0.25])

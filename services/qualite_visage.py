@@ -8,21 +8,24 @@ Refuse les photos dont l'empreinte serait trompeuse ou inutilisable.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 16:13
+@ Modified time: Vendredi 01 Janvier 2027 21:08
 """
 from collections.abc import Sequence
 
 import cv2
 import numpy as np
 from cv2.typing import MatLike
+from numpy.typing import NDArray
 
 from core.errors import ErrorCode
 from services.controle_image import ImageRefusee
 
 # En pixels. En dessous, les refus à tort augmentent vite : 2 % à 40 pixels, 15 % à 18
 LARGEUR_MIN = 40
-# Refuse 0,5 % des photos nettes, et 98 % ou plus des flous forts, même sombres
-NETTETE_MIN = 0.005
+# Ne refuse presque aucune photo nette, même éclairée de côté, et 98 % ou plus des flous forts (D-074)
+NETTETE_MIN = 0.06
+# Côté des zones mesurées, en pixels du visage redressé
+ZONE = 16
 # Taille maximale de la copie du portrait, par rapport au portrait. À confirmer sur de vraies pièces
 COPIE_MAX = 0.7
 
@@ -68,16 +71,25 @@ def nettete(visage: MatLike) -> float:
     @param visage - visage redressé, 112 x 112
     @returns 0 pour une image unie, plus la valeur est haute plus l'image est nette
     """
-    # Centre seulement : les bords montrent le décor, et le noir ajouté en redressant
-    gris = cv2.cvtColor(visage, cv2.COLOR_BGR2GRAY)[16:96, 16:96].astype(np.float64)
-    contraste = float(gris.var())
-    if contraste == 0:
-        return 0.0
+    gris = cv2.cvtColor(visage, cv2.COLOR_BGR2GRAY).astype(np.float64)
     # Lisser un peu : sinon, dans une photo sombre et floue, l'arrondi des pixels et les blocs
     # du JPEG passeraient pour des détails
-    details = float(cv2.Laplacian(cv2.GaussianBlur(gris, (0, 0), 1), -1).var())
-    # Diviser par le contraste : sinon une photo sombre mais nette passerait pour floue
-    return details / contraste
+    details = _variances(cv2.Laplacian(cv2.GaussianBlur(gris, (0, 0), 1), -1))
+    # Contraste du voisinage proche, et non de tout le visage : sinon une fenêtre sur le côté, qui laisse
+    # la moitié du visage dans l'ombre, ferait passer une photo nette pour floue
+    contraste = _variances(gris - cv2.GaussianBlur(gris, (0, 0), 4))
+    # Zone du milieu : un bord de joue ou un bout de décor ne décide pas pour tout le visage.
+    # Au moins 1 : une zone unie n'a pas de contraste à comparer
+    return float(np.median(details / np.maximum(contraste, 1)))
+
+
+def _variances(image: NDArray[np.float64]) -> NDArray[np.float64]:
+    """@returns la variance de chaque zone du centre du visage"""
+    # Centre seulement : les bords montrent le décor, et le noir ajouté en redressant
+    centre = image[16:96, 16:96]
+    nombre = len(centre) // ZONE
+    variances: NDArray[np.float64] = centre.reshape(nombre, ZONE, nombre, ZONE).var(axis=(1, 3))
+    return variances
 
 
 def controler_nettete(visage: MatLike) -> None:

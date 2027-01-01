@@ -184,3 +184,11 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Statut** : Corrigé le 01/01/2027. **Cause des deux refus réels non prouvée** : leur ressemblance n'avait pas été notée, et qui était devant la caméra n'est pas confirmé.
 - **Constat** : les 4 photos étaient comparées deux à deux, donc aussi la tête à gauche contre la tête à droite.
 - **Correction** : chaque photo tournée est comparée à chaque photo de face, et aux photos du même sens (D-073).
+
+## E-024 : une photo nette dite floue quand la lumière vient de côté
+- **Date** : 01/01/2027 (trouvé grâce à un essai de Jorgo sur son téléphone)
+- **Statut** : Corrigé le 01/01/2027, à confirmer en vrai
+- **Constat** : de face, sa caméra donnait 21 à 27 pour une limite à 5. Tête tournée : 4, sans bouger, pendant 18 secondes, puis de nouveau 21 une fois de face. Ce n'était donc pas du flou.
+- **Cause probable** : la finesse était divisée par le contraste de tout le visage. Une moitié claire et une moitié dans l'ombre font grimper ce contraste. Reproduit sur des photos publiques avec une lumière de côté simulée : 30 à 35 % de photos nettes refusées.
+- **Correction** : finesse comparée au contraste du voisinage, zone par zone (D-074).
+- **Leçon** : j'ai d'abord accusé le téléphone. Regarder la mesure dans le temps, pas seulement son total.

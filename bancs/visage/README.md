@@ -75,6 +75,18 @@ Mesurées le 27/12/2026 sur LFW, avec le seuil 0,40.
 
 Deux photos floues d'inconnus se ressemblent : 0,2 % des inconnus sont acceptés avec un flou de 3 pixels sur un visage de 112, 0,8 % avec 4, 3,2 % avec 5. Avec des photos nettes : 0,02 %.
 
+**Mesure remplacée le 01/01/2027 (D-074)** : elle refusait 30 à 35 % de photos nettes éclairées de côté. Nouvelle mesure, par zones de 16 pixels, limite 0,06 :
+
+| | Avant | Après |
+|---|---|---|
+| Nettes, 362 personnes jamais vues pendant le réglage | 0 % | 0,3 % |
+| Nettes, éclairées de côté (612 photos) | 30 à 35 % | 0 % |
+| Petits visages nets, 55 pixels | 1,5 % | 0 % |
+| Flou de 2 pixels | 69 % | 91 % |
+| Flou de 3 pixels | 97 à 99 % | 100 % (99 % si sombre) |
+
+Ancienne mesure, gardée pour mémoire :
+
 | Netteté minimale 0,005 | Photos refusées |
 |---|---|
 | Nettes, 2 000 photos | 0,5 % |
