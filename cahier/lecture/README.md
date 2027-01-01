@@ -13,6 +13,9 @@ De la photo à une page proposée, que le commerçant corrige et valide (T-04, D
 |---|---|---|---|
 | `photo.py` | Enchaîne copie propre, lecture et conseil | Ibra Le Jorgo | 27/12/2026 |
 | `moteur.py` | PP-OCRv6 petit, page remise droite | Ibra Le Jorgo | 27/12/2026 |
+| `precise.py` | LightOn OCR 2, le choix « précis » | Ibra Le Jorgo | 01/01/2027 |
+| `llama.py` | Lance llama.cpp le temps d'une lecture | Ibra Le Jorgo | 01/01/2027 |
+| `attente.py` | File des lectures longues | Ibra Le Jorgo | 01/01/2027 |
 | `lignes.py` | Remet les morceaux de texte en lignes | Ibra Le Jorgo | 27/12/2026 |
 | `analyse.py` | Texte vers ventes, remboursements et total | Ibra Le Jorgo | 27/12/2026 |
 | `nombres.py` | Découpe une ligne en mots, nombres et mots clés | Ibra Le Jorgo | 27/12/2026 |

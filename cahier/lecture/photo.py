@@ -8,7 +8,7 @@ De la photo à la page proposée. La photo n'est jamais gardée (D-059).
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 15:04
+@ Modified time: Vendredi 01 Janvier 2027 16:56
 """
 import datetime as dt
 from dataclasses import dataclass
@@ -22,6 +22,7 @@ from cahier.domaine.ligne import Manque
 from cahier.lecture.analyse import Lecture, analyser
 from cahier.lecture.lignes import assembler
 from cahier.lecture.moteur import obtenir_moteur
+from cahier.lecture.precise import lire_precisement
 from core.errors import ErrorCode
 from services.controle_image import ImageRefusee
 from services.copie_propre import ouvrir_proprement
@@ -50,12 +51,13 @@ class PhotoLue:
     conseils: tuple[Conseil, ...]
 
 
-def lire_photo(contenu: bytes, date_envoi: dt.date) -> PhotoLue:
+def lire_photo(contenu: bytes, date_envoi: dt.date, precise: bool = False) -> PhotoLue:
     """
     Lit une page de cahier. Plusieurs secondes de calcul : à lancer hors de la boucle.
 
     @param contenu - fichier reçu, quelconque
     @param date_envoi - jour du serveur
+    @param precise - avec le modèle précis, en deux à trois minutes
     @returns la page proposée
     @throws ImageRefusee si la photo est piégée, sans texte, sans ventes, ou contient trop de lignes
     """
@@ -63,7 +65,8 @@ def lire_photo(contenu: bytes, date_envoi: dt.date) -> PhotoLue:
     propre.thumbnail((COTE_MAX, COTE_MAX))
     # Pillow donne rouge, vert, bleu. OpenCV et le moteur attendent l'inverse
     image: MatLike = np.asarray(propre)[:, :, ::-1].copy()
-    lecture = analyser(assembler(obtenir_moteur().lire(image)).split("\n"), date_envoi)
+    lignes = lire_precisement(propre) if precise else assembler(obtenir_moteur().lire(image)).split("\n")
+    lecture = analyser(lignes, date_envoi)
 
     if not lecture.page.lignes and lecture.page.total is Manque.ABSENT:
         raise ImageRefusee(ErrorCode.NO_TEXT_FOUND)

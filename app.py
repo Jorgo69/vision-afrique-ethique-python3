@@ -11,7 +11,7 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 16:15
+@ Modified time: Vendredi 01 Janvier 2027 16:56
 """
 import re
 from collections.abc import AsyncIterator
@@ -29,7 +29,7 @@ from api.description import DESCRIPTION, ETIQUETTES
 from api.endpoints import appareil, cahiers, face, identite, pages, parcours, photos, vivant
 from api.erreurs_cahier import brancher
 from api.erreurs_saisie import saisie_refusee
-from cahier.lecture.moteur import verifier_modeles
+from cahier.lecture.attente import LECTURES
 from cahier.stockage.base import preparer
 
 # Import de la configuration et du logger
@@ -37,6 +37,7 @@ from core.config import settings
 from core.logger import setup_logger
 from parcours.observateur import Observateur
 from services.appareil import ControleAppareil, cle_appelant, cle_creation
+from services.choix_lecture import verifier_lecture
 from services.debit import Debit, LimiteDebit, cle_adresse
 from services.face_extractor import preload_model
 from services.suivi import Suivi
@@ -65,7 +66,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     # Un modèle absent ou modifié arrête le démarrage, avec la marche à suivre
     preload_model()
-    verifier_modeles()
+    logger.info(f"Lecture des cahiers : {verifier_lecture()}")
     # Tables créées ou mises à jour. Une base illisible arrête aussi le démarrage
     preparer()
     logger.info("✅ Application démarrée avec succès !")
@@ -74,6 +75,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     # =============== SHUTDOWN ===============
     logger.info("🛑 Arrêt : Nettoyage des ressources...")
+    LECTURES.arreter()
     logger.info("✅ Application arrêtée proprement")
 
 

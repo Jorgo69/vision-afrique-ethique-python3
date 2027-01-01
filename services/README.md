@@ -15,6 +15,8 @@
 |---|---|---|---|
 | `face_extractor.py` | Trouve le visage (YuNet) et calcule son empreinte (SFace) | Ibra Le Jorgo | 11/2025, modifié le 27/12/2026 |
 | `modeles.py` | Télécharge les modèles à l'installation, les vérifie au démarrage | Ibra Le Jorgo | 27/12/2026 |
+| `choix_lecture.py` | Lecture légère ou précise : besoins, fichiers, choix gardé | Ibra Le Jorgo | 01/01/2027 |
+| `installer.py` | Commande d'installation, qui s'adapte à la machine | Ibra Le Jorgo | 01/01/2027 |
 | `qualite_visage.py` | Refuse plusieurs visages, un visage trop petit ou flou | Ibra Le Jorgo | 27/12/2026 |
 | `pose.py` | Sens de la tête : de face, à gauche, à droite, ou pas assez net | Ibra Le Jorgo | 27/12/2026 |
 | `defi.py` | Défi de la preuve de vie : ordres au hasard, signés, à usage unique | Ibra Le Jorgo | 27/12/2026 |

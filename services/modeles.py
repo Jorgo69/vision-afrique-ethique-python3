@@ -9,15 +9,22 @@ Fichiers des modèles de visage et de lecture, vérifiés par leur empreinte SHA
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 10:52
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:55
 """
 import hashlib
+import shutil
 import urllib.request
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from pathlib import Path
+from typing import IO
 
 DOSSIER = Path(__file__).parent.parent / "modeles"
 _ZOO = "https://github.com/opencv/opencv_zoo/raw/main/models"
-AIDE = "lancez : python -m services.modeles"
+AIDE = "lancez : python -m services.installer"
 
 
 class ModeleRefuse(RuntimeError):
@@ -65,16 +72,22 @@ OCR_SENS = Fichier(
 )
 
 
-def _telecharger(url: str) -> bytes:
-    """@returns le contenu d'une adresse écrite dans le code, jamais fournie par un appelant"""
-    with urllib.request.urlopen(url, timeout=60) as reponse:  # noqa: S310 - adresses https fixes
-        contenu: bytes = reponse.read()
-    return contenu
+VISAGE = (YUNET, SFACE)
+LECTURE_LEGERE = (OCR_POSITION, OCR_LECTURE, OCR_SENS)
 
 
-def _controler(fichier: Fichier, contenu: bytes) -> None:
+def _ouvrir(url: str) -> AbstractContextManager[IO[bytes]]:
+    """@returns de quoi lire une adresse écrite dans le code, jamais fournie par un appelant"""
+    reponse: AbstractContextManager[IO[bytes]] = urllib.request.urlopen(url, timeout=60)  # noqa: S310 - adresses https fixes
+    return reponse
+
+
+def _controler(fichier: Fichier, chemin: Path) -> None:
     """@throws ModeleRefuse si le contenu a été coupé, modifié ou remplacé"""
-    if hashlib.sha256(contenu).hexdigest() != fichier.sha256:
+    # Lu par morceaux : un modèle peut dépasser 1 Go
+    with chemin.open("rb") as contenu:
+        empreinte = hashlib.file_digest(contenu, "sha256").hexdigest()
+    if empreinte != fichier.sha256:
         raise ModeleRefuse(f"{fichier.nom} n'est pas le fichier attendu : supprimez-le puis {AIDE}")
 
 
@@ -90,7 +103,7 @@ def verifier(fichier: Fichier, dossier: Path | None = None) -> Path:
     chemin = (dossier or DOSSIER) / fichier.nom
     if not chemin.is_file():
         raise ModeleRefuse(f"{fichier.nom} est absent : {AIDE}")
-    _controler(fichier, chemin.read_bytes())
+    _controler(fichier, chemin)
     return chemin
 
 
@@ -105,14 +118,20 @@ def obtenir(fichier: Fichier, dossier: Path | None = None) -> Path:
     """
     chemin = (dossier or DOSSIER) / fichier.nom
     if not chemin.exists():
-        contenu = _telecharger(fichier.url)
-        # Vérifier avant d'écrire : un mauvais fichier ne doit jamais rester sur le disque
-        _controler(fichier, contenu)
         chemin.parent.mkdir(parents=True, exist_ok=True)
-        chemin.write_bytes(contenu)
+        # Nom provisoire : un téléchargement coupé ou modifié ne passe jamais pour un bon fichier
+        provisoire = chemin.with_name(f"{chemin.name}.part")
+        try:
+            with _ouvrir(fichier.url) as recu, provisoire.open("wb") as sortie:
+                shutil.copyfileobj(recu, sortie, 1024 * 1024)
+            _controler(fichier, provisoire)
+            provisoire.rename(chemin)
+        finally:
+            provisoire.unlink(missing_ok=True)
+        return chemin
     return verifier(fichier, dossier)
 
 
 if __name__ == "__main__":
-    for voulu in (YUNET, SFACE, OCR_POSITION, OCR_LECTURE, OCR_SENS):
+    for voulu in (*VISAGE, *LECTURE_LEGERE):
         print(f"{obtenir(voulu)} : vérifié")

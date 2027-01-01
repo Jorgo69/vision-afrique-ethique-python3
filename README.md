@@ -58,8 +58,8 @@ source venv/bin/activate  # Linux/Mac
 # 3. Installer les dépendances
 pip install -r requirements.txt
 
-# 4. Télécharger les modèles de visage et de lecture (70 Mo, une seule fois)
-python -m services.modeles
+# 4. Installer les modèles : la commande regarde la machine, conseille, et vous choisissez
+python -m services.installer
 
 # 5. Configurer les secrets
 cp .env.example .env
@@ -76,6 +76,24 @@ uvicorn app:app --reload --no-proxy-headers --no-access-log
 📒 **Page du cahier** : http://localhost:8000/application/
 
 📖 **Documentation interactive** : http://localhost:8000/docs
+
+### Choisir le modèle de lecture
+
+Le visage, la preuve de vie et les pièces d'identité marchent pareil partout. Seule la lecture des cahiers change :
+
+| Choix | Mémoire du serveur | Disque | Temps par page | Écriture à la main |
+|---|---|---|---|---|
+| `leger` | 2 Go | 100 Mo | 5 à 8 secondes | 42 % de lettres fausses sur des notes |
+| `precis` | 4 Go | 1,3 Go | 2 à 3 minutes, en arrière-plan | 6 % sur les mêmes notes |
+
+Temps mesurés avec deux processeurs, sans carte graphique. Plus de mémoire ne rend pas la lecture plus rapide.
+
+```bash
+python -m services.installer --liste             # voir les choix et le conseil pour cette machine
+python -m services.installer --lecture precis    # changer de modèle, puis redémarrer l'API
+docker build --build-arg LECTURE=precis -t faceauth-api .
+```
+Après une mise à jour du projet, relancer la commande : elle garde le choix et ne télécharge que ce qui manque. `precis` demande Linux sur un processeur x86_64. Pour récupérer la place après être revenu à `leger`, supprimer `modeles/precis/`.
 
 ---
 

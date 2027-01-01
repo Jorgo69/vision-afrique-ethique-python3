@@ -12,7 +12,7 @@ Codes d'erreur de l'API.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 15:04
+@ Modified time: Vendredi 01 Janvier 2027 16:56
 """
 from enum import Enum
 
@@ -77,3 +77,5 @@ class ErrorCode(str, Enum):
     NO_TEXT_FOUND = "NO_TEXT_FOUND"
     NOT_A_SALES_PAGE = "NOT_A_SALES_PAGE"
     TOO_MANY_LINES = "TOO_MANY_LINES"
+    READING_FAILED = "READING_FAILED"
+    READING_NOT_FOUND = "READING_NOT_FOUND"

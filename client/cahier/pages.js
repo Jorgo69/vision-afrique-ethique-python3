@@ -35,6 +35,17 @@ export async function ecranPages() {
   );
 }
 
+/** Modèle précis : attend la fin de la lecture, puis ouvre sa page. */
+async function attendreLecture(id) {
+  dire("Lecture précise en cours : 2 à 3 minutes. Vous pouvez revenir plus tard, la page sera dans « À vérifier ».");
+  for (;;) {
+    const { etat, page, conseils, erreur } = await lire(`/lectures/${id}`);
+    if (etat === "terminee") return { ...await lire(`/pages/${page}`), conseils };
+    if (etat === "echouee") throw new Error(`${erreur.message}. ${erreur.details}`);
+    await new Promise(suite => setTimeout(suite, 5000));
+  }
+}
+
 /** Envoie une photo. Une photo déjà envoyée ouvre la page qu'elle avait créée. */
 async function envoyerPhoto(fichier) {
   voir("ecran_photo");
@@ -43,7 +54,8 @@ async function envoyerPhoto(fichier) {
   formulaire.append("image", fichier);
   const photo = URL.createObjectURL(fichier);
   try {
-    const page = await agir("POST", "/photos", formulaire, `${fichier.name} ${fichier.size} ${fichier.lastModified}`);
+    let page = await agir("POST", "/photos", formulaire, `${fichier.name} ${fichier.size} ${fichier.lastModified}`);
+    if (page.lecture) page = await attendreLecture(page.lecture);
     dire(page.conseils.includes("photo_floue") ? "La photo est floue : vérifiez bien, ou reprenez-la." : "Page lue. Comparez avec la photo : une ligne peut manquer.");
     ecranPage(page, photo);
   } catch (erreur) {

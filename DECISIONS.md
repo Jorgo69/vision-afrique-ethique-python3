@@ -567,3 +567,16 @@
 - **Mesuré** : 24 photos de pièces fictives sur 24 bien lues, floues, sombres, penchées ou à l'envers. Dans Docker avec 2 processeurs et 2 Go : environ 3 secondes de calcul par contrôle, 541 Mo au plus.
 - **Limites** : une fausse pièce bien imitée passe. Aucune vraie pièce essayée, et la présence de lignes codées sur la carte béninoise reste à confirmer.
 - **Loi** : numéro et visage ensemble, donc des données très sensibles. Même point à voir avec un juriste que D-045.
+
+## D-066 : Le modèle de lecture se choisit à l'installation
+- **Date** : 01/01/2027
+- **Statut** : Acceptée (idée de Jorgo). Remplace le choix de D-064 pour les serveurs de 4 Go et plus.
+- **Pourquoi** : ne pas limiter tout le monde au plus petit serveur. Chacun installe ce que sa machine peut porter.
+- **Comment** : `python -m services.installer` lit la mémoire, les processeurs et les limites de Docker, conseille, et laisse choisir. Relancée, elle change de modèle ou complète une mise à jour.
+- **Deux choix seulement** : `leger` (PP-OCRv6) et `precis` (LightOn OCR 2). Chaque modèle en plus est à tester et à entretenir.
+- **Mesuré pour `precis`** : 35 montants sur 35, aucun inventé, sur deux pages de ventes en écriture simulée, contre 25 sur 35 pour `leger`. 6 % de lettres fausses sur de vraies notes, 21 % sur une vraie page d'école.
+- **Dans Docker** avec 2 processeurs et 4 Go : 143 secondes par page, 1,9 Go au plus, et le visage répond en moins d'une seconde pendant ce temps.
+- **En arrière-plan** : une demande de trois minutes serait coupée par un téléphone. La photo attend en mémoire, jamais sur le disque : un redémarrage la perd, et l'application la renvoie.
+- **Programme lancé à chaque page** puis arrêté : quelques secondes de plus, mais 2,4 Go rendus entre deux pages, et un plantage n'arrête pas l'API.
+- **Réponse sans fin refusée** : un modèle qui tourne en boucle ajouterait de fausses ventes.
+- **Limites** : Linux x86_64 seulement, page droite seulement, aucune vraie page de ventes encore essayée.

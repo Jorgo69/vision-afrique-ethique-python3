@@ -37,6 +37,7 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 | `test_security.py` | Chiffrement des tokens, falsifications, changement de clé, seuil | Ibra Le Jorgo | 26/12/2026 |
 | `test_moteur_visage.py` | Vrais modèles : variations d'une photo, photos refusées | Ibra Le Jorgo | 27/12/2026 |
 | `test_modeles.py` | Modèle absent ou modifié : démarrage refusé | Ibra Le Jorgo | 27/12/2026 |
+| `test_installation.py` | Choix du modèle selon la machine, lecture précise en arrière-plan | Ibra Le Jorgo | 01/01/2027 |
 | `test_defi.py` | Défi : ordres, falsifications, expiration, rejeu, demandes simultanées | Ibra Le Jorgo | 27/12/2026 |
 | `test_pose.py` | Sens de la tête, photos plates inclinées | Ibra Le Jorgo | 27/12/2026 |
 | `test_preuve_de_vie.py` | Enregistrer et vérifier avec preuve de vie : contrat et attaques | Ibra Le Jorgo | 27/12/2026 |
