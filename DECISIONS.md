@@ -620,3 +620,13 @@
 - **Sécurité inchangée** : l'API refait tous ses contrôles. Le guide ne calcule jamais l'empreinte et ne garde rien.
 - **Dans l'outil d'essai seulement** : le guide n'est pas encore une route de l'API. Il faudrait lui donner sa propre limite de débit, à faire quand la page aura convaincu.
 - **Netteté inchangée** : l'outil affiche sa mesure dans le terminal. Elle dira si la limite est trop stricte pour certains téléphones.
+
+## D-071 : Le guidage en direct devient une route de l'API
+- **Date** : 01/01/2027
+- **Statut** : Acceptée (demande de Jorgo). Remplace « dans l'outil d'essai seulement » de D-070.
+- **Pourquoi** : toute application qui utilise la preuve de vie en a besoin, pas seulement notre page d'essai.
+- **Compteurs à part** : plusieurs images par seconde useraient en quelques secondes les 30 demandes par minute, et bloqueraient le défi.
+- **Coût mesuré** : 84 ms de processeur par image, sur un PC portable. Environ 300 ms par seconde et par personne qui se filme.
+- **Taille inchangée** : chercher le visage dans une image plus petite serait plus rapide, mais l'avis pourrait différer de l'analyse finale.
+- **Journaux** : une image bien jugée n'écrit rien en temps normal. En mode DEBUG, sa netteté et la taille du visage, jamais l'image.
+- **Limites** : une seule analyse à la fois par défaut. Pendant un contrôle de carte (2 à 3 secondes), le guidage des autres personnes attend.

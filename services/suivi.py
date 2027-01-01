@@ -8,7 +8,7 @@ Donne un numéro à chaque demande et écrit son résultat dans les journaux (D-
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 18:03
+@ Modified time: Vendredi 01 Janvier 2027 18:54
 """
 import json
 import logging
@@ -22,6 +22,7 @@ from core.errors import ErrorCode, get_error_response
 from core.logger import appareil_courant, numero_demande, setup_logger
 from services.adresse import chemin
 from services.debit import CHEMINS_LIBRES
+from services.guide import est_un_guide
 
 logger = setup_logger(__name__)
 
@@ -88,8 +89,9 @@ class Suivi:
                 "code": code,
                 "duree_ms": round((time.perf_counter() - debut) * 1000),
             }
-            # La surveillance appelle ces routes sans arrêt : ne pas noyer le reste
-            niveau = logging.DEBUG if adresse in CHEMINS_LIBRES else logging.INFO
+            # La surveillance et le guidage appellent ces routes sans arrêt : ne pas noyer le reste
+            banale = adresse in CHEMINS_LIBRES or (est_un_guide(scope) and statut == 200)
+            niveau = logging.DEBUG if banale else logging.INFO
             logger.log(niveau, "Demande terminée", extra={"champs": champs})
 
 

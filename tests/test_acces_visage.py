@@ -8,7 +8,7 @@ Clé d'accès aux routes du visage.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 16:18
+@ Modified time: Vendredi 01 Janvier 2027 18:54
 """
 import pytest
 from fastapi.routing import APIRoute
@@ -37,7 +37,7 @@ def routes_du_visage():
 def test_toutes_les_routes_sont_vues():
     """Si la liste était vide, le test suivant ne prouverait rien."""
     assert set(routes_du_visage()) == {
-        "/face/tokenize", "/face/match", "/face/defis", "/face/enregistrer", "/face/verifier", "/identite/verifier",
+        "/face/tokenize", "/face/match", "/face/defis", "/face/guide", "/face/enregistrer", "/face/verifier", "/identite/verifier",
     }
 
 

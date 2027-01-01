@@ -97,3 +97,27 @@ photos: file,tests/fixtures/test_face.jpg;
 HTTP 400
 [Asserts]
 jsonpath "$.detail.error.photo" == 3
+
+# Guidage en direct : un visage de face, puis un fichier faux
+POST {{base_url}}/face/guide
+X-Device-ID: {{appareil}}
+[Multipart]
+photo: file,tests/fixtures/test_face.jpg;
+HTTP 200
+[Asserts]
+jsonpath "$.problem" == null
+jsonpath "$.direction" == "face"
+
+POST {{base_url}}/face/guide
+X-Device-ID: {{appareil}}
+[Multipart]
+photo: file,tests/fixtures/visage_flou.jpg;
+HTTP 200
+[Asserts]
+jsonpath "$.problem" == "flou"
+
+POST {{base_url}}/face/guide
+X-Device-ID: {{appareil}}
+[Multipart]
+photo: file,tests/fixtures/pieges/faux.pdf; image/jpeg
+HTTP 400

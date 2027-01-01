@@ -26,11 +26,11 @@ export async function appeler(route, corps) {
   throw new Error(texte);
 }
 
-/** Demande si une image peut servir de photo. Renvoie null si l'outil ne répond pas. */
+/** Demande si une image peut servir de photo. Renvoie null si l'API ne répond pas ou demande d'attendre. */
 export async function conseiller(image) {
   const corps = new FormData();
   corps.append("photo", image, "image.jpg");
-  const reponse = await fetch("guide", { method: "POST", body: corps }).catch(() => null);
+  const reponse = await fetch("api/face/guide", { method: "POST", body: corps, headers: { "X-Device-ID": appareil } }).catch(() => null);
   return reponse?.ok ? reponse.json() : null;
 }
 

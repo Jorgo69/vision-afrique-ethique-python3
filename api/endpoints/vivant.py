@@ -12,7 +12,7 @@ Routes avec preuve de vie : la personne tourne la tête dans un ordre tiré au h
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 16:15
+@ Modified time: Vendredi 01 Janvier 2027 18:54
 """
 from collections.abc import Sequence
 from typing import Annotated
@@ -24,13 +24,17 @@ from numpy.typing import NDArray
 from api.dependances import acces_visage, reserver_place
 from api.endpoints.face import MAX_IMAGE_SIZE, traduire_erreurs, validate_image
 from core.errors import ErrorCode, get_error_response
-from core.models import ChallengeResponse, MatchResponse, TokenizeResponse
+from core.models import ChallengeResponse, GuideResponse, MatchResponse, TokenizeResponse
 from security import TokenRefuse, chiffrer_empreinte, dechiffrer_empreinte
 from services.defi import DUREE, NOMBRE_ORDRES, DefiRefuse, creer_defi, utiliser_defi
 from services.execution import hors_boucle
+from services.guide import guider
 from services.preuve_de_vie import correspond, verifier_photos
 
 router = APIRouter(prefix="/face", tags=["Preuve de vie"], dependencies=[Depends(acces_visage)])
+
+# Une image réduite par l'application, jamais la photo entière d'un téléphone
+IMAGE_GUIDE_MAX = 2 * 1024 * 1024
 
 type Photos = Annotated[
     list[UploadFile],
@@ -89,6 +93,34 @@ async def creer(response: Response) -> ChallengeResponse:
     return ChallengeResponse(
         challenge=defi.texte, moves=[ordre.value for ordre in defi.ordres], expires_in=DUREE
     )
+
+
+@router.post(
+    "/guide",
+    response_model=GuideResponse,
+    status_code=200,
+    summary="Dit en direct si l'image de la caméra est bonne",
+    dependencies=[Depends(reserver_place)]
+)
+async def juger(
+    photo: Annotated[UploadFile, File(description="Image de la caméra, 960 pixels de côté conseillés, jamais en miroir")],
+) -> GuideResponse:
+    """
+    Juge une image avec les mêmes limites que `/face/enregistrer` et `/face/verifier`. Ne dit rien de la personne
+    et ne garde rien.
+
+    À appeler plusieurs fois par seconde pendant le défi. Quand `problem` est null et que `direction` est le
+    mouvement demandé, garder **cette image même** pour le défi.
+
+    Le guidage a ses propres limites de débit. Un refus 429 ou 503 n'arrête pas le défi : attendre et renvoyer
+    une image plus récente.
+    """
+    if (photo.size or 0) > IMAGE_GUIDE_MAX:
+        raise HTTPException(status_code=400, detail=get_error_response(ErrorCode.IMAGE_TOO_LARGE))
+    contenu = await validate_image(photo)
+    with traduire_erreurs():
+        conseil = await hors_boucle(guider, contenu)
+    return GuideResponse(problem=conseil.probleme, direction=conseil.sens, turn=conseil.tourne)
 
 
 @router.post(

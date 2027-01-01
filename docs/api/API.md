@@ -224,7 +224,29 @@ La personne tourne la tête dans un ordre tiré au hasard. L'application prend u
 
 **Ne jamais envoyer d'image en miroir.** Beaucoup de téléphones affichent la caméra avant inversée : gauche et droite seraient échangées.
 
-#### 2. POST `/face/enregistrer` ou `/face/verifier`
+#### 2. POST `/face/guide` (conseillé)
+
+Dit en direct si l'image de la caméra est bonne. Sans lui, la personne n'apprend qu'à la fin que sa tête était mal placée : lors des premiers essais, 3 sur 15 seulement réussissaient.
+
+```bash
+curl -X POST http://localhost:8000/face/guide -H "X-Device-ID: a1..." -F "photo=@image.jpg"
+```
+```json
+{ "problem": null, "direction": "gauche", "turn": 1.12 }
+```
+- `problem` : `absent`, `plusieurs`, `loin`, `flou`, ou `null` si l'image est bonne
+- `direction` : sens de la tête, ou `null` entre deux
+- `turn` : part du mouvement faite, de 0 à 1 vers la gauche et de 0 à -1 vers la droite. Peut dépasser 1
+
+Pour chaque mouvement : l'annoncer, envoyer une image toutes les 300 ms, et s'arrêter quand `problem` est `null` et `direction` est le mouvement demandé. Garder **cette image même** pour l'étape 3. Une personne qui tourne la tête ne voit plus l'écran : lui parler ou faire vibrer le téléphone.
+
+- Image de 2 Mo au plus. 960 pixels de côté suffisent.
+- Limites à part : 240 images par minute et par appareil, 600 par adresse (`GUIDE_PAR_MINUTE`, `GUIDE_PAR_MINUTE_ADRESSE`). Un refus 429 ou 503 n'arrête pas le défi.
+- Rien n'est gardé, et la personne n'est pas comparée.
+
+Exemple complet : [client/preuve-de-vie/camera.js](../../client/preuve-de-vie/camera.js).
+
+#### 3. POST `/face/enregistrer` ou `/face/verifier`
 
 | Nom | Type | Requis | Description |
 |-----|------|--------|-------------|
@@ -798,6 +820,7 @@ app.post('/login', upload.single('selfie'), async (req, res) => {
 |--------|--------|-------|
 | Demandes par minute | 30 | Par appareil, ou par adresse sans `X-Device-ID` |
 | Demandes par minute, total | 300 | Par adresse, tous appareils compris |
+| Images guidées par minute | 240, et 600 par adresse | `/face/guide` seulement, comptées à part |
 | Analyses en attente | 3 | Par appareil, ou par adresse sans `X-Device-ID` |
 | Analyses en attente, total | 15 | Par adresse, tous appareils compris |
 | Appareils créés par heure | 20 | Par adresse |

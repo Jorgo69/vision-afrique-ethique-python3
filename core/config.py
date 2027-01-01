@@ -10,6 +10,10 @@ L'API refuse de démarrer si les secrets sont absents, faibles ou publics (E-004
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 11:15
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 18:54
 """
 from base64 import urlsafe_b64decode
 from typing import Literal, Self
@@ -100,6 +104,9 @@ class Settings(BaseSettings):
     DEBIT_PAR_MINUTE_ADRESSE: int = Field(default=300, ge=1)
     PLACES_PAR_ADRESSE: int = Field(default=15, ge=1)
     APPAREILS_PAR_HEURE: int = Field(default=20, ge=1)
+    # Le guidage envoie plusieurs images par seconde : il a ses propres compteurs (D-071)
+    GUIDE_PAR_MINUTE: int = Field(default=240, ge=1)
+    GUIDE_PAR_MINUTE_ADRESSE: int = Field(default=600, ge=1)
 
     model_config = SettingsConfigDict(
         env_file=".env",
