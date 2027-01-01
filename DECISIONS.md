@@ -535,3 +535,22 @@
 - **Règle** : sans total de page, au moins une ligne sur trois doit porter un nombre, même illisible. Sinon refus `NOT_A_SALES_PAGE`, et rien n'est gardé.
 - **Mesuré** : 21 % de lignes avec un nombre au plus sur 6 pages d'école et de notes, 75 % au moins sur les pages de ventes artificielles. Le seuil est entre les deux.
 - **Limite** : une vraie page de ventes très mal lue peut être refusée. Le message propose de reprendre la photo ou de saisir à la main.
+
+## D-064 : Aucun modèle de page entière dans l'API pour l'instant
+- **Date** : 01/01/2027
+- **Statut** : Acceptée
+- **Pourquoi chercher** : le moteur actuel lit mal une écriture d'élève ou des notes prises vite.
+- **Mesuré** : deux vraies pages, photo réduite à 896 points, deux processeurs, sans carte graphique.
+
+| Modèle | Lettres fausses, notes | Lettres fausses, école | Temps par page | Mémoire |
+|---|---|---|---|---|
+| PP-OCRv6 petit (actuel) | 42 % | 31 % | 5 à 8 s | 0,4 Go |
+| LightOn OCR 2 | **6 %** | 21 % | 128 à 168 s | 2,4 Go |
+| GLM-OCR | 7 % | **21 %** | 150 s | 2,0 Go |
+| PaddleOCR-VL 1.8 | 8 % | 23 % | 194 à 241 s | 2,2 Go |
+| Ovis OCR 2 | 13 % | tourne en boucle | 32 à 158 s | 1,4 Go |
+| Soma 1X lite | | | plus de 15 minutes, arrêté | |
+
+- **Choix** : garder le moteur actuel. Le serveur visé a 2 processeurs et 2 Go : LightOn, GLM et Paddle n'y tiennent pas avec l'API, et Ovis n'est pas fiable.
+- **À reprendre** : avec un serveur de 4 Go, LightOn en tâche de fond, deux à trois minutes par page. Il inventait encore 2 années sur la page d'école, donc le commerçant devrait toujours tout confirmer.
+- **Limites** : deux pages seulement, aucune page de ventes, et Soma a tourné pendant que d'autres calculs occupaient le PC.

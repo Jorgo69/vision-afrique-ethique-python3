@@ -9,6 +9,10 @@ Lit un dossier de pages avec un seul moteur OCR.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 10:52
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 15:11
 """
 import json
 import resource
@@ -20,6 +24,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
+from bancs.ocr.vlm import MODELES_VLM, lecteur
 from cahier.lecture.lignes import Morceau, assembler
 
 MODELES = Path(__file__).parent / "modeles"
@@ -98,17 +103,28 @@ def main(nom: str, images: list[Path], sortie: Path) -> None:
     @param images - pages à lire
     @param sortie - fichier JSON à écrire, car il contient des données privées
     """
-    lire = MOTEURS[nom]()
-    pages = {}
+    if nom in MODELES_VLM:
+        with lecteur(nom) as lire:
+            pages = _lire_pages(lire, images)
+        # llama.cpp est un autre processus, compté une fois arrêté
+        qui = resource.RUSAGE_CHILDREN
+    else:
+        pages, qui = _lire_pages(MOTEURS[nom](), images), resource.RUSAGE_SELF
+    # Sous Linux, ru_maxrss est en Kio
+    memoire = resource.getrusage(qui).ru_maxrss // 1024
+    sortie.write_text(json.dumps({"pages": pages, "memoire_mo": memoire}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _lire_pages(lire: Lecteur, images: list[Path]) -> dict[str, dict[str, str | float]]:
+    """@returns le texte et la durée de chaque page"""
+    pages: dict[str, dict[str, str | float]] = {}
     for chemin in images:
         # Un téléphone enregistre souvent la photo couchée, avec une note disant de la tourner
         image = ImageOps.exif_transpose(Image.open(chemin)).convert("RGB")
         debut = time.perf_counter()
         texte = lire(image)
         pages[chemin.name] = {"texte": texte, "secondes": time.perf_counter() - debut}
-    # Sous Linux, ru_maxrss est en Kio
-    memoire = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
-    sortie.write_text(json.dumps({"pages": pages, "memoire_mo": memoire}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return pages
 
 
 if __name__ == "__main__":
