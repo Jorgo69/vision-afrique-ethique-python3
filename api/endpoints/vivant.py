@@ -12,7 +12,7 @@ Routes avec preuve de vie : la personne tourne la tête dans un ordre tiré au h
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 20:50
+@ Modified time: Vendredi 01 Janvier 2027 21:34
 """
 from collections.abc import Sequence
 from typing import Annotated
@@ -29,6 +29,7 @@ from security import TokenRefuse, chiffrer_empreinte, dechiffrer_empreinte
 from services.defi import DUREE, NOMBRE_ORDRES, DefiRefuse, creer_defi, utiliser_defi
 from services.execution import hors_boucle
 from services.guide import guider
+from services.pose import Sens
 from services.preuve_de_vie import correspond, verifier_photos
 
 router = APIRouter(prefix="/face", tags=["Preuve de vie"], dependencies=[Depends(acces_visage)])
@@ -47,13 +48,13 @@ type Photos = Annotated[
 type Challenge = Annotated[str, Form(description="Défi reçu de `/face/defis`")]
 
 
-async def photos_du_defi(challenge: str, photos: Sequence[UploadFile]) -> list[NDArray[np.float32]]:
+async def photos_du_defi(challenge: str, photos: Sequence[UploadFile]) -> tuple[list[NDArray[np.float32]], Sequence[Sens]]:
     """
     Contrôle les fichiers, utilise le défi, puis analyse les photos.
 
     @param challenge - défi reçu
     @param photos - fichiers envoyés, un par mouvement
-    @returns l'empreinte de chaque photo, à ne jamais renvoyer
+    @returns l'empreinte de chaque photo, à ne jamais renvoyer, et le sens demandé pour chacune
     @throws HTTPException avec le numéro de la photo en cause quand il y en a une
     """
     if sum(photo.size or 0 for photo in photos) > MAX_IMAGE_SIZE:
@@ -69,7 +70,7 @@ async def photos_du_defi(challenge: str, photos: Sequence[UploadFile]) -> list[N
         raise HTTPException(status_code=statut, detail=get_error_response(e.code)) from e
 
     with traduire_erreurs():
-        return await hors_boucle(verifier_photos, contenus, ordres)
+        return await hors_boucle(verifier_photos, contenus, ordres), ordres
 
 
 @router.post(
@@ -110,7 +111,8 @@ async def juger(
     et ne garde rien.
 
     À appeler plusieurs fois par seconde pendant le défi. Quand `problem` est null et que `direction` est le
-    mouvement demandé, en juger deux autres, puis garder pour le défi **l'image même** au plus haut `sharpness`.
+    mouvement demandé, en juger deux autres : si aucune ne confirme le mouvement, continuer à chercher. Sinon, garder
+    pour le défi **l'image même** au plus haut `sharpness`. Arrêter un mouvement qui n'est pas venu en 20 secondes.
 
     Le guidage a ses propres limites de débit. Un refus 429 ou 503 n'arrête pas le défi : attendre et renvoyer
     une image plus récente.
@@ -143,7 +145,7 @@ async def enregistrer(challenge: Challenge, photos: Photos) -> TokenizeResponse:
     - `DIFFERENT_PEOPLE` : les quatre photos ne montrent pas la même personne
     - `INVALID_CHALLENGE`, `CHALLENGE_EXPIRED`, `CHALLENGE_ALREADY_USED` : demander un autre défi
     """
-    empreintes = await photos_du_defi(challenge, photos)
+    empreintes, _ = await photos_du_defi(challenge, photos)
     return TokenizeResponse(token=chiffrer_empreinte(empreintes[0]))
 
 
@@ -176,8 +178,8 @@ async def verifier(
     except TokenRefuse as e:
         raise HTTPException(status_code=400, detail=get_error_response(ErrorCode.INVALID_TOKEN)) from e
 
-    empreintes = await photos_du_defi(challenge, photos)
+    empreintes, ordres = await photos_du_defi(challenge, photos)
     # Oui ou non seulement, comme /face/match
-    if correspond(empreintes, reference):
+    if correspond(empreintes, reference, ordres):
         return MatchResponse(match_found=True, detail="La personne présente ressemble assez à celle du token.")
     return MatchResponse(match_found=False, detail="La personne présente ne correspond pas au token de référence.")

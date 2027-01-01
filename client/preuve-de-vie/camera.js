@@ -6,9 +6,9 @@
  *
  * @ Modified by: Ibra Le Jorgo
  * @ Email: ibralejorgo@gmail.com
- * @ Modified time: Vendredi 01 Janvier 2027 19:58
+ * @ Modified time: Vendredi 01 Janvier 2027 21:34
  */
-import { conseiller } from "./api.js";
+import { conseiller, QUOI_FAIRE } from "./api.js";
 import { dire, reussi } from "./son.js";
 
 const $ = id => document.getElementById(id);
@@ -18,6 +18,10 @@ const pause = ms => new Promise(suite => setTimeout(suite, ms));
 const RYTHME = 300;
 // Images comparées pour chaque mouvement : moins d'une seconde de plus
 const ESSAIS_NETS = 3;
+// Une tête tournée met quelques secondes. Chercher plus longtemps aide surtout une photo qu'on incline (E-026)
+const DUREE_MOUVEMENT = 20_000;
+// Temps gardé à la fin du défi pour dire que c'est fini et envoyer les photos
+const DUREE_ENVOI = 5000;
 // Assez pour reconnaître un visage, assez léger pour être envoyé plusieurs fois par seconde
 const COTE = 960;
 const COTES = { gauche: "gauche", droite: "droite" };
@@ -92,29 +96,43 @@ function conseil(avis, sens, avance) {
   return part > 0.5 ? "Encore un peu" : "";
 }
 
-/** Après une première bonne image, en juge d'autres et garde la plus nette : elle est mieux reconnue. */
+/**
+ * Après une première bonne image, en juge d'autres et garde la plus nette : elle est mieux reconnue.
+ * Rend null si aucune ne confirme le mouvement : une photo inclinée paraît parfois tournée, le temps d'une image.
+ */
 async function meilleure(image, nettete, sens, essai) {
+  let confirme = false;
   for (let i = 1; i < ESSAIS_NETS; i++) {
     await pause(RYTHME / 2);
     const autre = await photographier();
     const avis = autre && await conseiller(autre);
     if (essai !== numero) throw new Arret();
-    if (avis && !avis.problem && avis.direction === sens && avis.sharpness > nettete) { image = autre; nettete = avis.sharpness; }
+    if (!avis || avis.problem || avis.direction !== sens) continue;
+    confirme = true;
+    if (avis.sharpness > nettete) { image = autre; nettete = avis.sharpness; }
   }
-  return image;
+  return confirme ? image : null;
 }
 
-/** Attend que la tête soit bien placée et l'image nette, puis rend l'image la plus nette. */
-async function attendre(sens, essai) {
+/** Attend que la tête soit bien placée et l'image nette, puis rend l'image la plus nette. S'arrête à la fin du défi. */
+async function attendre(sens, essai, finDefi) {
+  // De face, la personne s'installe encore : lui laisser tout le défi
+  const finMouvement = sens === "face" ? Infinity : performance.now() + DUREE_MOUVEMENT;
   // Sans écran, la voix est le seul repère : la faire parler plus souvent
   const silence = arriere ? 3000 : 5000;
   let avance = 0, precedent = "", ditA = performance.now(), floues = 0;
   for (;;) {
     const debut = performance.now();
+    if (debut > finDefi) throw new Error(QUOI_FAIRE.CHALLENGE_EXPIRED);
+    if (debut > finMouvement) throw new Error(`Le mouvement vers la ${COTES[sens]} n'a pas été vu à temps. Recommencez, en tournant un peu la tête.`);
     const image = await photographier();
     const avis = image && await conseiller(image);
     if (essai !== numero) throw new Arret();
-    if (avis && !avis.problem && avis.direction === sens) return meilleure(image, avis.sharpness, sens, essai);
+    if (avis && !avis.problem && avis.direction === sens) {
+      const choisie = await meilleure(image, avis.sharpness, sens, essai);
+      if (choisie) return choisie;
+      continue;
+    }
     // Visage perdu : garder le dernier avancement, qui dit s'il a trop tourné
     if (avis && avis.problem !== "absent") avance = avis.turn * (sens === "gauche" ? 1 : -1);
     remplir(sens, avance);
@@ -139,7 +157,8 @@ export async function suivre(demander, parArriere = false) {
   await ouvrir();
   if (essai !== numero) { arreter(); throw new Arret(); }
   // Le défi ne dure que 90 secondes : ne le demander qu'une fois la caméra autorisée
-  const defi = await demander(), photos = [];
+  const demande = performance.now(), defi = await demander(), photos = [];
+  const finDefi = demande + defi.expires_in * 1000 - DUREE_ENVOI;
   $("points").replaceChildren(...defi.moves.map(() => document.createElement("i")));
   for (const [i, sens] of defi.moves.entries()) {
     const texte = phrase(sens, defi.moves[i - 1]);
@@ -147,7 +166,7 @@ export async function suivre(demander, parArriere = false) {
     $("fleche").className = COTES[sens] ? cote(sens) : "";
     // Annoncer avant de regarder : la personne sait quoi faire avant de bouger
     await dire(texte);
-    photos.push(await attendre(sens, essai));
+    photos.push(await attendre(sens, essai, finDefi));
     $("points").children[i].className = "fait"; $("points").ariaLabel = `${i + 1} mouvements faits sur ${defi.moves.length}`;
     $("anneau").classList.add("bon"); $("fleche").className = ""; remplir("", 0); $("conseil").textContent = "";
     $("consigne").textContent = "C'est bon";

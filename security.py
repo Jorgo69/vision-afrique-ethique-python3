@@ -11,6 +11,10 @@ ni modifié sans la clé du serveur, et rien n'est stocké ici.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 09:28
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 21:34
 """
 import hashlib
 import re
@@ -98,11 +102,12 @@ def dechiffrer_empreinte(token: str) -> NDArray[np.float32]:
     return np.frombuffer(clair, _TYPE, _DIMENSIONS).astype(np.float32)
 
 
-def meme_personne(une: NDArray[np.float32], autre: NDArray[np.float32]) -> bool:
+def meme_personne(une: NDArray[np.float32], autre: NDArray[np.float32], marge: float = 0.0) -> bool:
     """
     Dit si deux empreintes viennent de la même personne.
 
     @param une, autre - empreintes de longueur 1 du même modèle
+    @param marge - ressemblance en moins acceptée, seulement quand d'autres photos prouvent déjà la personne
     @returns True à partir du seuil mesuré (D-046). La ressemblance exacte ne doit pas sortir d'ici
     """
-    return bool(une @ autre >= settings.SEUIL_RESSEMBLANCE)
+    return bool(une @ autre >= settings.SEUIL_RESSEMBLANCE - marge)

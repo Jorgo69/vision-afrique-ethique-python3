@@ -8,7 +8,7 @@ Contrôle d'identité : la pièce, son portrait et la personne présente (T-17).
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 17:27
+@ Modified time: Vendredi 01 Janvier 2027 21:34
 """
 import datetime as dt
 from collections.abc import Sequence
@@ -135,7 +135,7 @@ async def verifier(
         raise HTTPException(status_code=400, detail=get_error_response(ErrorCode.IMAGE_TOO_LARGE))
     # Avant le défi, qui ne sert qu'une fois : un mauvais fichier ne doit pas le faire perdre
     ouverts = [await _ouvrir(fichier) for fichier in fichiers]
-    personne = await photos_du_defi(challenge, photos)
+    personne, _ = await photos_du_defi(challenge, photos)
 
     jour = dt.datetime.now(ZoneInfo(settings.FUSEAU)).date()
     with traduire_erreurs():

@@ -239,8 +239,9 @@ curl -X POST http://localhost:8000/face/guide -H "X-Device-ID: a1..." -F "photo=
 - `turn` : part du mouvement faite, de 0 à 1 vers la gauche et de 0 à -1 vers la droite. Peut dépasser 1
 - `sharpness` : netteté du visage, 1 à la limite acceptée
 
-Pour chaque mouvement : l'annoncer, envoyer une image toutes les 300 ms, et s'arrêter quand `problem` est `null` et `direction` est le mouvement demandé. En juger alors deux autres, et garder pour l'étape 3 **l'image même** au plus haut `sharpness` : une photo à peine nette fait refuser la bonne personne 2 fois sur 100, une photo bien nette presque jamais. Une personne qui tourne la tête ne voit plus l'écran : lui parler ou faire vibrer le téléphone.
+Pour chaque mouvement : l'annoncer, envoyer une image toutes les 300 ms, et s'arrêter quand `problem` est `null` et `direction` est le mouvement demandé. En juger alors deux autres : si aucune ne confirme le mouvement, continuer à chercher. Sinon, garder pour l'étape 3 **l'image même** au plus haut `sharpness` : une photo à peine nette fait refuser la bonne personne 2 fois sur 100, une photo bien nette presque jamais. Une personne qui tourne la tête ne voit plus l'écran : lui parler ou faire vibrer le téléphone.
 
+- Arrêter si un côté n'est pas venu en 20 secondes, ou avant la fin du défi, puis proposer de recommencer. Chercher sans limite aide surtout une photo qu'on incline (D-076).
 - Image de 2 Mo au plus. 960 pixels de côté suffisent.
 - Limites à part : 240 images par minute et par appareil, 600 par adresse (`GUIDE_PAR_MINUTE`, `GUIDE_PAR_MINUTE_ADRESSE`). Un refus 429 ou 503 n'arrête pas le défi.
 - Rien n'est gardé, et la personne n'est pas comparée.

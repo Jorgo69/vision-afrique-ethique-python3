@@ -6,11 +6,11 @@
  *
  * @ Modified by: Ibra Le Jorgo
  * @ Email: ibralejorgo@gmail.com
- * @ Modified time: Vendredi 01 Janvier 2027 19:58
+ * @ Modified time: Vendredi 01 Janvier 2027 21:34
  */
 import { alleger, appeler, compter, garder } from "./api.js";
 import { Arret, arreter, suivre } from "./camera.js";
-import { activerVoix, preparer, voixPossible } from "./son.js";
+import { activerVoix, dire, preparer, voixPossible } from "./son.js";
 
 const $ = id => document.getElementById(id);
 const ECRANS = ["accueil", "carte", "avant", "camera", "resultat"];
@@ -99,6 +99,8 @@ async function jouer() {
     if (e instanceof Arret) return;
     arreter();
     conclure("doute", "Ça n'a pas marché", e.message, "Recommencer", () => expliquer(route));
+    // Avec la caméra arrière, la personne ne voit pas que l'essai est arrêté
+    dire(e.message);
   }
 }
 

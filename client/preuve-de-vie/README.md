@@ -45,3 +45,5 @@ Aucune bibliothèque. Un écran par étape. La caméra est jugée en direct, et 
 01/01/2027 : carte gardée sur le PC pendant un essai avec le téléphone d'un autre (T-24).
 
 01/01/2027 : caméra avant ou arrière au choix (T-25, D-072).
+
+01/01/2027 : arrêt automatique, mouvements limités à 20 secondes et confirmés par deux images (T-28, D-076).

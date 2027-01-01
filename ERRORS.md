@@ -192,3 +192,19 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Cause probable** : la finesse était divisée par le contraste de tout le visage. Une moitié claire et une moitié dans l'ombre font grimper ce contraste. Reproduit sur des photos publiques avec une lumière de côté simulée : 30 à 35 % de photos nettes refusées.
 - **Correction** : finesse comparée au contraste du voisinage, zone par zone (D-074).
 - **Leçon** : j'ai d'abord accusé le téléphone. Regarder la mesure dans le temps, pas seulement son total.
+
+## E-025 : la bonne personne encore refusée quand elle tourne la tête
+- **Date** : 01/01/2027 (essai de Jorgo, seul devant la caméra)
+- **Statut** : Réduit le 01/01/2027, pas supprimé
+- **Constat** : ses quatre photos étaient nettes, mais la ressemblance la plus faible était de 0,33 pour 0,40 demandé. Ses autres essais donnaient 0,46, 0,56 et 0,64.
+- **Cause** : une tête tournée ressemble moins à la même tête de face. Il suffit d'une photo trop faible sur quatre pour tout refuser.
+- **Correction** : 0,35 entre une photo tournée et une photo de face (D-075).
+- **Reste** : un essai à 0,33 serait encore refusé. Descendre plus bas laisserait passer trop de complices.
+
+## E-026 : une image a passé trois mouvements sur quatre, et la page continuait sans fin
+- **Date** : 01/01/2027 (essai de Jorgo avec une image)
+- **Statut** : Page corrigée le 01/01/2027. **Protection contre une image à confirmer en vrai**
+- **Constat** : l'image n'a pas été acceptée, mais elle a passé la face, un côté après 106 images jugées, puis un autre mouvement. La page cherchait encore après 178 secondes, pour un défi de 90.
+- **Cause** : la page cherchait sans limite et prenait la première image qui semblait tournée. En inclinant l'image assez longtemps, on finit par en trouver une.
+- **Correction** : 20 secondes par côté, mouvement confirmé par une deuxième image, arrêt avant la fin du défi (D-076).
+- **Leçon** : un guide qui aide la personne aide aussi le tricheur. Il faut limiter les essais, pas seulement les juger.

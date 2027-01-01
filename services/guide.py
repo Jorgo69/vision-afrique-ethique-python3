@@ -11,7 +11,7 @@ refusée ensuite pour sa position ou sa netteté. Ne calcule jamais l'empreinte 
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 20:50
+@ Modified time: Vendredi 01 Janvier 2027 21:34
 """
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -76,6 +76,7 @@ def guider(contenu: bytes) -> Conseil:
         raise
     ecart, vu, finesse = rotation(repere.position), sens(repere.position), nettete(repere.redresse)
     # Des mesures seulement, en mode DEBUG : elles disent pourquoi un téléphone échoue, rien sur la personne
-    logger.debug("Image jugée", extra={"champs": {"nettete": round(finesse, 4), "part": round(repere.part, 2)}})
+    mesures = {"nettete": round(finesse, 4), "part": round(repere.part, 2), "tourne": round((ecart or 0.0) / TOURNE_MIN, 2)}
+    logger.debug("Image jugée", extra={"champs": mesures})
     probleme: Probleme | None = "loin" if repere.part < PART_MIN else "flou" if finesse < NETTETE_MIN else None
     return Conseil(probleme, vu.value if vu else None, round((ecart or 0.0) / TOURNE_MIN, 2), round(finesse / NETTETE_MIN, 2))

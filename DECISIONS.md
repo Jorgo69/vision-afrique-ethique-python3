@@ -656,3 +656,34 @@
 - **Plus stricte sur le vrai flou** : un flou de 2 pixels est refusé 91 fois sur 100 au lieu de 69.
 - **S'applique aussi** au portrait d'une pièce d'identité.
 - **Limites** : lumière de côté simulée. Mesures dans `bancs/visage/README.md`.
+
+## D-075 : Un peu moins de ressemblance demandée à une tête tournée
+- **Date** : 01/01/2027
+- **Statut** : Acceptée. Complète D-046 et D-073.
+- **Quoi** : 0,35 entre une photo tournée et une photo de face, ou le token. Deux photos de face, ou du même côté : toujours 0,40.
+- **Mesuré** sur des photos publiques, 40 000 défis tirés au hasard parmi 130 personnes :
+
+| Limite pour une tête tournée | Bonne personne refusée (vérification) | Complice accepté (enregistrement) | Complice accepté (vérification) |
+|---|---|---|---|
+| 0,40 (avant) | 6,0 % | 0,003 % | 0,003 % |
+| **0,35** | **2,7 %** | **0,030 %** | **0,013 %** |
+| 0,30 | 2,7 % | 0,178 % | 0,093 % |
+
+- **Complice** : quelqu'un qui montre la photo d'une autre personne de face, puis tourne sa propre tête. À 0,35, environ 1 sur 3 300 à l'enregistrement, proche du risque déjà accepté en D-046. Plus bas, le risque monte sans gain.
+- **Inconnu seul devant la caméra** : 0 accepté sur 40 000.
+- **Pièce d'identité** : inchangée, un doute va à un humain.
+- **Essayé et écarté** : corriger la lumière, ajouter l'image en miroir, comparer à la moyenne des photos de face. Pas de gain net.
+- **Limites** : avec une forte lumière de côté, simulée, deux inconnus se ressemblent plus : environ 1 comparaison sur 100 dépasse 0,40, contre 1 sur 2 000. Peu de visages africains.
+
+## D-076 : Un mouvement a un temps limité et doit être confirmé
+- **Date** : 01/01/2027
+- **Statut** : Acceptée (demande de Jorgo : la page ne doit pas tourner sans fin)
+- **Quoi** : 20 secondes par côté, deux images d'accord, et arrêt 5 secondes avant la fin du défi. La page éteint la caméra, le dit à voix haute et propose de recommencer.
+- **Dans la page, pas dans l'API** : l'API ne reçoit que quatre photos. Une autre application doit faire pareil, c'est écrit dans `/face/guide`.
+- **Essayé et écarté** : reconnaître une image plate à la position du nez, ou à la largeur du visage. Les vraies têtes et les images se mélangent trop.
+- **Limites** : ralentit un tricheur, ne l'arrête pas. Il peut recommencer, ou montrer une vidéo. Les barres de D-051 restent à mesurer.
+
+## D-077 : Le résultat d'une vérification est noté en développement
+- **Date** : 01/01/2027
+- **Statut** : Acceptée (demande de Jorgo)
+- **Quoi** : en mode DEBUG, le journal écrit `Personne comparée` avec oui ou non et la ressemblance la plus faible, et l'avancement du mouvement pour chaque image jugée. Jamais en production, ni dans une réponse.
