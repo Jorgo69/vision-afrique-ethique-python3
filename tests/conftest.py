@@ -11,6 +11,10 @@ rapides (`-m "not modele"`) ne chargent jamais le modèle.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 11:15
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:18
 """
 from __future__ import annotations
 
@@ -69,6 +73,7 @@ def interdire_modele_aux_tests_rapides(
 
     monkeypatch.setattr("services.face_extractor._get_model", refuser)
     monkeypatch.setattr("cahier.lecture.photo.obtenir_moteur", refuser)
+    monkeypatch.setattr("identite.lecture.obtenir_moteur", refuser)
 
 
 @pytest.fixture(autouse=True)

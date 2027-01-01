@@ -17,6 +17,8 @@ Projet en reconstruction, **pas prêt pour la production**. Trois modules sont p
 2. **Visage** : l'API décrite ci-dessous. Elle reconnaît une personne sur deux photos différentes.
 3. **Preuve de vie** : quatre photos, la tête tournée dans un ordre tiré au hasard. Fonctionne ; reste à mesurer avec de vraies personnes et de vraies attaques. À essayer avec sa caméra : [page de capture](./client/preuve-de-vie/README.md).
 
+Exemple qui réunit les trois : [contrôle d'identité](./docs/api/API.md#contrôle-didentité), une pièce comparée à la personne présente. Essayé sur des pièces fictives seulement.
+
 > ⚠️ **Limites** : `/face/tokenize` et `/face/match` acceptent la photo d'une photo. `/face/enregistrer` et `/face/verifier` l'arrêtent, mais pas une vidéo, plusieurs photos sous différents angles, un masque ou une fausse caméra. **Ne pas s'en servir seul pour un paiement, une authentification ou un contrôle d'accès.** Sur des photos publiques, la bonne personne est refusée 1,7 fois sur 100 et un inconnu accepté 1 fois sur 4 300 environ. **Pas encore mesuré sur des visages africains**, où les erreurs peuvent être plus fréquentes.
 
 Suivi : [tâches](./TASKS.md), [décisions](./DECISIONS.md), [erreurs connues](./ERRORS.md).
@@ -207,6 +209,7 @@ vision-afrique-ethique/
 ├── api/endpoints/     # Routes HTTP
 ├── core/              # Configuration, schémas, erreurs
 ├── services/          # Analyse d'image
+├── identite/          # Lecture d'une pièce d'identité
 ├── modeles/           # Modèles de visage, téléchargés, hors du dépôt
 ├── tests/             # Tests automatiques, dont http/ (hurl)
 ├── docs/              # Documentation, dont metier/

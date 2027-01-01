@@ -5,6 +5,10 @@ Refuse les photos dont l'empreinte serait trompeuse ou inutilisable.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 08:58
 @ Description: Visage unique, assez grand, assez net. Limites mesurées sur LFW (D-047)
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:13
 """
 from collections.abc import Sequence
 
@@ -19,6 +23,8 @@ from services.controle_image import ImageRefusee
 LARGEUR_MIN = 40
 # Refuse 0,5 % des photos nettes, et 98 % ou plus des flous forts, même sombres
 NETTETE_MIN = 0.005
+# Taille maximale de la copie du portrait, par rapport au portrait. À confirmer sur de vraies pièces
+COPIE_MAX = 0.7
 
 
 def controler_visages(largeurs: Sequence[float]) -> None:
@@ -35,6 +41,24 @@ def controler_visages(largeurs: Sequence[float]) -> None:
         raise ImageRefusee(ErrorCode.MULTIPLE_FACES)
     if largeurs[0] < LARGEUR_MIN:
         raise ImageRefusee(ErrorCode.FACE_TOO_SMALL)
+
+
+def portrait_principal(largeurs: Sequence[float]) -> int:
+    """
+    Choisit le portrait d'une pièce, qui en porte souvent une copie pâle plus petite.
+
+    @param largeurs - largeur en pixels de chaque visage trouvé
+    @returns le rang du plus grand visage
+    @throws ImageRefusee s'il n'y en a aucun, s'il est trop petit, ou si un autre est presque aussi grand
+    """
+    if not largeurs:
+        raise ImageRefusee(ErrorCode.NO_FACE_DETECTED)
+    rang = max(range(len(largeurs)), key=largeurs.__getitem__)
+    # Deux grands visages : deux pièces, ou une personne qui tient la sienne. Ne pas choisir
+    if any(i != rang and largeur > COPIE_MAX * largeurs[rang] for i, largeur in enumerate(largeurs)):
+        raise ImageRefusee(ErrorCode.MULTIPLE_FACES)
+    controler_visages([largeurs[rang]])
+    return rang
 
 
 def nettete(visage: MatLike) -> float:

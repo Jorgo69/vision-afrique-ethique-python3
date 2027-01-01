@@ -9,6 +9,10 @@ Texte de présentation affiché en tête de la documentation de l'API.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 10:02
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:16
 """
 DESCRIPTION = """
 ## API de Reconnaissance Faciale Privacy-First
@@ -58,3 +62,35 @@ DESCRIPTION = """
 
 - **GitHub Issues** : [Signaler un bug](https://github.com/Jorgo69/vision-afrique-ethique-python3/issues)
 """
+
+# Ordre des groupes dans la documentation
+ETIQUETTES = [
+    {
+        "name": "Santé",
+        "description": "Endpoints de vérification du statut de l'API"
+    },
+    {
+        "name": "Appareils",
+        "description": "Numéro qui distingue deux appareils derrière la même adresse"
+    },
+    {
+        "name": "Visage",
+        "description": "Création d'un token à partir d'une photo, et vérification"
+    },
+    {
+        "name": "Preuve de vie",
+        "description": "Les mêmes services, avec quatre photos qui suivent des mouvements tirés au hasard"
+    },
+    {
+        "name": "Identité",
+        "description": "Compare une pièce d'identité à la personne présente"
+    },
+    {
+        "name": "Cahier",
+        "description": "Cahier de ventes et de dettes, protégé par une clé"
+    },
+    {
+        "name": "Parcours",
+        "description": "Écrans ouverts, gardés 90 jours et seulement avec l'accord de l'utilisateur"
+    }
+]

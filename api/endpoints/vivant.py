@@ -9,6 +9,10 @@ Routes avec preuve de vie : la personne tourne la tête dans un ordre tiré au h
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 11:15
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:15
 """
 from collections.abc import Sequence
 from typing import Annotated
@@ -39,7 +43,7 @@ type Photos = Annotated[
 type Challenge = Annotated[str, Form(description="Défi reçu de `/face/defis`")]
 
 
-async def _photos_du_defi(challenge: str, photos: Sequence[UploadFile]) -> list[NDArray[np.float32]]:
+async def photos_du_defi(challenge: str, photos: Sequence[UploadFile]) -> list[NDArray[np.float32]]:
     """
     Contrôle les fichiers, utilise le défi, puis analyse les photos.
 
@@ -107,7 +111,7 @@ async def enregistrer(challenge: Challenge, photos: Photos) -> TokenizeResponse:
     - `DIFFERENT_PEOPLE` : les quatre photos ne montrent pas la même personne
     - `INVALID_CHALLENGE`, `CHALLENGE_EXPIRED`, `CHALLENGE_ALREADY_USED` : demander un autre défi
     """
-    empreintes = await _photos_du_defi(challenge, photos)
+    empreintes = await photos_du_defi(challenge, photos)
     return TokenizeResponse(token=chiffrer_empreinte(empreintes[0]))
 
 
@@ -140,7 +144,7 @@ async def verifier(
     except TokenRefuse as e:
         raise HTTPException(status_code=400, detail=get_error_response(ErrorCode.INVALID_TOKEN)) from e
 
-    empreintes = await _photos_du_defi(challenge, photos)
+    empreintes = await photos_du_defi(challenge, photos)
     # Oui ou non seulement, comme /face/match
     if correspond(empreintes, reference):
         return MatchResponse(match_found=True, detail="La personne présente ressemble assez à celle du token.")
