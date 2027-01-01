@@ -5,6 +5,10 @@ Rejoue les essais gardés avec le code de l'API, et donne les taux d'erreur.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:05
 @ Description: python -m bancs.vivant.rejouer [--effacer p01]
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 21:34
 """
 import argparse
 import logging
@@ -39,7 +43,7 @@ def juger(essai: Essai, reference: Reference | None) -> tuple[str, Reference | N
         empreintes = verifier_photos(essai.photos, essai.ordres)
     except ImageRefusee as e:
         return e.code.value, None
-    if reference is not None and not correspond(empreintes, reference):
+    if reference is not None and not correspond(empreintes, reference, essai.ordres):
         return "AUTRE_PERSONNE", None
     return ACCEPTE, empreintes[0]
 

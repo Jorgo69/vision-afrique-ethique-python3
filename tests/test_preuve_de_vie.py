@@ -8,7 +8,7 @@ Enregistrer et vérifier avec preuve de vie (T-14 phase 2).
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 20:50
+@ Modified time: Vendredi 01 Janvier 2027 21:31
 """
 from collections.abc import Callable
 from typing import Any
@@ -301,10 +301,70 @@ def test_photos_comparees(monkeypatch: pytest.MonkeyPatch, ordres: tuple[Sens, .
     angles = {F: 0.0, G: 40.0, D: -40.0}
     analyses = iter([Analyse(np.array([i], np.float32), tete(angles[o])) for i, o in enumerate(ordres)])
     monkeypatch.setattr(preuve_de_vie, "analyser_visage", lambda _: next(analyses))
-    monkeypatch.setattr(preuve_de_vie, "meme_personne", lambda a, b: (int(a[0]), int(b[0])) not in faibles)
+    monkeypatch.setattr(preuve_de_vie, "meme_personne", lambda a, b, marge: (int(a[0]), int(b[0])) not in faibles)
     if accepte:
         assert len(preuve_de_vie.verifier_photos([b""] * 4, ordres)) == 4
     else:
         with pytest.raises(ImageRefusee) as refus:
             preuve_de_vie.verifier_photos([b""] * 4, ordres)
         assert (refus.value.code, refus.value.photo) == (ErrorCode.DIFFERENT_PEOPLE, None)
+
+@pytest.mark.parametrize(
+    ("ordres", "paire", "ressemblance", "accepte"),
+    [
+        # Tête tournée contre tête de face : la bonne personne se ressemble moins (E-025)
+        ((F, G, F, D), (0, 1), 0.36, True),
+        ((F, G, F, D), (2, 3), 0.36, True),
+        ((F, G, F, D), (0, 1), 0.34, False),
+        # Deux photos de face, ou du même côté : limite habituelle
+        ((F, G, F, D), (0, 2), 0.39, False),
+        ((F, G, D, G), (1, 3), 0.39, False),
+    ],
+)
+def test_limite_selon_le_sens(
+    monkeypatch: pytest.MonkeyPatch, ordres: tuple[Sens, ...], paire: tuple[int, int], ressemblance: float, accepte: bool
+) -> None:
+    """Une photo tournée a droit à un peu moins de ressemblance, les autres non."""
+    from services import preuve_de_vie
+
+    # Quatre empreintes dont une seule paire se ressemble peu
+    produits = np.full((4, 4), 0.6) + 0.4 * np.eye(4)
+    produits[paire] = produits[paire[::-1]] = ressemblance
+    empreintes = np.linalg.cholesky(produits).astype(np.float32)
+    angles = {F: 0.0, G: 40.0, D: -40.0}
+    analyses = iter([Analyse(e, tete(angles[o])) for e, o in zip(empreintes, ordres, strict=True)])
+    monkeypatch.setattr(preuve_de_vie, "analyser_visage", lambda _: next(analyses))
+    if accepte:
+        assert len(preuve_de_vie.verifier_photos([b""] * 4, ordres)) == 4
+    else:
+        with pytest.raises(ImageRefusee):
+            preuve_de_vie.verifier_photos([b""] * 4, ordres)
+
+
+@pytest.mark.parametrize(("face", "tournee", "attendu"), [(0.41, 0.36, True), (0.41, 0.34, False), (0.39, 0.9, False)])
+def test_comparaison_au_token_selon_le_sens(face: float, tournee: float, attendu: bool) -> None:
+    """De face, la limite habituelle. Sans les ordres, comme pour une pièce d'identité, elle vaut pour tout."""
+    from services.preuve_de_vie import correspond
+
+    def a(ressemblance: float) -> np.ndarray:
+        """@returns une empreinte qui ressemble au token comme demandé"""
+        return ressemblance * direction(0) + np.sqrt(1 - ressemblance**2, dtype=np.float32) * direction(1)
+
+    empreintes = [a(face), a(tournee), a(face), a(tournee)]
+    assert correspond(empreintes, direction(0), (F, G, F, D)) is attendu
+    assert correspond(empreintes, direction(0)) is False
+
+
+async def test_resultat_note_en_developpement(
+    client: AsyncClient, modele: ModeleDeTetes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Le PC note oui ou non pour relire un essai, en DEBUG seulement : jamais en production."""
+    notes: list[tuple[str, dict[str, Any]]] = []
+    token = await reussir(client)
+    monkeypatch.setattr("services.preuve_de_vie.logger.debug", lambda m, extra: notes.append((m, extra["champs"])))
+    for personne in (1, 2):
+        challenge, ordres = await demander(client)
+        await envoyer(client, "verifier", challenge, [photo(ANGLES[o], personne) for o in ordres], token_reference=token)
+    assert [c for m, c in notes if m == "Personne comparée"] == [
+        {"reconnue": True, "plus_faible": 1.0}, {"reconnue": False, "plus_faible": 0.0}
+    ]

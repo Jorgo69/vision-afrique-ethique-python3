@@ -52,6 +52,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-25 | `feat/camera-arriere` | Caméra arrière au choix, guidée à la voix (D-072) | Un téléphone à la caméra avant médiocre suffit | Page prête, à essayer sur un vrai téléphone |
 | T-26 | `fix/meme-personne` | Moins de refus à tort pendant les mouvements (E-023, D-073) | Refus à tort en baisse, aucun complice accepté | Fait, à confirmer en vrai |
 | T-27 | `fix/nettete-lumiere` | Ne plus confondre lumière de côté et flou (E-024, D-074) | Photos nettes de côté acceptées, flou fort refusé | Fait, à confirmer en vrai |
+| T-28 | `fix/essai-borne` | Essai limité dans le temps, résultat noté sur le PC, moins de refus à tort (E-025, E-026, D-075, D-076) | La page s'arrête seule, la bonne personne passe plus souvent, une image avance moins | Fait, à confirmer en vrai |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -125,3 +126,6 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **01/01/2027** : essai de Jorgo avec la page T-25 : 3 images floues sur 56, contre 66 sur 107 juste avant, mais enregistrement refusé (`DIFFERENT_PEOPLE`).
 - **01/01/2027** : T-26 terminée. Gauche et droite ne sont plus comparées entre elles, et la page garde la plus nette de trois images. **À confirmer sur un vrai téléphone.**
 - **01/01/2027** : essai de Jorgo avec sa caméra arrière : enregistrement accepté, ressemblance la plus faible 0,64 pour 0,40 demandé. 86 images sur 120 dites floues à tort : E-024, corrigé par T-27.
+- **01/01/2027** : 5 essais de Jorgo sur son téléphone. Enregistré puis reconnu : bien. Une autre personne refusée : bien. Lui-même refusé ensuite (`DIFFERENT_PEOPLE`, 0,33) : mauvais, E-025. Une image n'a pas été acceptée, mais a passé 3 mouvements sur 4 : mauvais, E-026.
+- **01/01/2027** : T-28, code terminé. Défauts reproduits avant, tests verts après, parcours complet dans Chromium. **À confirmer en vrai** : lui-même, une autre personne, une image.
+- **01/01/2027** : T-28, suite complète : 1077 tests et 113 requêtes hurl verts.

@@ -3,11 +3,15 @@
  * @ Email: ibralejorgo@gmail.com
  * @ Create Time: Vendredi 01 Janvier 2027 18:22
  * @ Description: Appels à l'API et à l'outil d'essai, erreurs en mots simples
+ *
+ * @ Modified by: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Modified time: Vendredi 01 Janvier 2027 21:34
  */
 let appareil = null;
 
 /** Ce que la personne peut faire, pour chaque refus de l'API. Le reste garde le message reçu. */
-const QUOI_FAIRE = {
+export const QUOI_FAIRE = {
   DIFFERENT_PEOPLE: "Les photos ne semblent pas montrer la même personne. Restez seul devant la caméra.",
   CHALLENGE_EXPIRED: "L'essai a duré trop longtemps. Recommencez, sans vous presser.",
   TOO_MANY_REQUESTS: "Trop d'essais à la suite. Attendez une minute.",
