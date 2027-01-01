@@ -9,6 +9,10 @@ Compare les moteurs OCR sur un dossier de pages.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 10:41
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 15:11
 """
 import argparse
 import json
@@ -18,6 +22,7 @@ from pathlib import Path
 
 from bancs.ocr.lire import MOTEURS
 from bancs.ocr.mesures import Mesure, mesurer
+from bancs.ocr.vlm import MODELES_VLM
 from cahier.lecture.chiffres import corriger_chiffres
 
 RACINE = Path(__file__).parents[2]
@@ -123,7 +128,7 @@ def comparer(dossier: Path, moteurs: list[str], detail: bool, relire: bool) -> i
 if __name__ == "__main__":
     analyseur = argparse.ArgumentParser(description="Compare les OCR sur des pages de cahier")
     analyseur.add_argument("dossier", nargs="?", type=Path, default=RACINE / "donnees-privees" / "cahiers")
-    analyseur.add_argument("--moteur", action="append", choices=list(MOTEURS), help="un seul moteur, répétable")
+    analyseur.add_argument("--moteur", action="append", choices=[*MOTEURS, *MODELES_VLM], help="un seul moteur, répétable")
     analyseur.add_argument("--detail", action="store_true", help="résultats page par page")
     analyseur.add_argument("--sans-relire", action="store_true", help="renote les dernières lectures")
     options = analyseur.parse_args()
