@@ -150,12 +150,9 @@ def test_rejouer_enregistre_la_vraie_personne(monkeypatch: pytest.MonkeyPatch) -
     assert rejouer.rejouer(inconnu) == [Resultat("papier", ACCEPTE)] * 2
 
 
-def test_guide_et_page_servis() -> None:
-    """La page et ses fichiers sont servis, et un fichier inutilisable envoyé au guide est refusé."""
+def test_page_servie() -> None:
+    """La page et ses fichiers sont servis, et rien d'autre du projet."""
     page = TestClient(capturer.serveur)
     for adresse in ("/", "/style.css", "/principal.js", "/camera.js", "/son.js", "/api.js"):
         assert page.get(adresse).status_code == 200
     assert page.get("/../capturer.py").status_code == 404
-    assert page.post("/guide", files={"photo": ("a.jpg", b"faux", "image/jpeg")}).status_code == 400
-    lourde = page.post("/guide", files={"photo": ("a.jpg", bytes(capturer.IMAGE_MAX + 1), "image/jpeg")})
-    assert (lourde.status_code, lourde.json()["detail"]) == (400, "Image trop lourde")

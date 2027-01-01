@@ -10,7 +10,8 @@ import { dire, reussi } from "./son.js";
 const $ = id => document.getElementById(id);
 const video = $("video");
 const pause = ms => new Promise(suite => setTimeout(suite, ms));
-const PAUSE_ENTRE = 150;
+// Au plus 200 images par minute : l'API en accepte 240
+const RYTHME = 300;
 // Assez pour reconnaître un visage, assez léger pour être envoyé plusieurs fois par seconde
 const COTE = 960;
 const COTES = { gauche: "gauche", droite: "droite" };
@@ -65,12 +66,12 @@ function remplir(sens, part) {
 
 /** Dit ce qu'il faut changer, ou rien si la personne est en bonne voie. */
 function conseil(avis, sens, avance) {
-  if (!avis) return "Connexion au PC perdue. Vérifiez le Wi-Fi.";
-  if (avis.probleme === "absent") return avance > 0.6 ? "Un peu trop : revenez doucement" : "Placez votre visage dans l'ovale";
-  if (avis.probleme === "plusieurs") return "Restez seul devant la caméra";
-  if (avis.probleme === "loin") return "Approchez le téléphone";
-  if (sens === "face") return Math.abs(avis.tourne) > 0.43 ? "Regardez bien en face" : avis.probleme ? "Image floue : plus de lumière, et ne bougez plus" : "";
-  const part = avis.tourne * (sens === "gauche" ? 1 : -1);
+  if (!avis) return "Connexion lente, patientez";
+  if (avis.problem === "absent") return avance > 0.6 ? "Un peu trop : revenez doucement" : "Placez votre visage dans l'ovale";
+  if (avis.problem === "plusieurs") return "Restez seul devant la caméra";
+  if (avis.problem === "loin") return "Approchez le téléphone";
+  if (sens === "face") return Math.abs(avis.turn) > 0.43 ? "Regardez bien en face" : avis.problem ? "Image floue : plus de lumière, et ne bougez plus" : "";
+  const part = avis.turn * (sens === "gauche" ? 1 : -1);
   if (part < -0.43) return `De l'autre côté : vers la ${COTES[sens]}`;
   if (part >= 1) return "Image floue : restez comme ça, sans bouger";
   return part > 0.5 ? "Encore un peu" : "";
@@ -80,12 +81,13 @@ function conseil(avis, sens, avance) {
 async function attendre(sens, essai) {
   let avance = 0, precedent = "", ditA = performance.now();
   for (;;) {
+    const debut = performance.now();
     const image = await photographier();
     const avis = image && await conseiller(image);
     if (essai !== numero) throw new Arret();
-    if (avis && !avis.probleme && avis.sens === sens) return image;
+    if (avis && !avis.problem && avis.direction === sens) return image;
     // Visage perdu : garder le dernier avancement, qui dit s'il a trop tourné
-    if (avis && avis.probleme !== "absent") avance = avis.tourne * (sens === "gauche" ? 1 : -1);
+    if (avis && avis.problem !== "absent") avance = avis.turn * (sens === "gauche" ? 1 : -1);
     remplir(sens, avance);
     const texte = conseil(avis, sens, sens === "face" ? 0 : avance);
     // Attendre deux avis semblables : sinon le texte clignote
@@ -93,7 +95,7 @@ async function attendre(sens, essai) {
     precedent = texte;
     // Redire à voix haute de temps en temps : la personne ne voit peut-être pas l'écran
     if (texte && performance.now() - ditA > 5000) { ditA = performance.now(); dire(texte); }
-    await pause(PAUSE_ENTRE);
+    await pause(Math.max(0, RYTHME - (performance.now() - debut)));
   }
 }
 

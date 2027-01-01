@@ -8,6 +8,10 @@ Schémas Pydantic pour la validation et documentation des données.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 09:58
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 18:54
 """
 
 from typing import Literal
@@ -67,6 +71,25 @@ class ChallengeResponse(BaseModel):
     expires_in: int = Field(
         ...,
         description="Secondes pour envoyer les photos"
+    )
+
+
+class GuideResponse(BaseModel):
+    """
+    Réponse de l'endpoint /face/guide
+    """
+    problem: Literal["absent", "plusieurs", "loin", "flou"] | None = Field(
+        ...,
+        description="Ce qui empêche de se servir de l'image, ou null si elle est bonne"
+    )
+    direction: Literal["face", "gauche", "droite"] | None = Field(
+        ...,
+        description="Sens de la tête, ou null entre deux. Gauche et droite de la personne"
+    )
+    turn: float = Field(
+        ...,
+        description="Part du mouvement faite : 1 vers la gauche ou -1 vers la droite quand la tête est assez tournée",
+        examples=[0.6]
     )
 
 

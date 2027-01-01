@@ -11,7 +11,7 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 16:56
+@ Modified time: Vendredi 01 Janvier 2027 18:54
 """
 import re
 from collections.abc import AsyncIterator
@@ -40,6 +40,7 @@ from services.appareil import ControleAppareil, cle_appelant, cle_creation
 from services.choix_lecture import verifier_lecture
 from services.debit import Debit, LimiteDebit, cle_adresse
 from services.face_extractor import preload_model
+from services.guide import est_un_guide
 from services.suivi import Suivi
 from services.taille_requete import LimiteTaille
 
@@ -177,8 +178,10 @@ app.add_middleware(
 par_appelant = Debit(RateLimitItemPerMinute(settings.DEBIT_PAR_MINUTE))
 # Les fichiers de la page ne comptent que pour l'adresse : un Wi-Fi partagé la bloquerait en quelques ouvertures
 app.add_middleware(
-    LimiteDebit, debit=par_appelant, cle=lambda scope: None if est_la_page(scope) else cle_appelant(scope)
+    LimiteDebit, debit=par_appelant, cle=lambda scope: None if est_la_page(scope) or est_un_guide(scope) else cle_appelant(scope)
 )
+guide = Debit(RateLimitItemPerMinute(settings.GUIDE_PAR_MINUTE))
+app.add_middleware(LimiteDebit, debit=guide, cle=lambda scope: cle_appelant(scope) if est_un_guide(scope) else None)
 
 # Avant le débit de l'appelant : un numéro doit être vérifié pour compter à sa place
 app.add_middleware(ControleAppareil)
@@ -188,9 +191,11 @@ creations = Debit(RateLimitItemPerHour(settings.APPAREILS_PAR_HEURE))
 app.add_middleware(LimiteDebit, debit=creations, cle=cle_creation)
 
 par_adresse = Debit(RateLimitItemPerMinute(settings.DEBIT_PAR_MINUTE_ADRESSE))
-app.add_middleware(LimiteDebit, debit=par_adresse, cle=cle_adresse)
+app.add_middleware(LimiteDebit, debit=par_adresse, cle=lambda scope: None if est_un_guide(scope) else cle_adresse(scope))
+guide_adresse = Debit(RateLimitItemPerMinute(settings.GUIDE_PAR_MINUTE_ADRESSE))
+app.add_middleware(LimiteDebit, debit=guide_adresse, cle=lambda scope: cle_adresse(scope) if est_un_guide(scope) else None)
 
-DEBITS = (par_appelant, creations, par_adresse, cahiers.CREATIONS, cahiers.RECUPERATIONS)
+DEBITS = (par_appelant, guide, creations, par_adresse, guide_adresse, cahiers.CREATIONS, cahiers.RECUPERATIONS)
 
 # Toujours en dernier : il entoure tout, donc même un refus porte un numéro de demande
 app.add_middleware(Suivi)

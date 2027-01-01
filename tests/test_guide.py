@@ -6,12 +6,15 @@ Conseils donnés en direct devant la caméra (T-22).
 @ Create Time: Vendredi 01 Janvier 2027 18:24
 @ Description: Une image jugée bonne est acceptée par l'analyse, une mauvaise est expliquée
 """
+import logging
 from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
+from httpx import AsyncClient, Response
 
+from core.config import settings
 from core.errors import ErrorCode
 from services.controle_image import ImageRefusee
 from services.face_extractor import analyser_visage
@@ -72,3 +75,51 @@ def test_fichier_illisible() -> None:
     """Un faux fichier n'est pas un visage absent : l'erreur reste une erreur."""
     with pytest.raises(ImageRefusee):
         guider(b"pas une image")
+
+
+async def envoyer(client: AsyncClient, contenu: bytes, **entetes: str) -> Response:
+    """@returns la réponse de l'API pour une image"""
+    return await client.post("/face/guide", files={"photo": ("a.jpg", contenu, "image/jpeg")}, headers=entetes)
+
+
+async def test_route(client: AsyncClient, visage: np.ndarray) -> None:
+    """La route donne le même avis, et rien d'autre sur la personne."""
+    reponse = await envoyer(client, _jpeg(visage))
+    assert reponse.status_code == 200
+    assert reponse.json().keys() == {"problem", "direction", "turn"}
+    assert (reponse.json()["problem"], reponse.json()["direction"]) == (None, "face")
+
+
+@pytest.mark.parametrize(("contenu", "code"), [(b"faux", "IMAGE_CORRUPTED"), (bytes(2 * 1024 * 1024 + 1), "IMAGE_TOO_LARGE")])
+async def test_route_refuse(client: AsyncClient, contenu: bytes, code: str) -> None:
+    """Un faux fichier ou une image trop lourde sont refusés avec le format d'erreur habituel."""
+    reponse = await envoyer(client, contenu)
+    assert (reponse.status_code, reponse.json()["detail"]["error"]["code"]) == (400, code)
+
+
+async def test_limites_a_part(client: AsyncClient) -> None:
+    """Le guidage n'use pas les demandes du défi, et il a sa propre fin."""
+    statuts = [(await envoyer(client, b"faux")).status_code for _ in range(settings.GUIDE_PAR_MINUTE + 1)]
+    assert statuts == [400] * settings.GUIDE_PAR_MINUTE + [429]
+    # Une limite atteinte d'un côté ne bloque pas l'autre
+    assert (await client.post("/face/defis")).status_code == 201
+
+
+async def test_limite_par_adresse(client: AsyncClient) -> None:
+    """Changer d'appareil ne donne pas un guidage sans fin."""
+    appareils = [(await client.post("/appareils")).json()["device_id"] for _ in range(4)]
+    statuts = [(await envoyer(client, b"faux", **{"X-Device-ID": appareils[i % 4]})).status_code for i in range(settings.GUIDE_PAR_MINUTE_ADRESSE + 1)]
+    assert statuts == [400] * settings.GUIDE_PAR_MINUTE_ADRESSE + [429]
+
+
+async def test_journal_discret(client: AsyncClient, visage: np.ndarray, caplog: pytest.LogCaptureFixture) -> None:
+    """Une image bien jugée n'écrit pas de ligne visible, un refus oui."""
+    journal = logging.getLogger("services.suivi")
+    journal.addHandler(caplog.handler)
+    try:
+        await envoyer(client, _jpeg(visage))
+        assert not [r for r in caplog.records if r.name == journal.name and r.levelno >= logging.INFO]
+        await envoyer(client, b"faux")
+        assert [r for r in caplog.records if r.name == journal.name and r.levelno >= logging.INFO]
+    finally:
+        journal.removeHandler(caplog.handler)

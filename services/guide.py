@@ -8,19 +8,33 @@ refusée ensuite pour sa position ou sa netteté. Ne calcule jamais l'empreinte 
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Vendredi 01 Janvier 2027 18:20
 @ Description: Présence, distance, netteté et sens de la tête, sans identifier personne
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 18:54
 """
+from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any, Literal
 
 from core.errors import ErrorCode
+from core.logger import setup_logger
+from services.adresse import chemin
 from services.controle_image import ImageRefusee
 from services.face_extractor import reperer_visage
 from services.pose import TOURNE_MIN, rotation, sens
 from services.qualite_visage import NETTETE_MIN, nettete
 
+logger = setup_logger(__name__)
+
+ADRESSE = "/face/guide"
+
+type Probleme = Literal["absent", "plusieurs", "loin", "flou"]
+
 # En dessous, la personne tient le téléphone trop loin : le visage perd ses détails
 PART_MIN = 0.2
 
-_PROBLEMES = {
+_PROBLEMES: dict[ErrorCode, Probleme] = {
     ErrorCode.NO_FACE_DETECTED: "absent",
     ErrorCode.MULTIPLE_FACES: "plusieurs",
     ErrorCode.FACE_TOO_SMALL: "loin",
@@ -32,14 +46,16 @@ class Conseil:
     """Ce que la page doit dire à la personne."""
 
     # « absent », « plusieurs », « loin », « flou », ou None si l'image est bonne
-    probleme: str | None
+    probleme: Probleme | None
     # « face », « gauche », « droite », ou None entre deux
-    sens: str | None = None
+    sens: Literal["face", "gauche", "droite"] | None = None
     # Part du mouvement faite : 1 quand la tête est assez tournée. Positif vers la gauche de la personne
     tourne: float = 0.0
-    # Pour comprendre les refus pendant les essais
-    nettete: float = 0.0
-    part: float = 0.0
+
+
+def est_un_guide(scope: Mapping[str, Any]) -> bool:
+    """@returns True pour une image à juger, comptée à part des autres demandes"""
+    return chemin(scope) == ADRESSE
 
 
 def guider(contenu: bytes) -> Conseil:
@@ -57,11 +73,7 @@ def guider(contenu: bytes) -> Conseil:
             return Conseil(_PROBLEMES[e.code])
         raise
     ecart, vu, finesse = rotation(repere.position), sens(repere.position), nettete(repere.redresse)
-    probleme = "loin" if repere.part < PART_MIN else "flou" if finesse < NETTETE_MIN else None
-    return Conseil(
-        probleme,
-        vu.value if vu else None,
-        round((ecart or 0.0) / TOURNE_MIN, 2),
-        round(finesse, 4),
-        round(repere.part, 2),
-    )
+    # Des mesures seulement, en mode DEBUG : elles disent pourquoi un téléphone échoue, rien sur la personne
+    logger.debug("Image jugée", extra={"champs": {"nettete": round(finesse, 4), "part": round(repere.part, 2)}})
+    probleme: Probleme | None = "loin" if repere.part < PART_MIN else "flou" if finesse < NETTETE_MIN else None
+    return Conseil(probleme, vu.value if vu else None, round((ecart or 0.0) / TOURNE_MIN, 2))
