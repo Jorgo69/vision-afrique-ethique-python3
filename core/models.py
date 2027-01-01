@@ -11,7 +11,7 @@ Schémas Pydantic pour la validation et documentation des données.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 18:54
+@ Modified time: Vendredi 01 Janvier 2027 20:50
 """
 
 from typing import Literal
@@ -90,6 +90,11 @@ class GuideResponse(BaseModel):
         ...,
         description="Part du mouvement faite : 1 vers la gauche ou -1 vers la droite quand la tête est assez tournée",
         examples=[0.6]
+    )
+    sharpness: float = Field(
+        ...,
+        description="Netteté du visage : 1 à la limite acceptée, 0 sans visage. Une photo plus nette est mieux reconnue",
+        examples=[2.4]
     )
 
 

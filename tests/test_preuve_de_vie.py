@@ -5,6 +5,10 @@ Enregistrer et vérifier avec preuve de vie (T-14 phase 2).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 09:58
 @ Description: Règles et contrat HTTP, avec un modèle simulé, puis attaques avec le vrai modèle
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 20:50
 """
 from collections.abc import Callable
 from typing import Any
@@ -15,8 +19,10 @@ import pytest
 from httpx import AsyncClient, Response
 
 from bancs.visage.pose import photo_plate
+from core.errors import ErrorCode
 from services import defi
-from services.face_extractor import Visage
+from services.controle_image import ImageRefusee
+from services.face_extractor import Analyse, Visage
 from services.pose import Sens
 from tests.conftest import FauxModele
 from tests.test_pose import tete
@@ -267,3 +273,38 @@ async def test_une_photo_ne_reussit_jamais(client: AsyncClient, modele_charge: N
             with pytest.raises(ImageRefusee) as refus:
                 verifier_photos([fichiers[o] for o in ordres], ordres)
             assert refus.value.photo == 2, (nom, suite, refus.value.code)
+
+
+F, G, D = Sens.FACE, Sens.GAUCHE, Sens.DROITE
+
+
+@pytest.mark.parametrize(
+    ("ordres", "faibles", "accepte"),
+    [
+        # Gauche et droite montrent deux côtés du visage : se ressembler peu ne prouve rien (E-023)
+        ((F, G, F, D), {(1, 3)}, True),
+        ((F, D, G, F), {(1, 2)}, True),
+        ((F, G, D, G), {(1, 2), (2, 3)}, True),
+        # Chaque photo tournée doit ressembler à chaque photo de face
+        ((F, G, F, D), {(0, 1)}, False),
+        ((F, G, F, D), {(2, 3)}, False),
+        ((F, G, F, D), {(1, 2)}, False),
+        # Deux photos du même sens aussi
+        ((F, G, F, D), {(0, 2)}, False),
+        ((F, G, D, G), {(1, 3)}, False),
+    ],
+)
+def test_photos_comparees(monkeypatch: pytest.MonkeyPatch, ordres: tuple[Sens, ...], faibles: set[tuple[int, int]], accepte: bool) -> None:
+    """Dit quelles photos doivent se ressembler. L'empreinte simulée n'est que le numéro de la photo."""
+    from services import preuve_de_vie
+
+    angles = {F: 0.0, G: 40.0, D: -40.0}
+    analyses = iter([Analyse(np.array([i], np.float32), tete(angles[o])) for i, o in enumerate(ordres)])
+    monkeypatch.setattr(preuve_de_vie, "analyser_visage", lambda _: next(analyses))
+    monkeypatch.setattr(preuve_de_vie, "meme_personne", lambda a, b: (int(a[0]), int(b[0])) not in faibles)
+    if accepte:
+        assert len(preuve_de_vie.verifier_photos([b""] * 4, ordres)) == 4
+    else:
+        with pytest.raises(ImageRefusee) as refus:
+            preuve_de_vie.verifier_photos([b""] * 4, ordres)
+        assert (refus.value.code, refus.value.photo) == (ErrorCode.DIFFERENT_PEOPLE, None)

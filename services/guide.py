@@ -11,7 +11,7 @@ refusée ensuite pour sa position ou sa netteté. Ne calcule jamais l'empreinte 
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 18:54
+@ Modified time: Vendredi 01 Janvier 2027 20:50
 """
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -51,6 +51,8 @@ class Conseil:
     sens: Literal["face", "gauche", "droite"] | None = None
     # Part du mouvement faite : 1 quand la tête est assez tournée. Positif vers la gauche de la personne
     tourne: float = 0.0
+    # 1 à la limite acceptée, plus si l'image est plus nette. Pour garder la meilleure de plusieurs images
+    nettete: float = 0.0
 
 
 def est_un_guide(scope: Mapping[str, Any]) -> bool:
@@ -76,4 +78,4 @@ def guider(contenu: bytes) -> Conseil:
     # Des mesures seulement, en mode DEBUG : elles disent pourquoi un téléphone échoue, rien sur la personne
     logger.debug("Image jugée", extra={"champs": {"nettete": round(finesse, 4), "part": round(repere.part, 2)}})
     probleme: Probleme | None = "loin" if repere.part < PART_MIN else "flou" if finesse < NETTETE_MIN else None
-    return Conseil(probleme, vu.value if vu else None, round((ecart or 0.0) / TOURNE_MIN, 2))
+    return Conseil(probleme, vu.value if vu else None, round((ecart or 0.0) / TOURNE_MIN, 2), round(finesse / NETTETE_MIN, 2))

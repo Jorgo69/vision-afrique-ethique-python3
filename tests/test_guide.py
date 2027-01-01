@@ -5,6 +5,10 @@ Conseils donnés en direct devant la caméra (T-22).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Vendredi 01 Janvier 2027 18:24
 @ Description: Une image jugée bonne est acceptée par l'analyse, une mauvaise est expliquée
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 20:50
 """
 import logging
 from pathlib import Path
@@ -59,6 +63,13 @@ def test_image_floue() -> None:
     assert refus.value.code is ErrorCode.FACE_BLURRY
 
 
+def test_nettete_comparable(visage: np.ndarray) -> None:
+    """La plus nette a la plus haute note, et 1 est la limite acceptée."""
+    nette, douce = (guider(_jpeg(image)).nettete for image in (visage, cv2.GaussianBlur(visage, (0, 0), 1.5)))
+    assert nette > douce
+    assert guider((PHOTOS / "visage_flou.jpg").read_bytes()).nettete < 1 <= nette
+
+
 def test_personne_ou_plusieurs() -> None:
     """Sans visage, ou avec deux, la page sait quoi dire."""
     assert guider(_jpeg(np.full((400, 300, 3), 120, np.uint8))).probleme == "absent"
@@ -86,7 +97,7 @@ async def test_route(client: AsyncClient, visage: np.ndarray) -> None:
     """La route donne le même avis, et rien d'autre sur la personne."""
     reponse = await envoyer(client, _jpeg(visage))
     assert reponse.status_code == 200
-    assert reponse.json().keys() == {"problem", "direction", "turn"}
+    assert reponse.json().keys() == {"problem", "direction", "turn", "sharpness"}
     assert (reponse.json()["problem"], reponse.json()["direction"]) == (None, "face")
 
 

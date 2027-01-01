@@ -12,7 +12,7 @@ Routes avec preuve de vie : la personne tourne la tête dans un ordre tiré au h
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 18:54
+@ Modified time: Vendredi 01 Janvier 2027 20:50
 """
 from collections.abc import Sequence
 from typing import Annotated
@@ -110,7 +110,7 @@ async def juger(
     et ne garde rien.
 
     À appeler plusieurs fois par seconde pendant le défi. Quand `problem` est null et que `direction` est le
-    mouvement demandé, garder **cette image même** pour le défi.
+    mouvement demandé, en juger deux autres, puis garder pour le défi **l'image même** au plus haut `sharpness`.
 
     Le guidage a ses propres limites de débit. Un refus 429 ou 503 n'arrête pas le défi : attendre et renvoyer
     une image plus récente.
@@ -120,7 +120,7 @@ async def juger(
     contenu = await validate_image(photo)
     with traduire_erreurs():
         conseil = await hors_boucle(guider, contenu)
-    return GuideResponse(problem=conseil.probleme, direction=conseil.sens, turn=conseil.tourne)
+    return GuideResponse(problem=conseil.probleme, direction=conseil.sens, turn=conseil.tourne, sharpness=conseil.nettete)
 
 
 @router.post(

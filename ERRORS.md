@@ -178,3 +178,9 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Pourquoi pas vu avant** : les photos de la fausse caméra étaient trop légères.
 - **Correction** : `services/adresse.py` retire le début ajouté, et toutes les limites l'utilisent.
 - **Leçon** : essayer avec des photos du poids d'une vraie caméra.
+
+## E-023 : la bonne personne refusée parce que sa gauche ne ressemblait pas assez à sa droite
+- **Date** : 01/01/2027 (deux refus `DIFFERENT_PEOPLE` vus pendant les essais en vrai)
+- **Statut** : Corrigé le 01/01/2027. **Cause des deux refus réels non prouvée** : leur ressemblance n'avait pas été notée, et qui était devant la caméra n'est pas confirmé.
+- **Constat** : les 4 photos étaient comparées deux à deux, donc aussi la tête à gauche contre la tête à droite.
+- **Correction** : chaque photo tournée est comparée à chaque photo de face, et aux photos du même sens (D-073).
