@@ -5,6 +5,10 @@ Lignes codées : exemples officiels, erreurs de lecture, falsifications.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Vendredi 01 Janvier 2027 16:11
 @ Description: Exemples publics de la norme OACI 9303 (pays fictif UTO)
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:48
 """
 import datetime as dt
 
@@ -56,6 +60,39 @@ def test_n_importe_quoi_refuse(lignes: list[str]) -> None:
     """Un seul type d'erreur, quel que soit le texte reçu."""
     with pytest.raises(MrzRefusee):
         lire_mrz(lignes, JOUR)
+
+
+@pytest.mark.parametrize(
+    ("lignes", "numero"),
+    [
+        # Exemples de la norme : la fin du numéro est dans le champ libre
+        (["I<UTOD23145890<7349<<<<<<<<<<<", "3407127M9507122UTO<<<<<<<<<<<2", "STEVENSON<<PETER<JOHN<<<<<<<<<"], "D23145890734"),
+        (["I<UTOSTEVENSON<<PETER<JOHN<<<<<<<<<<", "D23145890<UTO3407127M95071227349<<<8"], "D23145890734"),
+    ],
+)
+def test_numero_long(lignes: list[str], numero: str) -> None:
+    """Le numéro entier est rendu, et sa fin est contrôlée aussi."""
+    assert lire_mrz(lignes, JOUR).numero == numero
+    with pytest.raises(MrzRefusee):
+        lire_mrz([ligne.replace("7349", "7359") for ligne in lignes], JOUR)
+    with pytest.raises(MrzRefusee):
+        lire_mrz([ligne.replace("7349", "<<<<") for ligne in lignes], JOUR)
+
+
+@pytest.mark.parametrize(
+    ("champ", "nom", "prenoms", "coupe"),
+    [
+        ("SOSSOU<<AWA", "SOSSOU", "AWA", False),
+        ("SOSSOU", "SOSSOU", "", False),
+        ("BABA<KOBI<<IBRAHIM<DJALILOU", "BABA KOBI", "IBRAHIM DJALILOU", False),
+        ("HOUNKPATIN<AGBODJAN<<MARIE<CLAIRE", "HOUNKPATIN AGBODJAN", "MARIE CLA", True),
+        ("ADJOVI<HOUNKPATIN<AGBODJAN<KOUASSI<<MARIE", "ADJOVI HOUNKPATIN AGBODJAN KOU", "", True),
+    ],
+)
+def test_noms(champ: str, nom: str, prenoms: str, coupe: bool) -> None:
+    """« < » remplace un espace, « << » sépare nom et prénoms, et un nom trop long est coupé."""
+    piece = lire_mrz([*CARTE[:2], champ[:30].ljust(30, "<")], JOUR)
+    assert (piece.nom, piece.prenoms, piece.nom_coupe) == (nom, prenoms, coupe)
 
 
 def test_numero_jamais_corrige() -> None:

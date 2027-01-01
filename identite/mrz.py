@@ -5,6 +5,10 @@ Lit les lignes codées d'une pièce d'identité (norme OACI 9303).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Vendredi 01 Janvier 2027 16:11
 @ Description: Chaque champ important a un chiffre de contrôle : une mauvaise lecture se voit
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:48
 """
 import datetime as dt
 import re
@@ -50,6 +54,8 @@ class Piece:
     naissance: dt.date
     sexe: str | None
     expiration: dt.date
+    # La place est pleine : la norme coupe un nom trop long, sans le dire
+    nom_coupe: bool
 
     def expiree(self, jour: dt.date) -> bool:
         """@returns True si la pièce n'est plus valable ce jour-là"""
@@ -126,13 +132,17 @@ def _date(texte: str, chiffre: str, jour: dt.date, passee: bool) -> tuple[str, d
         raise MrzRefusee from e
 
 
-def _numero(texte: str, chiffre: str) -> str:
+def _numero(texte: str, chiffre: str, suite: str = "") -> str:
     """
     Jamais corrigé : essayer « O » à la place de « 0 » finit par donner un contrôle juste avec un faux numéro.
 
+    @param suite - champ libre. La norme y met la fin d'un numéro de plus de neuf signes, puis son chiffre de contrôle
     @returns le numéro seul
     @throws MrzRefusee si le contrôle est faux, ou s'il n'y a pas de numéro
     """
+    fin = suite.partition("<")[0]
+    if chiffre == "<" and len(fin) > 1:
+        texte, chiffre = texte + fin[:-1], fin[-1]
     _controler(texte, chiffre)
     if not texte.strip("<"):
         raise MrzRefusee
@@ -155,14 +165,16 @@ def _piece(forme: Format, emetteur: str, noms: str, numero: str, suite: tuple[st
     nom, prenoms = _noms(noms)
     nationalite, sexe, naissance, expiration = suite
     return Piece(
-        forme, _etat(emetteur), numero, nom, prenoms, _etat(nationalite), naissance, sexe if sexe in "MF" else None, expiration
+        forme, _etat(emetteur), numero, nom, prenoms, _etat(nationalite), naissance, sexe if sexe in "MF" else None, expiration,
+        not noms.endswith("<"),
     )
 
 
 def _deux_lignes(lignes: Sequence[str], forme: Format, jour: dt.date) -> Piece:
     """@returns un passeport ou une grande carte"""
     haut, bas = lignes
-    brut, numero = bas[:9], _numero(bas[:9], bas[9])
+    # Un passeport n'a jamais plus de neuf signes : son champ libre a un autre usage
+    brut, numero = bas[:9], _numero(bas[:9], bas[9], bas[28:35] if forme is Format.GRANDE_CARTE else "")
     naissance, ne_le = _date(bas[13:19], bas[19], jour, passee=True)
     expiration, fin = _date(bas[21:27], bas[27], jour, passee=False)
     # Le dernier chiffre contrôle tout : il attrape deux erreurs qui se compensent
@@ -174,7 +186,7 @@ def _deux_lignes(lignes: Sequence[str], forme: Format, jour: dt.date) -> Piece:
 def _carte(lignes: Sequence[str], jour: dt.date) -> Piece:
     """@returns une carte au format bancaire, trois lignes"""
     haut, milieu, noms = lignes
-    brut, numero = haut[5:14], _numero(haut[5:14], haut[14])
+    brut, numero = haut[5:14], _numero(haut[5:14], haut[14], haut[15:])
     naissance, ne_le = _date(milieu[:6], milieu[6], jour, passee=True)
     expiration, fin = _date(milieu[8:14], milieu[14], jour, passee=False)
     chiffres = [c.translate(_EN_CHIFFRE) for c in (haut[14], milieu[6], milieu[14])]

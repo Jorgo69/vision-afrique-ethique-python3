@@ -99,3 +99,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **01/01/2027** : E-020 corrigé, une page sans ventes est refusée (D-063). 5 nouveaux tests, 889 tests et 103 requêtes hurl verts. Premières vraies écritures : 6 pages d'école et de notes, sans ventes.
 - **01/01/2027** : cinq modèles libres de page entière essayés sur deux vraies pages. Le meilleur fait 6 % de lettres fausses au lieu de 42 %, mais demande 2,4 Go et plus de deux minutes : aucun n'est branché (D-064).
 - **01/01/2027** : T-17, code terminé. `/identite/verifier` compare une pièce à la personne présente (D-065). 59 nouveaux tests ou cas, 14 erreurs volontaires : 10 repérées, puis toutes après ajout de contrôles. Suite complète : 948 tests et 109 requêtes hurl verts ; refus et accès vérifiés aussi dans Docker. **Il manque la mesure** sur de vraies pièces, avec l'accord des personnes.
+- **01/01/2027** : E-021 corrigé, numéros longs lus et noms coupés signalés.

@@ -79,6 +79,7 @@ async def test_tout_est_juste(client: AsyncClient, modele: ModeleDeTetes, lue: d
         "piece": {
             "format": "TD1", "emetteur": "UTO", "numero": "D23145890", "nom": "ERIKSSON", "prenoms": "ANNA MARIA",
             "nationalite": "UTO", "naissance": "1974-08-12", "sexe": "F", "expiration": "2035-04-15",
+            "nom_coupe": False,
         },
     }  # fmt: skip
     journal = "".join(lignes)

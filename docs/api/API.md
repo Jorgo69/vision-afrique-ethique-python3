@@ -277,7 +277,8 @@ Toutes les images ensemble : 10 Mo au plus. Même clé d'accès que `/face`.
   "raisons": ["piece_expiree"],
   "piece": {
     "format": "TD1", "emetteur": "UTO", "numero": "D23145890", "nom": "ERIKSSON", "prenoms": "ANNA MARIA",
-    "nationalite": "UTO", "naissance": "1974-08-12", "sexe": "F", "expiration": "2012-04-15"
+    "nationalite": "UTO", "naissance": "1974-08-12", "sexe": "F", "expiration": "2012-04-15",
+    "nom_coupe": false
   }
 }
 ```
@@ -289,6 +290,7 @@ Toutes les images ensemble : 10 Mo au plus. Même clé d'accès que `/face`.
 | `a_verifier` | `visage_incertain`, `portrait_illisible`, `lignes_codees_illisibles` ou `piece_expiree` | **Un humain regarde** |
 
 - Numéro et dates ont un chiffre de contrôle. **Le nom et les prénoms n'en ont pas** : les faire confirmer.
+- `nom_coupe` : la pièce manque de place pour un nom long et l'a peut-être coupé. Ne pas le comparer lettre à lettre.
 - Rien n'est conservé. `piece` vaut `null` si les lignes codées ne sont pas lues.
 - Erreurs : celles de `/face/verifier`. Un fichier refusé pour `piece` ou `verso` n'use pas le défi.
 
