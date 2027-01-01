@@ -445,7 +445,7 @@ Chaque ligne revient avec ses `constats` et ses `suggestions` (ici un total de 3
 
 ### Photographier une page
 
-`POST /cahiers/{id}/photos`, en `multipart/form-data`, champ `image` (JPEG, PNG ou WebP, 10 Mo au plus). Avec `Idempotency-Key`. Compter environ 4 secondes.
+`POST /cahiers/{id}/photos`, en `multipart/form-data`, champ `image` (JPEG, PNG ou WebP, 10 Mo au plus). Avec `Idempotency-Key`. Compter environ 4 secondes avec le modèle léger.
 
 La réponse est une page en attente, comme après une saisie, avec en plus :
 
@@ -454,6 +454,19 @@ La réponse est une page en attente, comme après une saisie, avec en plus :
 - le constat `lecture_a_confirmer` sur chaque somme lue. Le commerçant l'accepte à la validation.
 
 Pour compléter la page avec `PUT`, renvoyer `a_confirmer` tel quel, sauf pour les champs que le commerçant a retapés. La photo n'est pas gardée par l'API.
+
+#### Avec le modèle précis
+La lecture prend 2 à 3 minutes. La réponse est **202**, sans page :
+```json
+{ "lecture": "q3Zk...", "etat": "en_attente", "page": null, "conseils": [], "erreur": null }
+```
+Demander `GET /cahiers/{id}/lectures/{lecture}` toutes les 5 secondes, jusqu'à :
+- `terminee` : ouvrir `/pages/{page}`. La page reste en attente, même si l'application a été fermée entre-temps.
+- `echouee` : `erreur` donne la raison, au format habituel. La photo peut être renvoyée.
+
+Une photo à la fois par cahier, cinq au plus pour tout le serveur : sinon 503 `SERVER_BUSY`. Après un redémarrage de l'API, `READING_NOT_FOUND` : renvoyer la photo. **Page droite** : ce modèle ne redresse pas une page couchée.
+
+Une application qui doit marcher partout gère les deux réponses, 201 et 202.
 
 ### Lire et corriger
 
@@ -476,6 +489,8 @@ Pour compléter la page avec `PUT`, renvoyer `a_confirmer` tel quel, sauf pour l
 | 400 | `NO_TEXT_FOUND` | Reprendre la photo, ou saisir à la main |
 | 400 | `NOT_A_SALES_PAGE` | Presque aucun nombre lu. Reprendre la photo, ou saisir à la main |
 | 400 | `TOO_MANY_LINES` | Une seule page par photo |
+| | `READING_FAILED` | Dans `erreur` d'une lecture précise. Reprendre la photo, ou saisir à la main |
+| 404 | `READING_NOT_FOUND` | Regarder les pages en attente, puis renvoyer la photo |
 | 409 | `PHOTO_ALREADY_SENT` | Ouvrir la page donnée dans `page` |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | Prendre une nouvelle valeur pour cette action |
 

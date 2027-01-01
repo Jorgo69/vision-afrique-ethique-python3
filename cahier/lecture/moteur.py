@@ -8,7 +8,7 @@ Lit le texte d'une image avec PP-OCRv6, sur le serveur, sans service extérieur 
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 16:13
+@ Modified time: Vendredi 01 Janvier 2027 16:56
 """
 import threading
 from collections.abc import Sequence
@@ -123,9 +123,3 @@ def obtenir_moteur() -> Moteur:
         if _moteur is None:
             _moteur = PPOCR()
         return _moteur
-
-
-def verifier_modeles() -> None:
-    """@throws ModeleRefuse au démarrage, plutôt qu'à la première photo d'un commerçant"""
-    for fichier in (OCR_POSITION, OCR_LECTURE, OCR_SENS):
-        verifier(fichier)

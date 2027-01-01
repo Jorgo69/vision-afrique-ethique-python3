@@ -42,6 +42,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-15 | `feat/page-cahier` | Page du cahier pour téléphone, servie par l'API (D-061) | Parcours complet dans un navigateur, coupure sans doublon | Fait |
 | T-16 | `feat/acces-visage` | Clé d'accès pour les routes du visage, obligatoire en production (D-062) | Aucune route `/face` ne répond sans clé, prouvé par un test | Fait |
 | T-17 | `feat/identite` | Contrôle d'identité : pièce, portrait et personne présente (D-065) | Chaque verdict a son test, un doute va à un humain | Code terminé, mesure sur de vraies pièces à faire |
+| T-18 | `feat/installation` | Installation selon la machine, lecture précise en arrière-plan (D-066) | Le choix se change en une commande, sans toucher au code | Fait |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -100,3 +101,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **01/01/2027** : cinq modèles libres de page entière essayés sur deux vraies pages. Le meilleur fait 6 % de lettres fausses au lieu de 42 %, mais demande 2,4 Go et plus de deux minutes : aucun n'est branché (D-064).
 - **01/01/2027** : T-17, code terminé. `/identite/verifier` compare une pièce à la personne présente (D-065). 59 nouveaux tests ou cas, 14 erreurs volontaires : 10 repérées, puis toutes après ajout de contrôles. Suite complète : 948 tests et 109 requêtes hurl verts ; refus et accès vérifiés aussi dans Docker. **Il manque la mesure** sur de vraies pièces, avec l'accord des personnes.
 - **01/01/2027** : E-021 corrigé, numéros longs lus et noms coupés signalés.
+- **01/01/2027** : T-18 terminée. `python -m services.installer` choisit `leger` ou `precis` selon la machine (D-066). Lecture précise essayée en vrai dans Docker, 2 processeurs et 4 Go : 143 secondes, aucune faute sur une page de ventes simulée. 12 erreurs volontaires : 11 repérées, puis toutes après ajout d'un contrôle.

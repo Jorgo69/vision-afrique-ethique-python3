@@ -28,8 +28,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 # ÉTAPE 5 : Télécharger et vérifier les modèles de visage et de lecture
 # ============================================
 # Inclus dans l'image : l'API n'a pas besoin d'internet. Avant le code, pour ne pas recommencer à chaque changement
-COPY services/modeles.py services/modeles.py
-RUN python -m services.modeles
+# Modèle de lecture : leger (2 Go de mémoire) ou precis (4 Go). Pour en changer : docker build --build-arg LECTURE=precis ...
+ARG LECTURE=leger
+COPY services/modeles.py services/choix_lecture.py services/installer.py services/
+# --forcer : la machine qui construit l'image n'est pas celle qui la fait tourner
+# libgomp1 : demandé par llama.cpp, absent de l'image légère
+RUN if [ "$LECTURE" = precis ]; then apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*; fi \
+    && python -m services.installer --lecture "$LECTURE" --forcer
 
 # ============================================
 # ÉTAPE 6 : Copier tout le code

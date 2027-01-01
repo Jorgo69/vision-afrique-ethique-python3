@@ -5,8 +5,13 @@ Fichiers de modèles : vérifiés au démarrage, jamais téléchargés en cachet
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 08:57
 @ Description: Modèle absent, modifié, coupé ; démarrage refusé
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:55
 """
 import hashlib
+import io
 import re
 
 import pytest
@@ -29,7 +34,7 @@ def reseau(monkeypatch):
 
     def repondre(contenu):
         """Fixe ce que le réseau renverra."""
-        monkeypatch.setattr(modeles, "_telecharger", lambda url: appels.append(url) or contenu)
+        monkeypatch.setattr(modeles, "_ouvrir", lambda url: appels.append(url) or io.BytesIO(contenu))
 
     repondre(BON)
     return repondre, appels
@@ -41,7 +46,7 @@ def test_telechargement_verifie(tmp_path, fichier, reseau):
     repondre(b"pirate")
     with pytest.raises(modeles.ModeleRefuse):
         modeles.obtenir(fichier, tmp_path)
-    assert list(tmp_path.iterdir()) == []
+    assert list(tmp_path.rglob("*")) == []
 
     repondre(BON)
     assert modeles.obtenir(fichier, tmp_path / "neuf").read_bytes() == BON
@@ -54,7 +59,7 @@ def test_verification_sans_telechargement(tmp_path, fichier, reseau, contenu):
     """L'API refuse le fichier et dit quoi faire, sans appeler le réseau."""
     if contenu is not None:
         (tmp_path / fichier.nom).write_bytes(contenu)
-    with pytest.raises(modeles.ModeleRefuse, match=re.escape("python -m services.modeles")):
+    with pytest.raises(modeles.ModeleRefuse, match=re.escape("python -m services.installer")):
         modeles.verifier(fichier, tmp_path)
     assert reseau[1] == []
 

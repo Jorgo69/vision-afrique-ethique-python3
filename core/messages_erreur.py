@@ -12,7 +12,7 @@ Texte de chaque erreur : ce qui ne va pas, et quoi faire.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 15:04
+@ Modified time: Vendredi 01 Janvier 2027 16:56
 """
 from core.codes_erreur import ErrorCode
 
@@ -220,5 +220,15 @@ ERROR_MESSAGES: dict[ErrorCode, dict[str, str]] = {
     ErrorCode.TOO_MANY_LINES: {
         "message": "Trop de lignes sur cette photo",
         "details": "100 lignes au plus par photo. Photographiez une seule page à la fois."
+    },
+
+    ErrorCode.READING_FAILED: {
+        "message": "Cette page n'a pas pu être lue",
+        "details": "Reprenez la photo, page droite et bien éclairée, ou saisissez la page à la main."
+    },
+
+    ErrorCode.READING_NOT_FOUND: {
+        "message": "Lecture introuvable",
+        "details": "Elle est trop ancienne, ou le serveur a redémarré. Regardez les pages en attente, puis renvoyez la photo si besoin."
     }
 }
