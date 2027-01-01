@@ -3,6 +3,10 @@
  * @ Email: ibralejorgo@gmail.com
  * @ Create Time: Vendredi 01 Janvier 2027 18:22
  * @ Description: Apparence des écrans, claire ou sombre
+ *
+ * @ Modified by: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Modified time: Vendredi 01 Janvier 2027 19:58
  */
 :root { --fond:#faf8f4; --texte:#1d2320; --doux:#5c665f; --trait:#d8d4ca; --vert:#0b6b43; --sur-vert:#fff; --rouge:#a8321f; --orange:#8a5a00; --carte:#fff }
 @media (prefers-color-scheme: dark) {
@@ -22,7 +26,7 @@ button { font:inherit; cursor:pointer; color:inherit }
 .principal:disabled { background:var(--trait); color:var(--doux); cursor:default }
 .lien { min-height:48px; border:0; background:none; text-decoration:underline; text-underline-offset:4px }
 /* Les boutons restent en bas, sous le pouce */
-.bas { margin-top:auto; padding-top:12px; display:flex; flex-direction:column; gap:6px; align-items:center }
+.bas { position:sticky; bottom:0; background:var(--fond); margin-top:auto; padding:12px 0 4px; display:flex; flex-direction:column; gap:6px; align-items:center }
 
 .choix, .depot { display:flex; align-items:center; gap:16px; width:100%; min-height:96px; padding:16px; text-align:left; border:2px solid var(--trait); border-radius:16px; background:var(--carte); cursor:pointer }
 .choix svg { flex:none; width:48px; fill:none; stroke:var(--vert); stroke-width:2.5; stroke-linecap:round }
@@ -33,6 +37,12 @@ button { font:inherit; cursor:pointer; color:inherit }
 .depot:focus-within { outline:3px solid var(--vert); outline-offset:3px }
 .depot::before { content:"+"; flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-size:28px; border:2px solid var(--vert); color:var(--vert) }
 .depot.ajoute { border-color:var(--vert) } .depot.ajoute::before { content:"✓"; background:var(--vert); color:var(--sur-vert) }
+
+.cameras { border:0; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:10px } .cameras legend { padding:0 0 6px; font-weight:650 }
+.cameras label { cursor:pointer } .cameras input { position:absolute; opacity:0 }
+.cameras span { display:block; min-height:56px; padding:8px 12px; border:2px solid var(--trait); border-radius:12px; background:var(--carte); font-weight:650 }
+.cameras i { display:block; font-style:normal; font-weight:400; font-size:15px; color:var(--doux) }
+.cameras :checked + span { border-color:var(--vert); box-shadow:inset 0 0 0 1px var(--vert) } .cameras :focus-visible + span { outline:3px solid var(--vert); outline-offset:2px }
 
 details { border-top:1px solid var(--trait); padding-top:14px; margin-top:auto; font-size:16px } summary { cursor:pointer; color:var(--doux) }
 details label { display:block; margin:12px 0 } details select, details input[type=text] { font:inherit; width:100%; padding:10px; border-radius:8px; border:1px solid var(--trait); background:var(--carte); color:inherit }
@@ -48,6 +58,8 @@ details label { display:block; margin:12px 0 } details select, details input[typ
 #camera { position:fixed; inset:0; background:#000; color:#fff; overflow:hidden }
 /* Miroir à l'écran seulement : la photo envoyée, elle, n'est jamais inversée */
 #video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1) }
+/* La caméra arrière montre la personne comme on la voit : pas de miroir */
+.arriere #video { transform:none }
 #anneau { position:absolute; left:50%; top:42%; height:min(56dvh, 112vw); transform:translate(-50%,-50%); overflow:visible }
 .voile { fill:#0b0f0dcc }
 .contour { fill:none; stroke:#ffffff80; stroke-width:5 }

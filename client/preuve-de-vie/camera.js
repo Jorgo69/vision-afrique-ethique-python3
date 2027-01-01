@@ -3,6 +3,10 @@
  * @ Email: ibralejorgo@gmail.com
  * @ Create Time: Vendredi 01 Janvier 2027 18:22
  * @ Description: Guide les mouvements de la tête et prend chaque photo au bon moment
+ *
+ * @ Modified by: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Modified time: Vendredi 01 Janvier 2027 19:58
  */
 import { conseiller } from "./api.js";
 import { dire, reussi } from "./son.js";
@@ -15,7 +19,8 @@ const RYTHME = 300;
 // Assez pour reconnaître un visage, assez léger pour être envoyé plusieurs fois par seconde
 const COTE = 960;
 const COTES = { gauche: "gauche", droite: "droite" };
-let numero = 0;
+// arriere : la personne ne voit pas l'écran, et l'image n'est pas en miroir
+let numero = 0, arriere = false;
 
 /** L'essai a été arrêté par la personne. */
 export class Arret extends Error {}
@@ -28,17 +33,21 @@ export function arreter() {
   video.srcObject = null;
 }
 
-/** Ouvre la caméra avant, et explique quoi faire si c'est refusé. */
+/** Ouvre la caméra choisie, et explique quoi faire si c'est refusé. */
 async function ouvrir() {
   if (!navigator.mediaDevices) throw new Error("La caméra ne marche qu'en HTTPS. Sur un téléphone, lancez l'outil avec --telephone.");
   try {
     video.srcObject = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+      video: { facingMode: arriere ? "environment" : "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
   } catch (e) {
     throw new Error(e.name === "NotAllowedError"
       ? "La caméra est refusée. Autorisez-la dans les réglages du navigateur pour cette page, puis recommencez."
       : "La caméra est introuvable, ou une autre application l'utilise. Fermez-la, puis recommencez.");
   }
+  // Un ordinateur ou une tablette peut n'avoir qu'une caméra : se fier à celle qui s'est ouverte
+  const ouverte = video.srcObject.getVideoTracks()[0].getSettings().facingMode;
+  if (ouverte) arriere = ouverte === "environment";
+  $("camera").classList.toggle("arriere", arriere);
   await video.play();
 }
 
@@ -52,14 +61,18 @@ function photographier() {
 
 /** Choisit la phrase à dire avant un mouvement, selon celui d'avant. */
 function phrase(sens, avant) {
-  if (sens === "face") return avant ? "Revenez face à l'écran" : "Regardez l'écran";
+  const cible = arriere ? "la caméra" : "l'écran";
+  if (sens === "face") return avant ? `Revenez face à ${cible}` : `Regardez ${cible}`;
   return avant && avant !== "face" ? `Maintenant, tournez vers la ${COTES[sens]}` : `Tournez doucement la tête vers la ${COTES[sens]}`;
 }
 
+/** Côté de l'écran où la personne se voit tourner. En miroir, sa gauche est à gauche. */
+const cote = sens => arriere ? { gauche: "droite", droite: "gauche" }[sens] : sens;
+
 /** Remplit l'arc du côté demandé, de 0 à 1. */
 function remplir(sens, part) {
-  for (const cote of Object.keys(COTES)) {
-    const arc = $(`arc-${cote}`), plein = cote === sens ? Math.max(0, Math.min(1, part)) * 100 : 0;
+  for (const bord of Object.keys(COTES)) {
+    const arc = $(`arc-${bord}`), plein = bord === cote(sens) ? Math.max(0, Math.min(1, part)) * 100 : 0;
     arc.style.strokeDasharray = `${plein} 200`; arc.style.opacity = plein > 2 ? 1 : 0;
   }
 }
@@ -67,7 +80,7 @@ function remplir(sens, part) {
 /** Dit ce qu'il faut changer, ou rien si la personne est en bonne voie. */
 function conseil(avis, sens, avance) {
   if (!avis) return "Connexion lente, patientez";
-  if (avis.problem === "absent") return avance > 0.6 ? "Un peu trop : revenez doucement" : "Placez votre visage dans l'ovale";
+  if (avis.problem === "absent") return avance > 0.6 ? "Un peu trop : revenez doucement" : arriere ? "Placez votre visage devant la caméra" : "Placez votre visage dans l'ovale";
   if (avis.problem === "plusieurs") return "Restez seul devant la caméra";
   if (avis.problem === "loin") return "Approchez le téléphone";
   if (sens === "face") return Math.abs(avis.turn) > 0.43 ? "Regardez bien en face" : avis.problem ? "Image floue : plus de lumière, et ne bougez plus" : "";
@@ -79,7 +92,9 @@ function conseil(avis, sens, avance) {
 
 /** Attend que la tête soit bien placée et l'image nette, puis rend cette image même. */
 async function attendre(sens, essai) {
-  let avance = 0, precedent = "", ditA = performance.now();
+  // Sans écran, la voix est le seul repère : la faire parler plus souvent
+  const silence = arriere ? 3000 : 5000;
+  let avance = 0, precedent = "", ditA = performance.now(), floues = 0;
   for (;;) {
     const debut = performance.now();
     const image = await photographier();
@@ -89,19 +104,22 @@ async function attendre(sens, essai) {
     // Visage perdu : garder le dernier avancement, qui dit s'il a trop tourné
     if (avis && avis.problem !== "absent") avance = avis.turn * (sens === "gauche" ? 1 : -1);
     remplir(sens, avance);
-    const texte = conseil(avis, sens, sens === "face" ? 0 : avance);
+    if (avis?.problem === "flou") floues++;
+    // Une dizaine de secondes de flou : la caméra avant de ce téléphone ne suffit sans doute pas
+    const texte = !arriere && floues > 30 ? "Toujours flou : touchez Arrêter, puis choisissez la caméra arrière" : conseil(avis, sens, sens === "face" ? 0 : avance);
     // Attendre deux avis semblables : sinon le texte clignote
     if (texte === precedent) $("conseil").textContent = texte;
     precedent = texte;
     // Redire à voix haute de temps en temps : la personne ne voit peut-être pas l'écran
-    if (texte && performance.now() - ditA > 5000) { ditA = performance.now(); dire(texte); }
+    if (texte && performance.now() - ditA > silence) { ditA = performance.now(); dire(texte); }
     await pause(Math.max(0, RYTHME - (performance.now() - debut)));
   }
 }
 
-/** Joue tous les mouvements du défi. Renvoie une photo par mouvement. */
-export async function suivre(demander) {
+/** Joue tous les mouvements du défi, avec la caméra avant ou arrière. Renvoie une photo par mouvement. */
+export async function suivre(demander, parArriere = false) {
   const essai = ++numero;
+  arriere = parArriere;
   $("consigne").textContent = "Ouverture de la caméra"; $("conseil").textContent = ""; $("points").replaceChildren();
   $("fleche").className = ""; remplir("", 0);
   await ouvrir();
@@ -112,8 +130,7 @@ export async function suivre(demander) {
   for (const [i, sens] of defi.moves.entries()) {
     const texte = phrase(sens, defi.moves[i - 1]);
     $("consigne").textContent = texte; $("conseil").textContent = ""; $("anneau").classList.remove("bon");
-    // L'aperçu est en miroir : la gauche de la personne est à gauche de l'écran
-    $("fleche").className = COTES[sens] ?? "";
+    $("fleche").className = COTES[sens] ? cote(sens) : "";
     // Annoncer avant de regarder : la personne sait quoi faire avant de bouger
     await dire(texte);
     photos.push(await attendre(sens, essai));
@@ -121,7 +138,7 @@ export async function suivre(demander) {
     $("anneau").classList.add("bon"); $("fleche").className = ""; remplir("", 0); $("conseil").textContent = "";
     $("consigne").textContent = "C'est bon";
     reussi();
-    await dire(i + 1 < defi.moves.length ? "C'est bon" : "C'est fini, merci");
+    await dire(i + 1 < defi.moves.length ? "C'est bon" : arriere ? "C'est fini. Regardez l'écran" : "C'est fini, merci");
     if (essai !== numero) throw new Arret();
   }
   arreter();

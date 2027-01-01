@@ -7,7 +7,7 @@
 
   @ Modified by: Ibra Le Jorgo
   @ Email: ibralejorgo@gmail.com
-  @ Modified time: Vendredi 01 Janvier 2027 18:22
+  @ Modified time: Vendredi 01 Janvier 2027 19:58
 -->
 <html lang="fr">
 <head>
@@ -65,6 +65,12 @@
     <li>Mettez-vous face à la lumière.</li>
     <li>Essuyez l'objectif et montez le son.</li>
   </ul>
+  <fieldset class="cameras">
+    <legend>Quelle caméra ?</legend>
+    <label><input type="radio" name="camera" value="avant" checked><span>Avant<i>Je vois l'écran</i></span></label>
+    <label><input type="radio" name="camera" value="arriere"><span>Arrière<i>Souvent plus nette</i></span></label>
+  </fieldset>
+  <p class="doux" id="aide-arriere" hidden></p>
   <div class="bas"><button class="principal" id="pret">Je suis prêt</button><button class="lien" id="avant-retour">Retour</button></div>
 </main>
 

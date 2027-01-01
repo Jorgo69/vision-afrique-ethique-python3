@@ -3,10 +3,14 @@
  * @ Email: ibralejorgo@gmail.com
  * @ Create Time: Vendredi 01 Janvier 2027 18:22
  * @ Description: Enchaîne les écrans : choix, carte, explication, caméra, résultat
+ *
+ * @ Modified by: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Modified time: Vendredi 01 Janvier 2027 19:58
  */
 import { alleger, appeler, compter, garder } from "./api.js";
 import { Arret, arreter, suivre } from "./camera.js";
-import { activerVoix, preparer } from "./son.js";
+import { activerVoix, preparer, voixPossible } from "./son.js";
 
 const $ = id => document.getElementById(id);
 const ECRANS = ["accueil", "carte", "avant", "camera", "resultat"];
@@ -25,6 +29,9 @@ const RAISONS = {
 // route : ce que fera la prochaine prise de photos. token : visage enregistré, jusqu'à la fermeture de la page
 // carteSurPC : la carte a été donnée au lancement de l'outil, ce téléphone n'a pas à la fournir
 let route = "", token = null, apres = null, carteSurPC = false;
+
+/** Dit si la personne a choisi la caméra arrière. */
+const parArriere = () => document.querySelector("[name=camera]:checked").value === "arriere";
 
 /** Montre un seul écran, en haut. */
 function montrer(nom) {
@@ -80,7 +87,7 @@ function lire(reponse) {
 async function jouer() {
   preparer(); montrer("camera");
   try {
-    const { defi, photos } = await suivre(() => appeler("/face/defis"));
+    const { defi, photos } = await suivre(() => appeler("/face/defis"), parArriere());
     conclure("attente", "Vérification", "Quelques secondes.", "", null);
     const corps = await composer(defi, photos);
     // Garder avant de lire la réponse : un refus doit compter dans la mesure
@@ -100,6 +107,15 @@ $("sans-carte").onclick = () => expliquer("/face/enregistrer");
 $("carte-suite").onclick = () => expliquer("/identite/verifier");
 $("avant-retour").onclick = () => montrer(route === "/identite/verifier" ? "carte" : "accueil");
 $("pret").onclick = jouer;
+for (const choix of document.querySelectorAll("[name=camera]")) choix.onchange = () => {
+  $("aide-arriere").hidden = !parArriere();
+  // Sans voix, la personne ne saurait pas quand tourner
+  $("aide-arriere").textContent = voixPossible()
+    ? "Tournez le dos du téléphone vers vous, à bout de bras. Vous ne verrez pas l'écran : écoutez la voix."
+    : "La voix n'est pas disponible sur ce téléphone. Demandez à quelqu'un de le tenir et de vous lire l'écran.";
+};
+// Les téléphones chargent leurs voix après la page : les demander tôt
+globalThis.speechSynthesis?.getVoices();
 $("arreter").onclick = () => { arreter(); expliquer(route); };
 $("action").onclick = () => apres?.();
 for (const b of document.querySelectorAll("[data-vers]")) b.onclick = () => montrer(b.dataset.vers);
