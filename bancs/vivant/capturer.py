@@ -12,7 +12,7 @@ Ouvre la page de capture sur ce PC, reliée à l'API.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 18:01
+@ Modified time: Vendredi 01 Janvier 2027 18:22
 """
 import argparse
 import secrets
@@ -22,27 +22,45 @@ from typing import Annotated
 
 import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from api.dependances import acces_visage
 from app import app as api
 from bancs.vivant.captures import DOSSIER, Essai, compter, garder, relire
 from bancs.vivant.telephone import Porte, adresse_locale, creer_certificat, dessiner_qr
+from services.controle_image import ImageRefusee, controler_image
 from services.face_extractor import preload_model
+from services.guide import Conseil, guider
 from services.pose import Sens
 
-PAGE = Path("client/preuve-de-vie/index.html")
+PAGE = Path("client/preuve-de-vie")
 # Même plafond que l'API : la page lui envoie les mêmes photos
 TAILLE_MAX = 10 * 1024 * 1024
+# Une seule image, réduite par la page avant l'envoi
+IMAGE_MAX = 2 * 1024 * 1024
 PORT = 8020
 
 serveur = FastAPI(title="Essais de preuve de vie", docs_url=None, redoc_url=None, openapi_url=None)
 
 
-@serveur.get("/", include_in_schema=False)
-async def page() -> FileResponse:
-    """@returns la page de capture"""
-    return FileResponse(PAGE)
+@serveur.post("/guide")
+def conseiller(photo: Annotated[UploadFile, File()]) -> Conseil:
+    """
+    Juge une image de la caméra en direct. Elle n'est jamais gardée.
+
+    @throws HTTPException 400 si le fichier est inutilisable
+    """
+    if (photo.size or 0) > IMAGE_MAX:
+        raise HTTPException(400, "Image trop lourde")
+    contenu = photo.file.read()
+    try:
+        controler_image(contenu)
+        conseil = guider(contenu)
+    except ImageRefusee as e:
+        raise HTTPException(400, e.code.value) from e
+    # Des mesures seulement, rien sur la personne : elles disent pourquoi un téléphone échoue
+    print(f"guide {conseil.probleme or 'bon'} sens={conseil.sens} tourne={conseil.tourne} nettete={conseil.nettete} part={conseil.part}")
+    return conseil
 
 
 @serveur.get("/essais")
@@ -78,6 +96,8 @@ def ajouter(
 
 # L'API complète, avec ses vraies limites : la page la voit comme une application la verrait
 serveur.mount("/api", api)
+# En dernier : la page prend toutes les adresses qui restent
+serveur.mount("/", StaticFiles(directory=PAGE, html=True))
 
 
 def servir_ici() -> None:

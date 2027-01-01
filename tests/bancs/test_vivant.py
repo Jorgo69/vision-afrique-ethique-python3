@@ -5,6 +5,10 @@ Banc de la preuve de vie : calculs vérifiés à la main, captures gardées et e
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:05
 @ Description: Taux, barres, accord obligatoire, effacement
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 18:24
 """
 from pathlib import Path
 
@@ -92,7 +96,7 @@ def test_accord_obligatoire(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     """Sans accord, rien n'est écrit. Avec, quatre photos et les mouvements."""
     monkeypatch.setattr(capturer, "DOSSIER", tmp_path)
     page = TestClient(capturer.serveur)
-    assert "Preuve de vie" in page.get("/").text
+    assert "Vérifier mon visage" in page.get("/").text
 
     def envoyer(**champs: str) -> int:
         """@returns le statut de la réponse"""
@@ -144,3 +148,14 @@ def test_rejouer_enregistre_la_vraie_personne(monkeypatch: pytest.MonkeyPatch) -
     # Personne non enregistrée : une attaque ne sert jamais de référence à la suivante
     inconnu = [essai("p02", "papier", b"\x01"), essai("p02", "papier", b"\x02")]
     assert rejouer.rejouer(inconnu) == [Resultat("papier", ACCEPTE)] * 2
+
+
+def test_guide_et_page_servis() -> None:
+    """La page et ses fichiers sont servis, et un fichier inutilisable envoyé au guide est refusé."""
+    page = TestClient(capturer.serveur)
+    for adresse in ("/", "/style.css", "/principal.js", "/camera.js", "/son.js", "/api.js"):
+        assert page.get(adresse).status_code == 200
+    assert page.get("/../capturer.py").status_code == 404
+    assert page.post("/guide", files={"photo": ("a.jpg", b"faux", "image/jpeg")}).status_code == 400
+    lourde = page.post("/guide", files={"photo": ("a.jpg", bytes(capturer.IMAGE_MAX + 1), "image/jpeg")})
+    assert (lourde.status_code, lourde.json()["detail"]) == (400, "Image trop lourde")

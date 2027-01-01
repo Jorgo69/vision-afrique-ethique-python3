@@ -45,7 +45,7 @@ def test_faux_cookie_refuse(telephone: TestClient, cookie: str) -> None:
 def test_le_lien_ouvre_tout_ensuite(telephone: TestClient) -> None:
     """Le lien dépose un cookie protégé, qui suffit ensuite pour la page et l'API."""
     reponse = telephone.get(f"/?code={CODE}")
-    assert reponse.status_code == 200 and "Preuve de vie" in reponse.text
+    assert reponse.status_code == 200 and "Vérifier mon visage" in reponse.text
     for protection in ("HttpOnly", "Secure", "SameSite=Strict"):
         assert protection in reponse.headers["set-cookie"]
     assert telephone.get("/essais").status_code == 200
