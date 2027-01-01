@@ -639,3 +639,11 @@
 - **Sans miroir** : l'image est montrée telle quelle, donc la flèche et l'arc changent de côté.
 - **Conseil automatique** : après environ 10 secondes d'images floues, la page propose la caméra arrière.
 - **Limites** : pas encore essayée sur un vrai téléphone. La caméra arrière sert aussi à filmer quelqu'un d'autre : la preuve de vie dit qu'une personne est présente, pas qu'elle est d'accord.
+
+## D-073 : Comparer au visage de face, et garder l'image la plus nette
+- **Date** : 01/01/2027
+- **Statut** : Acceptée. Remplace « comparées deux à deux » de D-053.
+- **Gauche contre droite retirée** : sur 24 personnes de photos publiques, 5,7 % de refus à tort avant, 3,4 % après. Une autre personne qui tourne la tête à la place de la première : 0 acceptée sur 40 000 essais, avant comme après.
+- **Plus nette de trois images** : la première image acceptable est souvent prise pendant le mouvement. Refus à tort par comparaison : 2 à 2,5 % pour une photo à peine nette, 0 à 0,4 % pour une photo bien nette. `/face/guide` donne donc la netteté (`sharpness`).
+- **Journal de développement** : la ressemblance la plus faible d'un défi est notée en mode DEBUG, pour comprendre un refus. Jamais en production, ni dans une réponse.
+- **Limites** : 24 personnes seulement ont des photos des trois sens, prises à des jours différents. Peu de visages africains.

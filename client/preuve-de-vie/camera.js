@@ -16,6 +16,8 @@ const video = $("video");
 const pause = ms => new Promise(suite => setTimeout(suite, ms));
 // Au plus 200 images par minute : l'API en accepte 240
 const RYTHME = 300;
+// Images comparées pour chaque mouvement : moins d'une seconde de plus
+const ESSAIS_NETS = 3;
 // Assez pour reconnaître un visage, assez léger pour être envoyé plusieurs fois par seconde
 const COTE = 960;
 const COTES = { gauche: "gauche", droite: "droite" };
@@ -90,7 +92,19 @@ function conseil(avis, sens, avance) {
   return part > 0.5 ? "Encore un peu" : "";
 }
 
-/** Attend que la tête soit bien placée et l'image nette, puis rend cette image même. */
+/** Après une première bonne image, en juge d'autres et garde la plus nette : elle est mieux reconnue. */
+async function meilleure(image, nettete, sens, essai) {
+  for (let i = 1; i < ESSAIS_NETS; i++) {
+    await pause(RYTHME / 2);
+    const autre = await photographier();
+    const avis = autre && await conseiller(autre);
+    if (essai !== numero) throw new Arret();
+    if (avis && !avis.problem && avis.direction === sens && avis.sharpness > nettete) { image = autre; nettete = avis.sharpness; }
+  }
+  return image;
+}
+
+/** Attend que la tête soit bien placée et l'image nette, puis rend l'image la plus nette. */
 async function attendre(sens, essai) {
   // Sans écran, la voix est le seul repère : la faire parler plus souvent
   const silence = arriere ? 3000 : 5000;
@@ -100,7 +114,7 @@ async function attendre(sens, essai) {
     const image = await photographier();
     const avis = image && await conseiller(image);
     if (essai !== numero) throw new Arret();
-    if (avis && !avis.problem && avis.direction === sens) return image;
+    if (avis && !avis.problem && avis.direction === sens) return meilleure(image, avis.sharpness, sens, essai);
     // Visage perdu : garder le dernier avancement, qui dit s'il a trop tourné
     if (avis && avis.problem !== "absent") avance = avis.turn * (sens === "gauche" ? 1 : -1);
     remplir(sens, avance);

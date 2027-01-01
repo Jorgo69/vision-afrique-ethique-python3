@@ -50,6 +50,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-23 | `feat/guide-api` | Guidage en direct dans l'API (D-071) | Une autre application peut guider sans code de l'outil d'essai | Fait |
 | T-24 | `feat/carte-sur-pc` | Essai avec le téléphone d'un autre, carte restée sur le PC | Le téléphone ne reçoit que le verdict, prouvé par un test | Fait |
 | T-25 | `feat/camera-arriere` | Caméra arrière au choix, guidée à la voix (D-072) | Un téléphone à la caméra avant médiocre suffit | Page prête, à essayer sur un vrai téléphone |
+| T-26 | `fix/meme-personne` | Moins de refus à tort pendant les mouvements (E-023, D-073) | Refus à tort en baisse, aucun complice accepté | Fait, à confirmer en vrai |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -120,3 +121,5 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **01/01/2027** : T-24 terminée. `capturer --telephone --carte <fichier>` : la caméra du PC et celle de Jorgo marchent mal, et sa carte ne doit pas aller sur le téléphone d'un autre.
 - **01/01/2027** : essais avec un téléphone emprunté, « Mon visage seulement » : un enregistrement refusé (`DIFFERENT_PEOPLE`), un accepté après 102 images, dont 55 floues. Qui était devant la caméra n'est pas noté : **à refaire**, avec une autre personne et une photo sur un écran. Jorgo ne veut pas utiliser sa carte pour ces essais.
 - **01/01/2027** : T-25, page prête. Parcours complet dans Chromium avec la caméra arrière. **Il manque l'essai sur un vrai téléphone.**
+- **01/01/2027** : essai de Jorgo avec la page T-25 : 3 images floues sur 56, contre 66 sur 107 juste avant, mais enregistrement refusé (`DIFFERENT_PEOPLE`).
+- **01/01/2027** : T-26 terminée. Gauche et droite ne sont plus comparées entre elles, et la page garde la plus nette de trois images. **À confirmer sur un vrai téléphone.**
