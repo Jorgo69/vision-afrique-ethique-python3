@@ -647,3 +647,12 @@
 - **Plus nette de trois images** : la première image acceptable est souvent prise pendant le mouvement. Refus à tort par comparaison : 2 à 2,5 % pour une photo à peine nette, 0 à 0,4 % pour une photo bien nette. `/face/guide` donne donc la netteté (`sharpness`).
 - **Journal de développement** : la ressemblance la plus faible d'un défi est notée en mode DEBUG, pour comprendre un refus. Jamais en production, ni dans une réponse.
 - **Limites** : 24 personnes seulement ont des photos des trois sens, prises à des jours différents. Peu de visages africains.
+
+## D-074 : Netteté mesurée par zones
+- **Date** : 01/01/2027
+- **Statut** : Acceptée. Remplace la mesure de D-047, pas la règle : un visage flou reste refusé.
+- **Quoi** : le centre du visage est coupé en 25 zones. Chacune compare ses détails fins à son propre contraste. La zone du milieu décide.
+- **Comparé à cinq autres mesures** sur 612 photos publiques, nettes, sombres, éclairées de côté ou à contre-jour.
+- **Plus stricte sur le vrai flou** : un flou de 2 pixels est refusé 91 fois sur 100 au lieu de 69.
+- **S'applique aussi** au portrait d'une pièce d'identité.
+- **Limites** : lumière de côté simulée. Mesures dans `bancs/visage/README.md`.
