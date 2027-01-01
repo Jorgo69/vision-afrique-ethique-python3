@@ -5,6 +5,10 @@ Donne un numéro à chaque demande et écrit son résultat dans les journaux (D-
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 23:11
 @ Description: En-tête X-Request-ID, ligne de fin, réponse standard en cas de panne
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 18:03
 """
 import json
 import logging
@@ -16,6 +20,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from core.errors import ErrorCode, get_error_response
 from core.logger import appareil_courant, numero_demande, setup_logger
+from services.adresse import chemin
 from services.debit import CHEMINS_LIBRES
 
 logger = setup_logger(__name__)
@@ -50,6 +55,8 @@ class Suivi:
         # Repartir de zéro : une connexion gardée ouverte peut servir à un autre appareil
         appareil_courant.set(None)
         debut = time.perf_counter()
+        # À lire maintenant : le choix de la route modifie l'adresse notée dans la demande
+        adresse = chemin(scope)
         statut: int | None = None
         code: str | None = None
 
@@ -75,18 +82,18 @@ class Suivi:
         finally:
             champs = {
                 "methode": scope["method"] if scope["method"] in METHODES else "AUTRE",
-                "route": _route(scope),
+                "route": _route(scope, adresse),
                 # Sans statut, l'appelant est parti avant la réponse
                 "statut": statut,
                 "code": code,
                 "duree_ms": round((time.perf_counter() - debut) * 1000),
             }
             # La surveillance appelle ces routes sans arrêt : ne pas noyer le reste
-            niveau = logging.DEBUG if scope["path"] in CHEMINS_LIBRES else logging.INFO
+            niveau = logging.DEBUG if adresse in CHEMINS_LIBRES else logging.INFO
             logger.log(niveau, "Demande terminée", extra={"champs": champs})
 
 
-def _route(scope: Scope) -> str:
+def _route(scope: Scope, adresse: str) -> str:
     """
     Retrouve la route déclarée, jamais l'adresse reçue, qui peut contenir n'importe quoi.
 
@@ -98,7 +105,7 @@ def _route(scope: Scope) -> str:
     # Demande refusée avant le choix de la route : ne reprendre l'adresse que si elle est déclarée telle quelle
     application = scope.get("app")
     connues = application.openapi()["paths"] if application else {}
-    return scope["path"] if scope["path"] in connues else "inconnue"
+    return adresse if adresse in connues else "inconnue"
 
 
 def _code_erreur(corps: bytes) -> str | None:

@@ -7,7 +7,7 @@
 
   @ Modified by: Ibra Le Jorgo
   @ Email: ibralejorgo@gmail.com
-  @ Modified time: Vendredi 01 Janvier 2027 17:53
+  @ Modified time: Vendredi 01 Janvier 2027 18:01
 -->
 <html lang="fr">
 <head>
@@ -66,7 +66,7 @@
     <label>Autre face, si elle est dans un second fichier
       <input type="file" id="verso" accept="image/*,.pdf,.heic,.heif"></label>
     <button id="comparer" disabled>Comparer ma carte et mon visage</button>
-    <p><small>Tout reste sur ce PC. La carte n'est jamais gardée, et cette page n'affiche ni nom, ni numéro, ni date.</small></p>
+    <p><small>Rien ne va sur internet : tout est traité par le PC qui a lancé l'outil. La carte n'est jamais gardée, et cette page n'affiche ni nom, ni numéro, ni date.</small></p>
   </details>
 
   <details>
@@ -126,8 +126,11 @@ const image = () => new Promise(suite => setTimeout(suite, 80));
 
 /** Ouvre la caméra avant, et explique quoi faire si c'est refusé. */
 async function ouvrir() {
-  if (video.srcObject) return;
-  if (!navigator.mediaDevices) throw new Error("La caméra ne marche que sur http://localhost ou en HTTPS.");
+  // Prendre sa carte en photo avec le téléphone coupe la caméra de la page : la rouvrir
+  const piste = video.srcObject?.getVideoTracks()[0];
+  if (piste?.readyState === "live" && !piste.muted) return;
+  piste?.stop();
+  if (!navigator.mediaDevices) throw new Error("La caméra ne marche que sur http://localhost ou en HTTPS. Sur un téléphone, lancez l'outil avec --telephone.");
   try {
     video.srcObject = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
@@ -185,6 +188,17 @@ function photographier() {
   return new Promise(suite => toile.toBlob(suite, "image/jpeg", 0.92));
 }
 
+/** Réduit une photo lourde de téléphone : l'API refuse plus de 10 Mo en tout. PDF et HEIC partent tels quels. */
+async function alleger(fichier) {
+  if (fichier.size < 2e6 || !fichier.type.startsWith("image/")) return fichier;
+  const photo = await createImageBitmap(fichier).catch(() => null);
+  if (!photo) return fichier;
+  const f = Math.min(1, 3000 / Math.max(photo.width, photo.height));
+  const toile = Object.assign(document.createElement("canvas"), { width: Math.round(photo.width * f), height: Math.round(photo.height * f) });
+  toile.getContext("2d").drawImage(photo, 0, 0, toile.width, toile.height);
+  return new Promise(suite => toile.toBlob(b => suite(b ?? fichier), "image/jpeg", 0.92));
+}
+
 /** Appelle l'API avec le numéro de cet appareil. Une réponse d'erreur devient une exception lisible. */
 async function appeler(route, corps) {
   appareil ??= (await (await fetch("/api/appareils", { method: "POST" })).json()).device_id;
@@ -239,7 +253,7 @@ async function jouer(route) {
     corps.append("challenge", challenge);
     photos.forEach((p, i) => corps.append("photos", p, `${i + 1}.jpg`));
     if (route === "/face/verifier") corps.append("token_reference", token);
-    if (route === "/identite/verifier") for (const nom of ["piece", "verso"]) if ($(nom).files[0]) corps.append(nom, $(nom).files[0], nom);
+    if (route === "/identite/verifier") for (const nom of ["piece", "verso"]) if ($(nom).files[0]) corps.append(nom, await alleger($(nom).files[0]), nom);
     // Garder avant de lire la réponse : un refus doit compter dans la mesure
     const [reponse] = await Promise.all([appeler(route, corps).catch(e => e), garder(moves, photos)]);
     if (reponse instanceof Error) throw reponse;

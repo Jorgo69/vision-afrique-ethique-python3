@@ -45,6 +45,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-18 | `feat/installation` | Installation selon la machine, lecture précise en arrière-plan (D-066) | Le choix se change en une commande, sans toucher au code | Fait |
 | T-19 | `feat/identite-pdf` | PDF, HEIC, AVIF, TIFF et BMP pour une pièce d'identité (D-067) | Une vraie carte scannée est lue, un fichier piégé ne touche pas l'API | Fait |
 | T-20 | `feat/essai-carte` | Essayer sa carte d'identité avec sa caméra, portrait couché mieux lu (D-068) | Une personne compare seule sa carte et son visage, sans rien montrer | Page prête, à essayer par de vraies personnes |
+| T-21 | `feat/essai-telephone` | Faire l'essai avec la caméra d'un téléphone (D-069) | Le téléphone ouvre la page en lisant un code QR, et lui seul | Page prête, à essayer sur un vrai téléphone |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -106,3 +107,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **01/01/2027** : T-18 terminée. `python -m services.installer` choisit `leger` ou `precis` selon la machine (D-066). Lecture précise essayée en vrai dans Docker, 2 processeurs et 4 Go : 143 secondes, aucune faute sur une page de ventes simulée. 12 erreurs volontaires : 11 repérées, puis toutes après ajout d'un contrôle.
 - **01/01/2027** : T-19 terminée. Une pièce d'identité se lit aussi en PDF, HEIC, AVIF, TIFF et BMP (D-067). Une vraie carte béninoise essayée en local : lignes codées justes et portrait trouvé dans les 8 formats. Elle a révélé qu'un portrait couché n'était pas trouvé : corrigé. 8 erreurs volontaires : 5 repérées, 2 de plus après ajout de contrôles ; la dernière est arrêtée par un second contrôle.
 - **01/01/2027** : T-20, page prête. `client/preuve-de-vie` compare une carte à la personne devant la caméra, sans rien afficher de la carte. Essayée dans Chromium avec une fausse caméra. **Il manque l'essai par de vraies personnes.** Un portrait couché faisait refuser la bonne personne 14 fois sur 100 : corrigé (D-068).
+- **01/01/2027** : T-21, outil prêt. `capturer --telephone` ouvre la page à un téléphone du même Wi-Fi, avec un code QR. Essayé à l'adresse du Wi-Fi dans Chromium au format téléphone. **Il manque l'essai sur un vrai téléphone.** E-022 trouvé et corrigé en chemin : sans cela, l'essai échouait avec toute vraie caméra. 31 nouveaux tests, 11 erreurs volontaires sur 11 repérées.

@@ -47,6 +47,7 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 | `test_envois_pieges.py` | Images géantes, faux formats, envois énormes sur un vrai serveur | Ibra Le Jorgo | 26/12/2026 |
 | `test_copie_propre.py` | Copie sans métadonnées, réduction | Ibra Le Jorgo | 26/12/2026 |
 | `test_debit.py` | Débit par adresse et file d'attente | Ibra Le Jorgo | 26/12/2026 |
+| `test_api_montee.py` | Mêmes limites quand l'API est servie sous `/api` (E-022) | Ibra Le Jorgo | 01/01/2027 |
 | `test_suivi.py` | Numéro de demande, journaux sans donnée personnelle | Ibra Le Jorgo | 26/12/2026 |
 | `test_appareil.py` | Numéro d'appareil signé et falsifications | Ibra Le Jorgo | 26/12/2026 |
 | `test_acces_cahier.py` | Clé et code de secours d'un cahier, croisements entre cahiers | Ibra Le Jorgo | 27/12/2026 |

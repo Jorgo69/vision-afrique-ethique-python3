@@ -12,6 +12,8 @@
 **Rôle** : compter combien d'attaques passent, et combien de vraies personnes sont refusées (T-14, D-051).
 
 ## Protocole
+Sans caméra sur le PC, ajouter `--telephone` à la commande de l'étape 2, puis lire le code QR avec un téléphone du même Wi-Fi.
+
 1. **Accord écrit** de chaque personne : à quoi servent ses photos, où elles sont, comment les faire effacer.
 2. `ENVIRONMENT=development venv/bin/python -m bancs.vivant.capturer`, puis http://localhost:8020. Ouvrir « Garder les photos », cocher l'accord, choisir un code par personne (`p01`, `p02`) et le type d'essai.
 3. **Vraie personne d'abord** : son premier essai réussi l'enregistre, les suivants sont comparés à lui.
@@ -39,10 +41,11 @@ venv/bin/python -m bancs.vivant.rejouer --effacer p01   # effacer tout ce qui co
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
 | `capturer.py` | Sert la page sur ce PC, avec l'API | Ibra Le Jorgo | 27/12/2026 |
+| `telephone.py` | Adresse, certificat, code QR et code secret pour un téléphone | Ibra Le Jorgo | 01/01/2027 |
 | `captures.py` | Garde, relit et efface les essais | Ibra Le Jorgo | 27/12/2026 |
 | `rejouer.py` | Rejoue les essais avec le code de l'API | Ibra Le Jorgo | 27/12/2026 |
 | `mesures.py` | Taux, marges et barres | Ibra Le Jorgo | 27/12/2026 |
 
-**Historique** : 27/12/2026, création.
+**Historique** : 27/12/2026, création. 01/01/2027, essai possible avec un téléphone (T-21, D-069).
 
 **Décision** : MiniFASNet n'est pas branché. Il ne le sera que si les barres ne sont pas tenues, car l'origine de ses photos d'entraînement est inconnue (D-050, D-054).

@@ -20,6 +20,7 @@ venv/bin/python -m pytest tests/bancs
 | `test_mesures.py` | Lecture des nombres, taux, remise en lignes | Ibra Le Jorgo | 26/12/2026 |
 | `test_chiffres.py` | Correction des chiffres, sans toucher aux mots | Ibra Le Jorgo | 26/12/2026 |
 | `test_visage.py` | Taux d'erreur, seuil, marge | Ibra Le Jorgo | 26/12/2026 |
+| `test_telephone.py` | Page ouverte à un téléphone : code, certificat, code QR | Ibra Le Jorgo | 01/01/2027 |
 
 **Historique** : 26/12/2026, création (T-02), puis `test_visage.py` (T-13).
 

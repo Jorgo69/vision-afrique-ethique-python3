@@ -169,3 +169,12 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Correction** : numéro lu en entier, avec son chiffre de contrôle. Un nom peut-être coupé est aussi signalé (`nom_coupe`).
 - **À surveiller** : sur une image de presse de la carte béninoise, les deux lignes visibles font 31 signes au lieu de 30, et le dernier chiffre est faux. Numéro et dates sont justes. Rien n'est assoupli avant d'avoir vu de vraies cartes.
 - **Suite du 01/01/2027** : une vraie carte béninoise respecte la norme, trois lignes de 30 signes et tous les contrôles justes. L'image de presse n'était pas fidèle : le contrôle reste strict.
+
+## E-022 : servie sous une autre adresse, l'API refusait les vraies photos
+- **Date** : 01/01/2027 (vu en essayant la page avec une photo lourde)
+- **Statut** : Corrigé le 01/01/2027
+- **Constat** : la page de capture sert l'API sous `/api`. L'API ne reconnaissait plus ses adresses et appliquait aux photos la limite des textes, 256 Ko.
+- **Aussi** : la limite de création d'appareils ne s'appliquait plus, et un numéro d'appareil faux ne pouvait plus être remplacé.
+- **Pourquoi pas vu avant** : les photos de la fausse caméra étaient trop légères.
+- **Correction** : `services/adresse.py` retire le début ajouté, et toutes les limites l'utilisent.
+- **Leçon** : essayer avec des photos du poids d'une vraie caméra.

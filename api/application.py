@@ -5,12 +5,18 @@ Sert la page du cahier, avec des en-têtes qui limitent ce qu'elle peut faire (T
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 11:04
 @ Description: Fichiers de client/cahier, sous /application/
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 18:03
 """
 from pathlib import Path
 
 from starlette.datastructures import MutableHeaders
 from starlette.staticfiles import StaticFiles
 from starlette.types import Message, Receive, Scope, Send
+
+from services.adresse import chemin
 
 ADRESSE = "/application"
 DOSSIER = Path(__file__).parents[1] / "client" / "cahier"
@@ -49,4 +55,4 @@ class PageDuCahier(StaticFiles):
 
 def est_la_page(scope: Scope) -> bool:
     """@returns True pour un fichier de la page, qui ne coûte aucun calcul"""
-    return str(scope["path"]).startswith(f"{ADRESSE}/")
+    return chemin(scope).startswith(f"{ADRESSE}/")

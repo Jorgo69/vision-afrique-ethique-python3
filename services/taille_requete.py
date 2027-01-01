@@ -9,6 +9,10 @@ Coupe les envois trop gros pendant leur réception (E-012).
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 10:52
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 18:03
 """
 import re
 
@@ -17,6 +21,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from core.errors import ErrorCode, get_error_response
+from services.adresse import chemin
 
 
 class LimiteTaille:
@@ -48,7 +53,7 @@ class LimiteTaille:
             await self.app(scope, receive, send)
             return
 
-        photos = self.routes_photos.match(scope["path"]) is not None
+        photos = self.routes_photos.match(chemin(scope)) is not None
         maximum = self.photos if photos else self.texte
         statut = 400 if photos else 413
         detail = get_error_response(ErrorCode.IMAGE_TOO_LARGE if photos else ErrorCode.REQUEST_TOO_LARGE)
