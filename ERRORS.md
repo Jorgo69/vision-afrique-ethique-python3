@@ -161,3 +161,10 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Statut** : Corrigé le 01/01/2027
 - **Constat** : 6 pages d'école et de notes donnaient chacune 15 à 28 « ventes » sans somme, à jeter.
 - **Correction** : refus avec un message clair (D-063).
+
+## E-021 : une pièce au numéro de plus de neuf signes était refusée
+- **Date** : 01/01/2027 (question de Jorgo sur les « < »)
+- **Statut** : Corrigé le 01/01/2027
+- **Constat** : la norme met alors la fin du numéro plus loin sur la ligne. Ses deux exemples officiels donnaient `lignes_codees_illisibles`.
+- **Correction** : numéro lu en entier, avec son chiffre de contrôle. Un nom peut-être coupé est aussi signalé (`nom_coupe`).
+- **À surveiller** : sur une image de presse de la carte béninoise, les deux lignes visibles font 31 signes au lieu de 30, et le dernier chiffre est faux. Numéro et dates sont justes. Rien n'est assoupli avant d'avoir vu de vraies cartes.

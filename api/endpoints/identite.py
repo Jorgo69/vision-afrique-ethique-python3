@@ -5,6 +5,10 @@ Contrôle d'identité : la pièce, son portrait et la personne présente (T-17).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Vendredi 01 Janvier 2027 16:15
 @ Description: POST /identite/verifier
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:48
 """
 import datetime as dt
 from collections.abc import Sequence
@@ -52,6 +56,7 @@ class PieceLue(BaseModel):
     naissance: dt.date
     sexe: str | None
     expiration: dt.date
+    nom_coupe: bool = Field(description="Nom ou prénoms peut-être incomplets : la pièce manque de place")
 
 
 class ControleIdentite(BaseModel):
