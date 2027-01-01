@@ -600,3 +600,13 @@
 - **Règle** : garder le sens où le visage est le plus sûr, puis le chercher de nouveau dans un cadre serré.
 - **Mesuré** : 72 personnes de photos publiques, portrait de 25 mm sur une feuille A4 simulée. Portrait couché : 13,9 % de refus à tort avant, 0 après. Aucun inconnu accepté.
 - **Limites** : scans simulés, et aucun visage africain mesuré à part.
+
+## D-069 : Faire l'essai avec la caméra d'un téléphone
+- **Date** : 01/01/2027
+- **Statut** : Acceptée (la caméra du PC de Jorgo ne marche pas)
+- **Quoi** : `python -m bancs.vivant.capturer --telephone` affiche un code QR. Le téléphone ouvre la page et envoie ses photos au PC par le Wi-Fi.
+- **Filme-moi écarté ici** : il montre la caméra d'un autre appareil dans une page, pas dans les autres sites. Il passe aussi par des relais publics pour relier les appareils, et rien ne doit aller sur internet.
+- **HTTPS** : un téléphone refuse la caméra sans lui. Le certificat est créé à chaque lancement, donc le navigateur affiche un avertissement normal.
+- **Code secret** : la page n'a pas de clé d'accès. Sans le code du lien, les autres appareils du Wi-Fi sont refusés.
+- **Photos lourdes réduites** à 3 000 points par la page : deux photos de carte prises au téléphone dépassent vite les 10 Mo acceptés.
+- **Limites** : outil d'essai seulement, pas un moyen de publier l'API. Certains Wi-Fi publics empêchent deux appareils de se parler.
