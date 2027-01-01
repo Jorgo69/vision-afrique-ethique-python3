@@ -48,6 +48,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-21 | `feat/essai-telephone` | Faire l'essai avec la caméra d'un téléphone (D-069) | Le téléphone ouvre la page en lisant un code QR, et lui seul | Page prête, à essayer sur un vrai téléphone |
 | T-22 | `feat/essai-guide` | Page d'essai guidée en direct, à la voix (D-070) | Une personne réussit du premier coup, sans aide | Visage réussi en vrai, carte à essayer |
 | T-23 | `feat/guide-api` | Guidage en direct dans l'API (D-071) | Une autre application peut guider sans code de l'outil d'essai | Fait |
+| T-24 | `feat/carte-sur-pc` | Essai avec le téléphone d'un autre, carte restée sur le PC | Le téléphone ne reçoit que le verdict, prouvé par un test | Fait |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -115,3 +116,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **01/01/2027** : T-22 réessayée par Jorgo sur son téléphone, celui qui échouait avant : 2 essais réussis sur 2, sans aucun refus. 22 images sur 72 étaient floues, la page a attendu les nettes : limite de netteté gardée. Reste à essayer avec une vraie carte.
 - **01/01/2027** : correction de la ligne précédente, 3 essais réussis sur 3 et non 2 sur 2.
 - **01/01/2027** : T-23 terminée. `POST /face/guide` juge une image en direct, avec ses propres limites. La page d'essai l'utilise.
+- **01/01/2027** : T-24 terminée. `capturer --telephone --carte <fichier>` : la caméra du PC et celle de Jorgo marchent mal, et sa carte ne doit pas aller sur le téléphone d'un autre.

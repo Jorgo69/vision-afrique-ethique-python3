@@ -12,19 +12,21 @@ Ouvre la page de capture sur ce PC, reliée à l'API.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 18:54
+@ Modified time: Vendredi 01 Janvier 2027 19:17
 """
 import argparse
+import io
 import secrets
 import tempfile
 from pathlib import Path
 from typing import Annotated
 
 import uvicorn
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.staticfiles import StaticFiles
 
 from api.dependances import acces_visage
+from api.endpoints import identite
 from app import app as api
 from bancs.vivant.captures import DOSSIER, Essai, compter, garder, relire
 from bancs.vivant.telephone import Porte, adresse_locale, creer_certificat, dessiner_qr
@@ -35,6 +37,8 @@ PAGE = Path("client/preuve-de-vie")
 # Même plafond que l'API : la page lui envoie les mêmes photos
 TAILLE_MAX = 10 * 1024 * 1024
 PORT = 8020
+# Carte donnée avec --carte, gardée en mémoire seulement
+carte: bytes | None = None
 
 serveur = FastAPI(title="Essais de preuve de vie", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -70,6 +74,28 @@ def ajouter(
     return compter(list(relire(DOSSIER)))
 
 
+@serveur.get("/carte")
+def carte_prete() -> dict[str, bool]:
+    """@returns si une carte a été donnée au lancement. Jamais son nom de fichier"""
+    return {"prete": carte is not None}
+
+
+# Sous /api, et avant elle : la page l'appelle comme les autres routes
+@serveur.post("/api/essai/carte")
+async def comparer_carte(challenge: Annotated[str, Form()], photos: Annotated[list[UploadFile], File()]) -> dict[str, object]:
+    """
+    Compare la personne filmée à la carte restée sur ce PC.
+
+    Le téléphone peut être celui d'un autre : il ne reçoit ni la carte, ni ce qui est écrit dessus.
+
+    @throws HTTPException 404 sans carte donnée au lancement, sinon comme /identite/verifier
+    """
+    if carte is None:
+        raise HTTPException(404, "Aucune carte sur ce PC")
+    reponse = await identite.verifier(Response(), challenge, photos, UploadFile(io.BytesIO(carte), size=len(carte)))
+    return {"verdict": reponse.verdict, "raisons": reponse.raisons}
+
+
 # L'API complète, avec ses vraies limites : la page la voit comme une application la verrait
 serveur.mount("/api", api)
 # En dernier : la page prend toutes les adresses qui restent
@@ -103,9 +129,11 @@ def servir_telephone() -> None:
 if __name__ == "__main__":
     options = argparse.ArgumentParser(description="Essayer la preuve de vie et sa carte d'identité")
     options.add_argument("--telephone", action="store_true", help="utiliser la caméra d'un téléphone du même Wi-Fi")
-    telephone = options.parse_args().telephone
+    options.add_argument("--carte", type=Path, help="carte d'identité à comparer, qui reste sur ce PC (image ou PDF)")
+    choix = options.parse_args()
+    carte = choix.carte.read_bytes() if choix.carte else None
     # Le démarrage d'une application montée n'est pas joué : vérifier les modèles ici
     preload_model()
     # La page n'a pas de clé à montrer. Ici et pas plus haut : importer ce fichier ne doit rien ouvrir
     api.dependency_overrides[acces_visage] = lambda: None
-    (servir_telephone if telephone else servir_ici)()
+    (servir_telephone if choix.telephone else servir_ici)()
