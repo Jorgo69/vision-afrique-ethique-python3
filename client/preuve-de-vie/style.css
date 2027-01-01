@@ -44,6 +44,8 @@ button { font:inherit; cursor:pointer; color:inherit }
 .cameras i { display:block; font-style:normal; font-weight:400; font-size:15px; color:var(--doux) }
 .cameras :checked + span { border-color:var(--vert); box-shadow:inset 0 0 0 1px var(--vert) } .cameras :focus-visible + span { outline:3px solid var(--vert); outline-offset:2px }
 
+#panne { padding:16px; border:2px solid var(--rouge); border-radius:16px; background:var(--carte); display:grid; gap:12px }
+
 details { border-top:1px solid var(--trait); padding-top:14px; margin-top:auto; font-size:16px } summary { cursor:pointer; color:var(--doux) }
 details label { display:block; margin:12px 0 } details select, details input[type=text] { font:inherit; width:100%; padding:10px; border-radius:8px; border:1px solid var(--trait); background:var(--carte); color:inherit }
 
@@ -53,6 +55,8 @@ details label { display:block; margin:12px 0 } details select, details input[typ
 .tete i, .tete b, .tete::after { position:absolute; background:var(--texte); border-radius:50%; animation:tourner 6s ease-in-out infinite }
 .tete i { width:10px; height:10px; top:46px; left:24px } .tete i + i { left:54px } .tete b { width:7px; height:18px; top:58px; left:41px }
 .tete::after { content:""; width:28px; height:5px; top:90px; left:30px }
+/* Petit écran : le choix de la caméra et son aide comptent plus que le dessin */
+@media (max-height:780px) { .demo { display:none } #avant { gap:12px; padding-top:20px } #avant .grand { font-size:18px } }
 @keyframes tourner { 0%,15%,50%,65%,100% { transform:none } 28%,40% { transform:translateX(-16px) } 78%,90% { transform:translateX(16px) } }
 
 #camera { position:fixed; inset:0; background:#000; color:#fff; overflow:hidden }

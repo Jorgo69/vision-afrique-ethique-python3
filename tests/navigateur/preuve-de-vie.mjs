@@ -35,7 +35,14 @@ async function photographier() {
   return page.textContent("#verdict");
 }
 
+// Un fichier perdu en route : la page le dit, au lieu de boutons qui ne répondent pas
+await page.route("**/son.js", demande => demande.abort());
 await page.goto(BASE_URL);
+await page.waitForSelector("#panne:not([hidden])");
+await vue("panne");
+await page.unroute("**/son.js");
+await page.click("#panne button");
+await page.waitForSelector("#panne", { state: "hidden" });
 await vue("accueil");
 
 // Visage seulement : enregistrer, puis être reconnu
