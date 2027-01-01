@@ -430,6 +430,7 @@ Pour compléter la page avec `PUT`, renvoyer `a_confirmer` tel quel, sauf pour l
 | 409 | `PAGE_ALREADY_VALIDATED` | Lire `/ecritures` |
 | 422 | `VALIDATION_REFUSED` | Corriger ou accepter les constats cités. `deja_saisie` dans `raisons_page` : la page ressemble à des ventes déjà enregistrées |
 | 400 | `NO_TEXT_FOUND` | Reprendre la photo, ou saisir à la main |
+| 400 | `NOT_A_SALES_PAGE` | Presque aucun nombre lu. Reprendre la photo, ou saisir à la main |
 | 400 | `TOO_MANY_LINES` | Une seule page par photo |
 | 409 | `PHOTO_ALREADY_SENT` | Ouvrir la page donnée dans `page` |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | Prendre une nouvelle valeur pour cette action |

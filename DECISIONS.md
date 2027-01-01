@@ -528,3 +528,10 @@
 - **Différente des autres secrets** : la donner à un client ne lui permet ni de lire une empreinte, ni de signer un numéro d'appareil.
 - **Limites** : une clé ne dit pas quel client a appelé, et retirer une clé demande de relancer l'API. Suffisant tant qu'il y a peu de clients.
 - **Le cahier n'en demande pas** : chaque cahier a sa propre clé.
+
+## D-063 : Refuser une page qui ne ressemble pas à des ventes
+- **Date** : 01/01/2027
+- **Statut** : Acceptée (demande de Jorgo)
+- **Règle** : sans total de page, au moins une ligne sur trois doit porter un nombre, même illisible. Sinon refus `NOT_A_SALES_PAGE`, et rien n'est gardé.
+- **Mesuré** : 21 % de lignes avec un nombre au plus sur 6 pages d'école et de notes, 75 % au moins sur les pages de ventes artificielles. Le seuil est entre les deux.
+- **Limite** : une vraie page de ventes très mal lue peut être refusée. Le message propose de reprendre la photo ou de saisir à la main.

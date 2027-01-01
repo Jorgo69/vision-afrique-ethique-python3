@@ -155,3 +155,9 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Constat** : un nom contenant la moitié d'un caractère (`"\ud800"`) était bien refusé, mais la réponse de refus recopiait ce texte et ne pouvait pas s'écrire.
 - **Aussi** : ces refus répétaient le contenu envoyé, donc des noms et des montants.
 - **Correction** : `api/erreurs_saisie.py` nomme seulement le champ et la raison.
+
+## E-020 : une page d'école devenait une liste de ventes vides
+- **Date** : 01/01/2027 (vu sur les premières vraies photos)
+- **Statut** : Corrigé le 01/01/2027
+- **Constat** : 6 pages d'école et de notes donnaient chacune 15 à 28 « ventes » sans somme, à jeter.
+- **Correction** : refus avec un message clair (D-063).

@@ -9,6 +9,10 @@ Texte de chaque erreur : ce qui ne va pas, et quoi faire.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 11:15
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 15:04
 """
 from core.codes_erreur import ErrorCode
 
@@ -206,6 +210,11 @@ ERROR_MESSAGES: dict[ErrorCode, dict[str, str]] = {
     ErrorCode.NO_TEXT_FOUND: {
         "message": "Aucune ligne lue sur cette photo",
         "details": "Prenez la page entière, bien à plat, sans flou. Vous pouvez aussi saisir la page à la main."
+    },
+
+    ErrorCode.NOT_A_SALES_PAGE: {
+        "message": "Cette page ne ressemble pas à des ventes",
+        "details": "Presque aucun nombre n'a été lu. Si ce sont bien des ventes, reprenez la photo ou saisissez la page à la main."
     },
 
     ErrorCode.TOO_MANY_LINES: {

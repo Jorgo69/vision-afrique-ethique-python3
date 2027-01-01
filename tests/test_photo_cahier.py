@@ -5,6 +5,10 @@ Photo d'une page de cahier, de l'envoi à la validation (T-04, F-01).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:53
 @ Description: Faux moteur pour les règles, vrai moteur pour la lecture
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 15:03
 """
 import asyncio
 import io
@@ -123,6 +127,38 @@ async def test_renvoi_apres_une_coupure(cahier: Cahier, moteur: Lire) -> None:
     statuts = [r.status_code for r in await asyncio.gather(*(envoyer(cahier, photo(2)) for _ in range(3)))]
     assert sorted(statuts) == [201, 409, 409]
     assert len((await cahier.lire("/pages")).json()["pages"]) == 2
+
+
+@pytest.mark.parametrize(
+    "lignes",
+    [
+        ["Les animaux de la ferme", "sont le mouton et la poule", "Ils mangent du mais"],
+        # Une page d'histoire a des dates, mais pas à chaque ligne
+        ["Il découvre le pays", "en 1492 avec trois", "bateaux puis revient", "raconter son voyage"],
+        ["Awa savon"],
+    ],
+)
+async def test_page_sans_ventes_refusee(cahier: Cahier, moteur: Lire, lignes: list[str]) -> None:
+    """Une page d'école ne devient pas une liste de ventes vides, et ne bloque pas la photo suivante."""
+    moteur(*lignes)
+    assert erreur(await envoyer(cahier, photo())) == (400, "NOT_A_SALES_PAGE")
+    assert (await cahier.lire("/pages")).json() == {"pages": []}
+    moteur(*TEXTE)
+    assert (await envoyer(cahier, photo())).status_code == 201
+
+
+@pytest.mark.parametrize(
+    "lignes",
+    [
+        # Mal lue, mais une ligne sur trois garde un nombre : mieux vaut la proposer que la perdre
+        ["Awa savon", "Koffi huile", "Awa 3 savon 4z 000"],
+        ["Ventes du marché", "Merci", "Total 51 000"],
+    ],
+)
+async def test_page_de_ventes_mal_lue_gardee(cahier: Cahier, moteur: Lire, lignes: list[str]) -> None:
+    """Le refus ne doit jamais faire perdre une vraie page."""
+    moteur(*lignes)
+    assert (await envoyer(cahier, photo())).status_code == 201
 
 
 async def test_photos_refusees(cahier: Cahier, client: AsyncClient, moteur: Lire) -> None:
