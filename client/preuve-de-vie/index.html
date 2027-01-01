@@ -15,11 +15,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vérifier mon visage</title>
 <link rel="stylesheet" href="style.css">
-<script type="module" src="principal.js"></script>
+<!-- Réseau coupé pendant le chargement : sans ce message, les boutons ne répondraient pas, sans rien dire -->
+<script type="module" src="principal.js" onerror="document.getElementById('panne').hidden = false"></script>
 </head>
 <body>
 
 <main id="accueil" class="ecran">
+  <div id="panne" role="alert" hidden><p>La page n'a pas fini de charger. Vérifiez la connexion.</p><button class="principal" onclick="location.reload()">Recharger</button></div>
   <h1>Que voulez‑vous vérifier ?</h1>
   <button class="choix" id="avec-carte">
     <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="28" rx="4"/><circle cx="16" cy="21" r="4"/><path d="M9 32c1-5 13-5 14 0M29 19h10M29 25h10M29 31h6"/></svg>

@@ -113,6 +113,7 @@ for (const choix of document.querySelectorAll("[name=camera]")) choix.onchange =
   $("aide-arriere").textContent = voixPossible()
     ? "Tournez le dos du téléphone vers vous, à bout de bras. Vous ne verrez pas l'écran : écoutez la voix."
     : "La voix n'est pas disponible sur ce téléphone. Demandez à quelqu'un de le tenir et de vous lire l'écran.";
+  $("aide-arriere").scrollIntoView({ block: "center" });
 };
 // Les téléphones chargent leurs voix après la page : les demander tôt
 globalThis.speechSynthesis?.getVoices();
