@@ -14,6 +14,7 @@
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
 | `face_extractor.py` | Trouve le visage (YuNet) et calcule son empreinte (SFace) | Ibra Le Jorgo | 11/2025, modifié le 27/12/2026 |
+| `guide.py` | Dit en direct ce qui manque à une image (D-070) | Ibra Le Jorgo | 01/01/2027 |
 | `modeles.py` | Télécharge les modèles à l'installation, les vérifie au démarrage | Ibra Le Jorgo | 27/12/2026 |
 | `choix_lecture.py` | Lecture légère ou précise : besoins, fichiers, choix gardé | Ibra Le Jorgo | 01/01/2027 |
 | `installer.py` | Commande d'installation, qui s'adapte à la machine | Ibra Le Jorgo | 01/01/2027 |

@@ -12,7 +12,7 @@ Les modèles sont chargés à la première demande, pour économiser la mémoire
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 17:51
+@ Modified time: Vendredi 01 Janvier 2027 18:20
 """
 
 import threading
@@ -172,16 +172,25 @@ def empreinte_du_visage(contenu: bytes) -> NDArray[np.float32]:
     return analyser_visage(contenu).empreinte
 
 
-def analyser_visage(contenu: bytes, piece: bool = False) -> Analyse:
+@dataclass(frozen=True)
+class Repere:
+    """Le seul visage d'une photo, avant tout calcul sur la personne."""
+
+    # Visage redressé, 112 x 112
+    redresse: MatLike
+    position: NDArray[np.float32]
+    # Part de la largeur de la photo occupée par le visage
+    part: float
+
+
+def reperer_visage(contenu: bytes, piece: bool = False) -> Repere:
     """
-    Trouve et décrit le seul visage d'une photo.
+    Trouve le seul visage d'une photo. Ne dit rien de sa netteté.
 
     @param contenu - fichier image déjà contrôlé
     @param piece - True pour le portrait d'une pièce d'identité, à côté de sa copie plus petite, dans n'importe quel sens
-    @returns son empreinte et la position de ses points
     @throws ImageRefusee si la photo est inutilisable, avec la raison
     @throws RuntimeError si les modèles manquent ou tombent en panne
-    @throws ValueError si l'empreinte calculée n'a pas de sens
     """
     modele = _get_model()
 
@@ -210,10 +219,24 @@ def analyser_visage(contenu: bytes, piece: bool = False) -> Analyse:
     if not piece:
         controler_visages([v.largeur for v in visages])
         visage = visages[0]
-    redresse = modele.redresser(image, visage)
-    controler_nettete(redresse)
+    return Repere(modele.redresser(image, visage), visage.position, visage.largeur / image.shape[1])
 
-    empreinte = np.asarray(modele.empreinte(redresse), np.float32)
+
+def analyser_visage(contenu: bytes, piece: bool = False) -> Analyse:
+    """
+    Trouve et décrit le seul visage d'une photo.
+
+    @param contenu - fichier image déjà contrôlé
+    @param piece - comme pour reperer_visage
+    @returns son empreinte et la position de ses points
+    @throws ImageRefusee si la photo est inutilisable ou floue, avec la raison
+    @throws RuntimeError si les modèles manquent ou tombent en panne
+    @throws ValueError si l'empreinte calculée n'a pas de sens
+    """
+    repere = reperer_visage(contenu, piece)
+    controler_nettete(repere.redresse)
+
+    empreinte = np.asarray(_get_model().empreinte(repere.redresse), np.float32)
     longueur = float(np.linalg.norm(empreinte))
     # Une empreinte vide ou illisible donnerait un token qui ne représente personne
     if not np.isfinite(longueur) or longueur == 0:
@@ -221,7 +244,7 @@ def analyser_visage(contenu: bytes, piece: bool = False) -> Analyse:
 
     # Rien sur la personne ici : relié à une demande ou un appareil, cela la décrirait
     logger.info("Visage analysé")
-    return Analyse(empreinte / longueur, visage.position)
+    return Analyse(empreinte / longueur, repere.position)
 
 
 def preload_model() -> None:

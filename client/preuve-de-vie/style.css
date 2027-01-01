@@ -1,0 +1,71 @@
+/**
+ * @ Author: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Create Time: Vendredi 01 Janvier 2027 18:22
+ * @ Description: Apparence des écrans, claire ou sombre
+ */
+:root { --fond:#faf8f4; --texte:#1d2320; --doux:#5c665f; --trait:#d8d4ca; --vert:#0b6b43; --sur-vert:#fff; --rouge:#a8321f; --orange:#8a5a00; --carte:#fff }
+@media (prefers-color-scheme: dark) {
+  :root { --fond:#141715; --texte:#eceee9; --doux:#a3aca5; --trait:#353b37; --vert:#4fc78d; --sur-vert:#0c1a13; --rouge:#f08a76; --orange:#e9b44c; --carte:#1d211e }
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; background:var(--fond); color:var(--texte); font:18px/1.5 system-ui,sans-serif }
+.ecran { max-width:480px; min-height:100dvh; margin:auto; padding:28px 20px max(20px, env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:16px }
+h1 { font-size:30px; line-height:1.2; margin:0; text-wrap:balance; outline:none }
+p, ul { margin:0 } ul { padding-left:22px } li { margin:6px 0 } ul:empty { display:none }
+.doux, .etape, small { color:var(--doux); font-size:16px }
+.grand { font-size:20px }
+button { font:inherit; cursor:pointer; color:inherit }
+:focus-visible { outline:3px solid var(--vert); outline-offset:3px }
+.principal { width:100%; min-height:58px; border:0; border-radius:14px; background:var(--vert); color:var(--sur-vert); font-size:20px; font-weight:650 }
+.principal:disabled { background:var(--trait); color:var(--doux); cursor:default }
+.lien { min-height:48px; border:0; background:none; text-decoration:underline; text-underline-offset:4px }
+/* Les boutons restent en bas, sous le pouce */
+.bas { margin-top:auto; padding-top:12px; display:flex; flex-direction:column; gap:6px; align-items:center }
+
+.choix, .depot { display:flex; align-items:center; gap:16px; width:100%; min-height:96px; padding:16px; text-align:left; border:2px solid var(--trait); border-radius:16px; background:var(--carte); cursor:pointer }
+.choix svg { flex:none; width:48px; fill:none; stroke:var(--vert); stroke-width:2.5; stroke-linecap:round }
+.choix b, .depot b { display:block; font-size:20px }
+.depot i { font-style:normal; color:var(--doux); font-size:16px }
+.depot input { position:absolute; opacity:0; pointer-events:none }
+.depot:focus-within { outline:3px solid var(--vert); outline-offset:3px }
+.depot::before { content:"+"; flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-size:28px; border:2px solid var(--vert); color:var(--vert) }
+.depot.ajoute { border-color:var(--vert) } .depot.ajoute::before { content:"✓"; background:var(--vert); color:var(--sur-vert) }
+
+details { border-top:1px solid var(--trait); padding-top:14px; margin-top:auto; font-size:16px } summary { cursor:pointer; color:var(--doux) }
+details label { display:block; margin:12px 0 } details select, details input[type=text] { font:inherit; width:100%; padding:10px; border-radius:8px; border:1px solid var(--trait); background:var(--carte); color:inherit }
+
+/* Petite tête qui montre le mouvement : peu, puis retour */
+.demo { height:132px; display:grid; place-items:center }
+.tete { position:relative; width:96px; height:126px; border-radius:50%; border:4px solid var(--vert); background:var(--carte); overflow:hidden }
+.tete i, .tete b, .tete::after { position:absolute; background:var(--texte); border-radius:50%; animation:tourner 6s ease-in-out infinite }
+.tete i { width:10px; height:10px; top:46px; left:24px } .tete i + i { left:54px } .tete b { width:7px; height:18px; top:58px; left:41px }
+.tete::after { content:""; width:28px; height:5px; top:90px; left:30px }
+@keyframes tourner { 0%,15%,50%,65%,100% { transform:none } 28%,40% { transform:translateX(-16px) } 78%,90% { transform:translateX(16px) } }
+
+#camera { position:fixed; inset:0; background:#000; color:#fff; overflow:hidden }
+/* Miroir à l'écran seulement : la photo envoyée, elle, n'est jamais inversée */
+#video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1) }
+#anneau { position:absolute; left:50%; top:42%; height:min(56dvh, 112vw); transform:translate(-50%,-50%); overflow:visible }
+.voile { fill:#0b0f0dcc }
+.contour { fill:none; stroke:#ffffff80; stroke-width:5 }
+#anneau path { fill:none; stroke:#4fe09a; stroke-width:12; stroke-linecap:round; stroke-dasharray:0 200; opacity:0; transition:stroke-dasharray .2s linear }
+#anneau.bon .contour { stroke:#4fe09a; stroke-width:12 }
+#fleche { position:absolute; top:42%; width:72px; height:72px; margin-top:-36px; display:none; border-radius:50%; background:#4fe09a; animation:pousser 1.2s ease-in-out infinite }
+#fleche svg { width:72px; padding:12px; fill:none; stroke:#0c1a13; stroke-width:6; stroke-linecap:round; stroke-linejoin:round }
+#fleche.gauche { display:block; left:10px; --pas:-8px } #fleche.droite { display:block; right:10px; --pas:8px } #fleche.droite svg { transform:scaleX(-1) }
+@keyframes pousser { 50% { transform:translateX(var(--pas)) } }
+.haut { position:absolute; inset:max(14px, env(safe-area-inset-top)) 16px auto; display:flex; justify-content:space-between; align-items:center }
+#points { display:flex; gap:8px } #points i { width:30px; height:8px; border-radius:4px; background:#ffffff59 } #points i.fait { background:#4fe09a }
+#voix { min-height:44px; padding:0 14px; border-radius:22px; border:1px solid #ffffff80; background:#0009; color:#fff; font-size:16px }
+.panneau { position:absolute; inset:auto 0 0; padding:12px 20px max(12px, env(safe-area-inset-bottom)); text-align:center }
+#consigne { font-size:28px; line-height:1.2; font-weight:700; min-height:68px; text-wrap:balance }
+#conseil { font-size:19px; min-height:58px; color:#ffe2a0; text-wrap:balance }
+
+#signe { width:96px; height:96px; margin-top:6dvh; border-radius:50%; display:grid; place-items:center; font-size:56px; font-weight:700; color:var(--fond); background:var(--doux) }
+#signe::before { content:"?" } .oui #signe { background:var(--vert) } .oui #signe::before { content:"✓" } .non #signe { background:var(--rouge) } .non #signe::before { content:"✕" }
+.doute #signe { background:var(--orange) }
+.attente #signe { background:none; border:8px solid var(--trait); border-top-color:var(--vert); animation:rond 1s linear infinite } .attente #signe::before { content:"" } .attente .bas { visibility:hidden }
+@keyframes rond { to { transform:rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .tete *, .tete::after, #fleche { animation:none } }

@@ -1,0 +1,127 @@
+/**
+ * @ Author: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Create Time: Vendredi 01 Janvier 2027 18:22
+ * @ Description: Guide les mouvements de la tête et prend chaque photo au bon moment
+ */
+import { conseiller } from "./api.js";
+import { dire, reussi } from "./son.js";
+
+const $ = id => document.getElementById(id);
+const video = $("video");
+const pause = ms => new Promise(suite => setTimeout(suite, ms));
+const PAUSE_ENTRE = 150;
+// Assez pour reconnaître un visage, assez léger pour être envoyé plusieurs fois par seconde
+const COTE = 960;
+const COTES = { gauche: "gauche", droite: "droite" };
+let numero = 0;
+
+/** L'essai a été arrêté par la personne. */
+export class Arret extends Error {}
+
+/** Arrête l'essai en cours et éteint la caméra. */
+export function arreter() {
+  numero++;
+  globalThis.speechSynthesis?.cancel();
+  video.srcObject?.getTracks().forEach(piste => piste.stop());
+  video.srcObject = null;
+}
+
+/** Ouvre la caméra avant, et explique quoi faire si c'est refusé. */
+async function ouvrir() {
+  if (!navigator.mediaDevices) throw new Error("La caméra ne marche qu'en HTTPS. Sur un téléphone, lancez l'outil avec --telephone.");
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+  } catch (e) {
+    throw new Error(e.name === "NotAllowedError"
+      ? "La caméra est refusée. Autorisez-la dans les réglages du navigateur pour cette page, puis recommencez."
+      : "La caméra est introuvable, ou une autre application l'utilise. Fermez-la, puis recommencez.");
+  }
+  await video.play();
+}
+
+/** Prend une image, dans le vrai sens. */
+function photographier() {
+  const f = Math.min(1, COTE / Math.max(video.videoWidth, video.videoHeight));
+  const toile = Object.assign(document.createElement("canvas"), { width: Math.round(video.videoWidth * f), height: Math.round(video.videoHeight * f) });
+  toile.getContext("2d").drawImage(video, 0, 0, toile.width, toile.height);
+  return new Promise(suite => toile.toBlob(suite, "image/jpeg", 0.92));
+}
+
+/** Choisit la phrase à dire avant un mouvement, selon celui d'avant. */
+function phrase(sens, avant) {
+  if (sens === "face") return avant ? "Revenez face à l'écran" : "Regardez l'écran";
+  return avant && avant !== "face" ? `Maintenant, tournez vers la ${COTES[sens]}` : `Tournez doucement la tête vers la ${COTES[sens]}`;
+}
+
+/** Remplit l'arc du côté demandé, de 0 à 1. */
+function remplir(sens, part) {
+  for (const cote of Object.keys(COTES)) {
+    const arc = $(`arc-${cote}`), plein = cote === sens ? Math.max(0, Math.min(1, part)) * 100 : 0;
+    arc.style.strokeDasharray = `${plein} 200`; arc.style.opacity = plein > 2 ? 1 : 0;
+  }
+}
+
+/** Dit ce qu'il faut changer, ou rien si la personne est en bonne voie. */
+function conseil(avis, sens, avance) {
+  if (!avis) return "Connexion au PC perdue. Vérifiez le Wi-Fi.";
+  if (avis.probleme === "absent") return avance > 0.6 ? "Un peu trop : revenez doucement" : "Placez votre visage dans l'ovale";
+  if (avis.probleme === "plusieurs") return "Restez seul devant la caméra";
+  if (avis.probleme === "loin") return "Approchez le téléphone";
+  if (sens === "face") return Math.abs(avis.tourne) > 0.43 ? "Regardez bien en face" : avis.probleme ? "Image floue : plus de lumière, et ne bougez plus" : "";
+  const part = avis.tourne * (sens === "gauche" ? 1 : -1);
+  if (part < -0.43) return `De l'autre côté : vers la ${COTES[sens]}`;
+  if (part >= 1) return "Image floue : restez comme ça, sans bouger";
+  return part > 0.5 ? "Encore un peu" : "";
+}
+
+/** Attend que la tête soit bien placée et l'image nette, puis rend cette image même. */
+async function attendre(sens, essai) {
+  let avance = 0, precedent = "", ditA = performance.now();
+  for (;;) {
+    const image = await photographier();
+    const avis = image && await conseiller(image);
+    if (essai !== numero) throw new Arret();
+    if (avis && !avis.probleme && avis.sens === sens) return image;
+    // Visage perdu : garder le dernier avancement, qui dit s'il a trop tourné
+    if (avis && avis.probleme !== "absent") avance = avis.tourne * (sens === "gauche" ? 1 : -1);
+    remplir(sens, avance);
+    const texte = conseil(avis, sens, sens === "face" ? 0 : avance);
+    // Attendre deux avis semblables : sinon le texte clignote
+    if (texte === precedent) $("conseil").textContent = texte;
+    precedent = texte;
+    // Redire à voix haute de temps en temps : la personne ne voit peut-être pas l'écran
+    if (texte && performance.now() - ditA > 5000) { ditA = performance.now(); dire(texte); }
+    await pause(PAUSE_ENTRE);
+  }
+}
+
+/** Joue tous les mouvements du défi. Renvoie une photo par mouvement. */
+export async function suivre(demander) {
+  const essai = ++numero;
+  $("consigne").textContent = "Ouverture de la caméra"; $("conseil").textContent = ""; $("points").replaceChildren();
+  $("fleche").className = ""; remplir("", 0);
+  await ouvrir();
+  if (essai !== numero) { arreter(); throw new Arret(); }
+  // Le défi ne dure que 90 secondes : ne le demander qu'une fois la caméra autorisée
+  const defi = await demander(), photos = [];
+  $("points").replaceChildren(...defi.moves.map(() => document.createElement("i")));
+  for (const [i, sens] of defi.moves.entries()) {
+    const texte = phrase(sens, defi.moves[i - 1]);
+    $("consigne").textContent = texte; $("conseil").textContent = ""; $("anneau").classList.remove("bon");
+    // L'aperçu est en miroir : la gauche de la personne est à gauche de l'écran
+    $("fleche").className = COTES[sens] ?? "";
+    // Annoncer avant de regarder : la personne sait quoi faire avant de bouger
+    await dire(texte);
+    photos.push(await attendre(sens, essai));
+    $("points").children[i].className = "fait"; $("points").ariaLabel = `${i + 1} mouvements faits sur ${defi.moves.length}`;
+    $("anneau").classList.add("bon"); $("fleche").className = ""; remplir("", 0); $("conseil").textContent = "";
+    $("consigne").textContent = "C'est bon";
+    reussi();
+    await dire(i + 1 < defi.moves.length ? "C'est bon" : "C'est fini, merci");
+    if (essai !== numero) throw new Arret();
+  }
+  arreter();
+  return { defi, photos };
+}

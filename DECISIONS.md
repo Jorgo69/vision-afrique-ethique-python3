@@ -610,3 +610,13 @@
 - **Code secret** : la page n'a pas de clé d'accès. Sans le code du lien, les autres appareils du Wi-Fi sont refusés.
 - **Photos lourdes réduites** à 3 000 points par la page : deux photos de carte prises au téléphone dépassent vite les 10 Mo acceptés.
 - **Limites** : outil d'essai seulement, pas un moyen de publier l'API. Certains Wi-Fi publics empêchent deux appareils de se parler.
+
+## D-070 : Guider en direct au lieu de photographier au jugé
+- **Date** : 01/01/2027
+- **Statut** : Acceptée (retour de Jorgo après essai sur deux téléphones)
+- **Constat** : 3 essais réussis sur 15. La page photographiait quand la personne ne bougeait plus, sans savoir si la tête était bien placée, et n'expliquait l'erreur qu'à la fin.
+- **Quoi** : la page envoie une image plusieurs fois par seconde à l'outil (`services/guide.py`), qui applique les mêmes limites que l'analyse finale. L'image jugée bonne est celle qui est envoyée.
+- **Voix et vibration** : une personne qui tourne la tête ne voit plus l'écran. Chaque mouvement est annoncé avant, et « C'est bon » dit quand revenir. Seules les voix installées sur l'appareil servent, car les autres passent par internet.
+- **Sécurité inchangée** : l'API refait tous ses contrôles. Le guide ne calcule jamais l'empreinte et ne garde rien.
+- **Dans l'outil d'essai seulement** : le guide n'est pas encore une route de l'API. Il faudrait lui donner sa propre limite de débit, à faire quand la page aura convaincu.
+- **Netteté inchangée** : l'outil affiche sa mesure dans le terminal. Elle dira si la limite est trop stricte pour certains téléphones.

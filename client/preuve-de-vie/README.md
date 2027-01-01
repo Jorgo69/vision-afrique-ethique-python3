@@ -17,18 +17,25 @@ ENVIRONMENT=development venv/bin/python -m bancs.vivant.capturer --telephone   #
 ```
 **Avec un téléphone** : le relier au même Wi-Fi, lire le code QR affiché, puis accepter l'avertissement du navigateur (« Paramètres avancés », « Continuer »). Il est normal : le certificat vient de ce PC. Ne pas montrer le code QR à d'autres.
 
-Une seule page, sans bibliothèque. Elle affiche le mouvement, prend la photo quand la tête ne bouge plus, puis envoie les quatre photos à l'API. L'aperçu est en miroir, les photos envoyées ne le sont pas.
+Aucune bibliothèque. Un écran par étape. La caméra est jugée en direct, et chaque photo est prise quand la tête est bien placée et l'image nette (D-070). L'aperçu est en miroir, les photos envoyées ne le sont pas.
 
-**Comparer avec sa carte d'identité** : ouvrir « Comparer avec ma carte d'identité », choisir le fichier, puis suivre les mouvements. La page dit seulement si la carte correspond, et pourquoi. Elle n'affiche rien de ce qui est écrit dessus.
+**Comparer avec sa carte d'identité** : choisir « Ma carte et mon visage », ajouter les deux côtés, puis suivre la voix. La page dit seulement si la carte correspond, et pourquoi. Elle n'affiche rien de ce qui est écrit dessus.
 
 **Vie privée** : la carte n'est jamais gardée. Sans la case d'accord, rien n'est gardé. Avec, les photos restent dans `donnees-privees/vivant/`, sous un code (`p01`), jamais un nom. Protocole complet dans [bancs/vivant](../../bancs/vivant/README.md).
 
 | Fichier | Rôle | Auteur | Date |
 |---|---|---|---|
-| `index.html` | Caméra, mouvements, résultat, accord | Ibra Le Jorgo | 27/12/2026 |
+| `index.html` | Structure des cinq écrans | Ibra Le Jorgo | 27/12/2026 |
+| `style.css` | Apparence, claire ou sombre | Ibra Le Jorgo | 01/01/2027 |
+| `principal.js` | Enchaînement des écrans et résultats | Ibra Le Jorgo | 01/01/2027 |
+| `camera.js` | Guidage des mouvements et prise des photos | Ibra Le Jorgo | 01/01/2027 |
+| `son.js` | Voix, sons et vibrations | Ibra Le Jorgo | 01/01/2027 |
+| `api.js` | Appels à l'API et à l'outil | Ibra Le Jorgo | 01/01/2027 |
 
 **Historique** : 27/12/2026, création. Essayée dans Chromium avec une fausse caméra : parcours réussi en 6 secondes, photo plate refusée, caméra refusée expliquée. **Pas encore essayée par une vraie personne.**
 
 01/01/2027 : comparaison avec une carte d'identité (T-20).
 
 01/01/2027 : essai avec un téléphone, photos lourdes réduites avant l'envoi (T-21).
+
+01/01/2027 : essayée par une vraie personne sur deux téléphones, 3 réussites sur 15. Page refaite (T-22).
