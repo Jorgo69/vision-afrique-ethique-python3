@@ -12,7 +12,7 @@ Ouvre la page de capture sur ce PC, reliée à l'API.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 19:17
+@ Modified time: Vendredi 01 Janvier 2027 19:29
 """
 import argparse
 import io
@@ -93,6 +93,8 @@ async def comparer_carte(challenge: Annotated[str, Form()], photos: Annotated[li
     if carte is None:
         raise HTTPException(404, "Aucune carte sur ce PC")
     reponse = await identite.verifier(Response(), challenge, photos, UploadFile(io.BytesIO(carte), size=len(carte)))
+    # Pour relire les essais ensuite. Rien de ce qui est écrit sur la carte
+    print(f"carte : {reponse.verdict} {' '.join(reponse.raisons)}".rstrip())
     return {"verdict": reponse.verdict, "raisons": reponse.raisons}
 
 

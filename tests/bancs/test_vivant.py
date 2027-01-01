@@ -8,7 +8,7 @@ Banc de la preuve de vie : calculs vérifiés à la main, captures gardées et e
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 19:17
+@ Modified time: Vendredi 01 Janvier 2027 19:29
 """
 import datetime as dt
 from pathlib import Path
@@ -164,7 +164,7 @@ def test_page_servie() -> None:
     assert page.get("/../capturer.py").status_code == 404
 
 
-def test_carte_du_pc_sans_rien_en_montrer(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_carte_du_pc_sans_rien_en_montrer(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     """Le téléphone reçoit le verdict, jamais la carte ni ce qui est écrit dessus."""
     page = TestClient(capturer.serveur)
     envoi = [("photos", (f"{i}.jpg", b"x", "image/jpeg")) for i in range(4)]
@@ -185,6 +185,8 @@ def test_carte_du_pc_sans_rien_en_montrer(monkeypatch: pytest.MonkeyPatch) -> No
     assert page.get("/carte").json() == {"prete": True}
     reponse = page.post("/api/essai/carte", data={"challenge": "c"}, files=envoi)
     assert reponse.json() == {"verdict": "correspond", "raisons": []}
+    # Le PC note le verdict, sans rien de la carte
+    assert "carte : correspond\n" in (ecrit := capsys.readouterr().out) and "ERIKSSON" not in ecrit
     assert recu == {"challenge": "c", "photos": 4, "piece": b"ma carte", "taille": 8}
 
 
