@@ -168,3 +168,4 @@ Même règle que `DECISIONS.md` : on ajoute, on n'efface pas.
 - **Constat** : la norme met alors la fin du numéro plus loin sur la ligne. Ses deux exemples officiels donnaient `lignes_codees_illisibles`.
 - **Correction** : numéro lu en entier, avec son chiffre de contrôle. Un nom peut-être coupé est aussi signalé (`nom_coupe`).
 - **À surveiller** : sur une image de presse de la carte béninoise, les deux lignes visibles font 31 signes au lieu de 30, et le dernier chiffre est faux. Numéro et dates sont justes. Rien n'est assoupli avant d'avoir vu de vraies cartes.
+- **Suite du 01/01/2027** : une vraie carte béninoise respecte la norme, trois lignes de 30 signes et tous les contrôles justes. L'image de presse n'était pas fidèle : le contrôle reste strict.

@@ -12,7 +12,7 @@ Les modèles sont chargés à la première demande, pour économiser la mémoire
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 16:13
+@ Modified time: Vendredi 01 Janvier 2027 17:31
 """
 
 import threading
@@ -166,6 +166,9 @@ class Analyse:
     position: NDArray[np.float32]
 
 
+_AUTRES_SENS = (cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE, cv2.ROTATE_180)
+
+
 def empreinte_du_visage(contenu: bytes) -> NDArray[np.float32]:
     """@returns l'empreinte seule. Mêmes refus que analyser_visage"""
     return analyser_visage(contenu).empreinte
@@ -176,7 +179,7 @@ def analyser_visage(contenu: bytes, piece: bool = False) -> Analyse:
     Trouve et décrit le seul visage d'une photo.
 
     @param contenu - fichier image déjà contrôlé
-    @param piece - True pour le portrait d'une pièce d'identité, à côté de sa copie plus petite
+    @param piece - True pour le portrait d'une pièce d'identité, à côté de sa copie plus petite, dans n'importe quel sens
     @returns son empreinte et la position de ses points
     @throws ImageRefusee si la photo est inutilisable, avec la raison
     @throws RuntimeError si les modèles manquent ou tombent en panne
@@ -196,6 +199,13 @@ def analyser_visage(contenu: bytes, piece: bool = False) -> Analyse:
 
     try:
         visages = modele.detecter(image)
+        # Scan d'une carte : les deux faces sont souvent posées dans des sens différents
+        for sens in _AUTRES_SENS if piece else ():
+            if visages:
+                break
+            tournee = cv2.rotate(image, sens)
+            if visages := modele.detecter(tournee):
+                image = tournee
     except Exception as e:
         logger.error("Recherche de visage en panne", exc_info=True)
         raise RuntimeError("FACE_DETECTION_FAILED") from e

@@ -580,3 +580,15 @@
 - **Programme lancé à chaque page** puis arrêté : quelques secondes de plus, mais 2,4 Go rendus entre deux pages, et un plantage n'arrête pas l'API.
 - **Réponse sans fin refusée** : un modèle qui tourne en boucle ajouterait de fausses ventes.
 - **Limites** : Linux x86_64 seulement, page droite seulement, aucune vraie page de ventes encore essayée.
+
+## D-067 : Accepter PDF, HEIC, AVIF, TIFF et BMP pour une pièce d'identité
+- **Date** : 01/01/2027
+- **Statut** : Acceptée (demande de Jorgo)
+- **Pourquoi** : une carte scannée arrive souvent en PDF, et un iPhone enregistre en HEIC.
+- **Programme à part** : ces lecteurs sont compliqués, donc les plus attaqués. Ils tournent hors de l'API : 20 secondes de calcul et 1,5 Go au plus, aucune clé transmise. Un fichier qui les fait planter ne touche pas l'API.
+- **PDF** : deux pages au plus, dessinées à la taille d'une feuille à 300 points par pouce. Scripts, liens et pièces jointes jamais ouverts.
+- **Bibliothèques** : pypdfium2 (Apache-2.0 et BSD) et pi-heif (BSD, avec libheif sous LGPL). pillow-heif écarté, car il contient un codeur sous GPL.
+- **Pièces seulement** : les photos du visage et du cahier gardent leurs trois formats.
+- **Portrait cherché dans tous les sens** : sur un vrai scan, la face avec la photo était couchée et l'autre droite. Le portrait n'était pas trouvé.
+- **Mesuré** : une vraie carte béninoise, en local et sans rien en garder. Lignes codées toutes justes (trois lignes de 30 signes) et portrait trouvé, dans les 8 formats, même très compressée, réduite de moitié ou couchée.
+- **Limites** : une seule vraie carte. La ressemblance entre son portrait et une personne n'a pas été essayée.

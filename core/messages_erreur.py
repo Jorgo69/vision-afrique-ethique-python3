@@ -12,7 +12,7 @@ Texte de chaque erreur : ce qui ne va pas, et quoi faire.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 16:56
+@ Modified time: Vendredi 01 Janvier 2027 17:27
 """
 from core.codes_erreur import ErrorCode
 
@@ -35,6 +35,11 @@ ERROR_MESSAGES: dict[ErrorCode, dict[str, str]] = {
     ErrorCode.IMAGE_CORRUPTED: {
         "message": "Image corrompue ou illisible",
         "details": "Le fichier ne peut pas être décodé. Vérifiez que c'est une image valide (JPEG, PNG, WebP)."
+    },
+
+    ErrorCode.PDF_REFUSED: {
+        "message": "Ce PDF ne peut pas être lu",
+        "details": "Deux pages au plus, sans mot de passe. Vous pouvez aussi envoyer une photo."
     },
 
     ErrorCode.INVALID_IMAGE_FORMAT: {

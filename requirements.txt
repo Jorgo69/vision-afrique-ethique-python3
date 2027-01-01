@@ -23,6 +23,12 @@ opencv-python-headless==4.8.1.78
 # Pillow : Lecture du format et des dimensions sans ouvrir l'image (T-11)
 pillow==13.0.0
 
+# pypdfium2 : Dessine les pages d'un PDF, sans scripts (Apache-2.0 et BSD-3-Clause)
+pypdfium2==5.16.1
+
+# pi-heif : Lit les photos HEIC des iPhone. Lecture seule, donc sans le codeur x265 sous GPL (BSD-3-Clause, libheif LGPL)
+pi-heif==1.4.0
+
 # NumPy : Manipulation des vecteurs et matrices (embeddings = tableaux numpy)
 numpy==1.26.4
 

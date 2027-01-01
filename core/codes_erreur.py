@@ -12,7 +12,7 @@ Codes d'erreur de l'API.
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 16:56
+@ Modified time: Vendredi 01 Janvier 2027 17:27
 """
 from enum import Enum
 
@@ -26,6 +26,7 @@ class ErrorCode(str, Enum):
     IMAGE_DIMENSIONS_TOO_LARGE = "IMAGE_DIMENSIONS_TOO_LARGE"
     IMAGE_CORRUPTED = "IMAGE_CORRUPTED"
     INVALID_IMAGE_FORMAT = "INVALID_IMAGE_FORMAT"
+    PDF_REFUSED = "PDF_REFUSED"
     IMAGE_TOO_SMALL = "IMAGE_TOO_SMALL"
     MULTIPLE_FACES = "MULTIPLE_FACES"
     FACE_TOO_SMALL = "FACE_TOO_SMALL"
