@@ -26,6 +26,8 @@ from identite.mrz import lire_mrz
 from services import conversion
 from services.controle_image import ImageRefusee
 from services.conversion import en_images
+from services.portrait import trouver_portrait
+from services.qualite_visage import portrait_principal
 from tests.identite.test_mrz import CARTE
 from tests.test_identite import PIECES, controler
 from tests.test_preuve_de_vie import ModeleDeTetes, erreur, modele, photo
@@ -149,6 +151,41 @@ async def test_pdf_recto_verso(client: AsyncClient, modele: ModeleDeTetes, monke
     assert (await controler(client, b"%PDF-")).json()["raisons"] == ["piece_expiree"]
     monkeypatch.undo()
     assert erreur(await controler(client, b"%PDF-1.4"))[:2] == (400, "PDF_REFUSED")
+
+
+class Faux:
+    """Visage donné par un faux détecteur : largeur, place et certitude."""
+
+    def __init__(self, largeur: float, certitude: float, x: float = 400, y: float = 400) -> None:
+        """Place un visage carré."""
+        self.largeur = largeur
+        self.position = np.array([x, y, largeur, largeur, *[0] * 10, certitude], np.float32)
+
+
+def test_sens_le_plus_sur() -> None:
+    """Un visage couché mal vu dans un sens ne cache pas le bon sens. Puis un second regard, sans la copie pâle."""
+    image, vues = np.zeros((1000, 800, 3), np.uint8), []
+    reponses = iter([[Faux(100, 0.75)], [], [Faux(100, 0.95), Faux(40, 0.9)], [], [Faux(40, 0.99), Faux(104, 0.97)]])
+
+    def detecter(vue: np.ndarray) -> list[Faux]:
+        """Note la taille de l'image regardée."""
+        vues.append(vue.shape[:2])
+        return next(reponses)
+
+    cadre, visage = trouver_portrait(image, detecter, portrait_principal)
+    assert vues == [(1000, 800), (800, 1000), (800, 1000), (1000, 800), (250, 250)]
+    assert (cadre.shape[:2], visage.largeur) == ((250, 250), 104)
+
+
+def test_portrait_au_bord_et_absent() -> None:
+    """Second regard sans résultat : le premier est gardé. Aucun visage : refus."""
+    image = np.zeros((500, 500, 3), np.uint8)
+    reponses = iter([[Faux(100, 0.9, 0, 0)], [], [], [], []])
+    vue, visage = trouver_portrait(image, lambda _: next(reponses), portrait_principal)
+    assert (vue.shape, visage.largeur) == (image.shape, 100)
+    with pytest.raises(ImageRefusee) as refus:
+        trouver_portrait(image, lambda _: [], portrait_principal)
+    assert refus.value.code is ErrorCode.NO_FACE_DETECTED
 
 
 @pytest.mark.modele

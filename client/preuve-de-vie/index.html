@@ -4,6 +4,10 @@
   @ Email: ibralejorgo@gmail.com
   @ Create Time: Dimanche 27 Décembre 2026 10:05
   @ Description: Page de capture de la preuve de vie : caméra, mouvements à suivre, résultat (T-14)
+
+  @ Modified by: Ibra Le Jorgo
+  @ Email: ibralejorgo@gmail.com
+  @ Modified time: Vendredi 01 Janvier 2027 17:53
 -->
 <html lang="fr">
 <head>
@@ -37,7 +41,7 @@
   #resultat { padding:14px 16px; border-radius:10px; border:2px solid var(--trait); background:var(--carte); white-space:pre-line }
   #resultat:empty { display:none } #resultat.oui { border-color:var(--vert) } #resultat.non { border-color:var(--rouge) }
   details { margin-top:28px; border-top:1px solid var(--trait); padding-top:14px } summary { cursor:pointer; font-weight:600 }
-  label { display:block; margin:12px 0 } select,input[type=text] { font:inherit; padding:8px; border-radius:8px; border:1px solid var(--trait); background:var(--carte); color:inherit; width:100% }
+  label { display:block; margin:12px 0 } select,input[type=text],input[type=file] { font:inherit; padding:8px; border-radius:8px; border:1px solid var(--trait); background:var(--carte); color:inherit; width:100% }
   small { color:var(--doux) }
 </style>
 </head>
@@ -54,6 +58,16 @@
     <button id="arreter" class="second" disabled>Recommencer</button>
   </div>
   <div id="resultat" role="status"></div>
+
+  <details>
+    <summary>Comparer avec ma carte d'identité</summary>
+    <label>Carte scannée ou photographiée : PDF ou image, avec le portrait
+      <input type="file" id="piece" accept="image/*,.pdf,.heic,.heif"></label>
+    <label>Autre face, si elle est dans un second fichier
+      <input type="file" id="verso" accept="image/*,.pdf,.heic,.heif"></label>
+    <button id="comparer" disabled>Comparer ma carte et mon visage</button>
+    <p><small>Tout reste sur ce PC. La carte n'est jamais gardée, et cette page n'affiche ni nom, ni numéro, ni date.</small></p>
+  </details>
 
   <details>
     <summary>Garder les photos pour mesurer les erreurs</summary>
@@ -82,6 +96,19 @@ const CONSEILS = {
   face: "Regardez l'écran bien en face, la tête droite.",
   gauche: "Tournez plus nettement la tête vers votre gauche, à mi-chemin de l'épaule.",
   droite: "Tournez plus nettement la tête vers votre droite, à mi-chemin de l'épaule.",
+};
+// Réponses du contrôle d'identité, sans rien de ce qui est écrit sur la carte
+const VERDICTS = {
+  correspond: ["Cette carte correspond à la personne devant la caméra.", "oui"],
+  ne_correspond_pas: ["Le visage ne correspond pas au portrait de la carte.", "non"],
+  a_verifier: ["Résultat incertain : une personne devrait regarder.", ""],
+};
+const RAISONS = {
+  visage_different: "Le visage et le portrait sont différents.",
+  visage_incertain: "Le visage ressemble au portrait, mais pas sur toutes les photos.",
+  portrait_illisible: "Le portrait de la carte n'est pas assez net ou pas trouvé.",
+  lignes_codees_illisibles: "Les lignes pleines de « < » n'ont pas été lues. Ajoutez l'autre face, ou une image plus nette.",
+  piece_expiree: "La carte n'est plus valable.",
 };
 // Une photo part quand l'image ne bouge plus pendant ce temps, en millisecondes
 const CALME = 500;
@@ -189,7 +216,7 @@ async function jouer(route) {
   const numero = ++essai;
   let ordres = [];
   montrer(""); $("avance").value = 0;
-  $("enregistrer").disabled = $("verifier").disabled = true; $("arreter").disabled = false;
+  $("enregistrer").disabled = $("verifier").disabled = $("comparer").disabled = true; $("arreter").disabled = false;
   try {
     await ouvrir();
     son ??= new AudioContext();
@@ -212,11 +239,16 @@ async function jouer(route) {
     corps.append("challenge", challenge);
     photos.forEach((p, i) => corps.append("photos", p, `${i + 1}.jpg`));
     if (route === "/face/verifier") corps.append("token_reference", token);
+    if (route === "/identite/verifier") for (const nom of ["piece", "verso"]) if ($(nom).files[0]) corps.append(nom, $(nom).files[0], nom);
     // Garder avant de lire la réponse : un refus doit compter dans la mesure
     const [reponse] = await Promise.all([appeler(route, corps).catch(e => e), garder(moves, photos)]);
     if (reponse instanceof Error) throw reponse;
     if (numero !== essai) throw null;
     if (reponse.token) { token = reponse.token; montrer("Preuve de vie réussie. Vous êtes enregistré jusqu'à la fermeture de cette page.", "oui"); }
+    else if (reponse.verdict) {
+      const [texte, etat] = VERDICTS[reponse.verdict];
+      montrer([texte, ...reponse.raisons.map(r => `• ${RAISONS[r]}`), reponse.piece ? "• Lignes codées lues, contrôles justes." : ""].filter(Boolean).join("\n"), etat);
+    }
     else if (reponse.match_found) montrer("C'est bien vous.", "oui");
     else montrer("Ce n'est pas la personne enregistrée.", "non");
   } catch (e) {
@@ -233,11 +265,14 @@ async function jouer(route) {
 function terminer() {
   $("consigne").textContent = "Placez votre visage dans l'ovale"; $("etape").textContent = "";
   $("fleche").className = $("ovale").className = "";
-  $("enregistrer").disabled = false; $("verifier").disabled = !token; $("arreter").disabled = true;
+  $("enregistrer").disabled = false; $("verifier").disabled = !token; $("comparer").disabled = !$("piece").files[0]; $("arreter").disabled = true;
 }
 
 $("enregistrer").onclick = () => jouer("/face/enregistrer");
 $("verifier").onclick = () => jouer("/face/verifier");
+$("comparer").onclick = () => { $("cadre").scrollIntoView({ block: "start" }); jouer("/identite/verifier"); };
+// Sans toucher à un essai en cours
+$("piece").onchange = () => { $("comparer").disabled = !$("piece").files[0] || !$("arreter").disabled; };
 $("arreter").onclick = () => { essai++; $("avance").value = 0; montrer(""); terminer(); };
 fetch("/essais").then(r => r.json()).then(afficherCompte).catch(() => {});
 ouvrir().catch(e => montrer(e.message, "non"));

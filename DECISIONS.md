@@ -592,3 +592,11 @@
 - **Portrait cherché dans tous les sens** : sur un vrai scan, la face avec la photo était couchée et l'autre droite. Le portrait n'était pas trouvé.
 - **Mesuré** : une vraie carte béninoise, en local et sans rien en garder. Lignes codées toutes justes (trois lignes de 30 signes) et portrait trouvé, dans les 8 formats, même très compressée, réduite de moitié ou couchée.
 - **Limites** : une seule vraie carte. La ressemblance entre son portrait et une personne n'a pas été essayée.
+
+## D-068 : Portrait cherché dans les quatre sens, puis de plus près
+- **Date** : 01/01/2027
+- **Statut** : Acceptée. Complète D-067, qui s'arrêtait au premier sens où un visage était vu.
+- **Pourquoi** : un visage couché est parfois trouvé quand même, avec les yeux mal placés. La bonne personne était alors refusée.
+- **Règle** : garder le sens où le visage est le plus sûr, puis le chercher de nouveau dans un cadre serré.
+- **Mesuré** : 72 personnes de photos publiques, portrait de 25 mm sur une feuille A4 simulée. Portrait couché : 13,9 % de refus à tort avant, 0 après. Aucun inconnu accepté.
+- **Limites** : scans simulés, et aucun visage africain mesuré à part.

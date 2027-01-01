@@ -18,6 +18,7 @@
 | `choix_lecture.py` | Lecture légère ou précise : besoins, fichiers, choix gardé | Ibra Le Jorgo | 01/01/2027 |
 | `installer.py` | Commande d'installation, qui s'adapte à la machine | Ibra Le Jorgo | 01/01/2027 |
 | `qualite_visage.py` | Refuse plusieurs visages, un visage trop petit ou flou | Ibra Le Jorgo | 27/12/2026 |
+| `portrait.py` | Portrait d'une pièce, même petit ou couché | Ibra Le Jorgo | 01/01/2027 |
 | `pose.py` | Sens de la tête : de face, à gauche, à droite, ou pas assez net | Ibra Le Jorgo | 27/12/2026 |
 | `defi.py` | Défi de la preuve de vie : ordres au hasard, signés, à usage unique | Ibra Le Jorgo | 27/12/2026 |
 | `preuve_de_vie.py` | Photos conformes au défi, même personne partout, comparaison au token | Ibra Le Jorgo | 27/12/2026 |

@@ -13,7 +13,7 @@
 
 ## Protocole
 1. **Accord écrit** de chaque personne : à quoi servent ses photos, où elles sont, comment les faire effacer.
-2. `venv/bin/python -m bancs.vivant.capturer`, puis http://localhost:8020. Ouvrir « Garder les photos », cocher l'accord, choisir un code par personne (`p01`, `p02`) et le type d'essai.
+2. `ENVIRONMENT=development venv/bin/python -m bancs.vivant.capturer`, puis http://localhost:8020. Ouvrir « Garder les photos », cocher l'accord, choisir un code par personne (`p01`, `p02`) et le type d'essai.
 3. **Vraie personne d'abord** : son premier essai réussi l'enregistre, les suivants sont comparés à lui.
 4. **Attaques** : garder le code de la personne imitée. Suivre les consignes en inclinant la photo, en l'approchant, en la courbant. Chercher vraiment à tromper le système.
 5. Garder **tous** les essais, ratés compris. En jeter fausserait la mesure.
