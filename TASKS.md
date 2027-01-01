@@ -44,6 +44,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-17 | `feat/identite` | Contrôle d'identité : pièce, portrait et personne présente (D-065) | Chaque verdict a son test, un doute va à un humain | Code terminé, mesure sur de vraies pièces à faire |
 | T-18 | `feat/installation` | Installation selon la machine, lecture précise en arrière-plan (D-066) | Le choix se change en une commande, sans toucher au code | Fait |
 | T-19 | `feat/identite-pdf` | PDF, HEIC, AVIF, TIFF et BMP pour une pièce d'identité (D-067) | Une vraie carte scannée est lue, un fichier piégé ne touche pas l'API | Fait |
+| T-20 | `feat/essai-carte` | Essayer sa carte d'identité avec sa caméra, portrait couché mieux lu (D-068) | Une personne compare seule sa carte et son visage, sans rien montrer | Page prête, à essayer par de vraies personnes |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -104,3 +105,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **01/01/2027** : E-021 corrigé, numéros longs lus et noms coupés signalés.
 - **01/01/2027** : T-18 terminée. `python -m services.installer` choisit `leger` ou `precis` selon la machine (D-066). Lecture précise essayée en vrai dans Docker, 2 processeurs et 4 Go : 143 secondes, aucune faute sur une page de ventes simulée. 12 erreurs volontaires : 11 repérées, puis toutes après ajout d'un contrôle.
 - **01/01/2027** : T-19 terminée. Une pièce d'identité se lit aussi en PDF, HEIC, AVIF, TIFF et BMP (D-067). Une vraie carte béninoise essayée en local : lignes codées justes et portrait trouvé dans les 8 formats. Elle a révélé qu'un portrait couché n'était pas trouvé : corrigé. 8 erreurs volontaires : 5 repérées, 2 de plus après ajout de contrôles ; la dernière est arrêtée par un second contrôle.
+- **01/01/2027** : T-20, page prête. `client/preuve-de-vie` compare une carte à la personne devant la caméra, sans rien afficher de la carte. Essayée dans Chromium avec une fausse caméra. **Il manque l'essai par de vraies personnes.** Un portrait couché faisait refuser la bonne personne 14 fois sur 100 : corrigé (D-068).

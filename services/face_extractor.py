@@ -12,7 +12,7 @@ Les modèles sont chargés à la première demande, pour économiser la mémoire
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 17:31
+@ Modified time: Vendredi 01 Janvier 2027 17:51
 """
 
 import threading
@@ -29,6 +29,7 @@ from core.errors import ErrorCode
 from core.logger import setup_logger
 from services.controle_image import ImageRefusee
 from services.modeles import SFACE, YUNET, verifier
+from services.portrait import trouver_portrait
 from services.qualite_visage import controler_nettete, controler_visages, portrait_principal
 
 logger = setup_logger(__name__)
@@ -166,9 +167,6 @@ class Analyse:
     position: NDArray[np.float32]
 
 
-_AUTRES_SENS = (cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE, cv2.ROTATE_180)
-
-
 def empreinte_du_visage(contenu: bytes) -> NDArray[np.float32]:
     """@returns l'empreinte seule. Mêmes refus que analyser_visage"""
     return analyser_visage(contenu).empreinte
@@ -198,24 +196,19 @@ def analyser_visage(contenu: bytes, piece: bool = False) -> Analyse:
         raise ImageRefusee(ErrorCode.IMAGE_TOO_SMALL)
 
     try:
-        visages = modele.detecter(image)
-        # Scan d'une carte : les deux faces sont souvent posées dans des sens différents
-        for sens in _AUTRES_SENS if piece else ():
-            if visages:
-                break
-            tournee = cv2.rotate(image, sens)
-            if visages := modele.detecter(tournee):
-                image = tournee
+        if piece:
+            image, visage = trouver_portrait(image, modele.detecter, portrait_principal)
+        else:
+            visages = modele.detecter(image)
+    except ImageRefusee:
+        raise
     except Exception as e:
         logger.error("Recherche de visage en panne", exc_info=True)
         raise RuntimeError("FACE_DETECTION_FAILED") from e
 
     # Tout refuser avant le calcul de l'empreinte, qui prend le plus de temps
-    largeurs = [visage.largeur for visage in visages]
-    if piece:
-        visage = visages[portrait_principal(largeurs)]
-    else:
-        controler_visages(largeurs)
+    if not piece:
+        controler_visages([v.largeur for v in visages])
         visage = visages[0]
     redresse = modele.redresser(image, visage)
     controler_nettete(redresse)
