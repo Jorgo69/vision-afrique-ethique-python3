@@ -3,6 +3,10 @@
  * @ Email: ibralejorgo@gmail.com
  * @ Create Time: Vendredi 01 Janvier 2027 18:22
  * @ Description: Parcours de la preuve de vie avec une fausse caméra qui montre une tête qui tourne (T-22)
+ *
+ * @ Modified by: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Modified time: Vendredi 01 Janvier 2027 19:58
  */
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -41,10 +45,33 @@ page.waitForSelector("#fleche.gauche, #fleche.droite").then(() => vue("camera"))
 assert.equal(await photographier(), "Votre visage est retenu");
 await vue("retenu");
 await page.click("#action");
+
+// Caméra arrière : pas de miroir, flèche du bon côté, phrases pour quelqu'un qui ne voit pas l'écran
+await page.locator("[value=arriere] + span").click();
+assert.ok(await page.isVisible("#aide-arriere"));
+await vue("arriere");
+const phrases = page.evaluate(() => new Promise(suite => {
+  const vues = [];
+  new MutationObserver(() => {
+    const texte = document.querySelector("#consigne").textContent, fleche = document.querySelector("#fleche").className;
+    if (vues.at(-1)?.[0] !== texte) vues.push([texte, fleche, getComputedStyle(document.querySelector("#video")).transform]);
+    else vues.at(-1)[1] ||= fleche;
+    if (!document.querySelector("#resultat").hidden) suite(vues);
+  }).observe(document.body, { subtree: true, childList: true, attributes: true });
+}));
 assert.equal(await photographier(), "C'est bien vous");
+for (const [texte, fleche, transform] of await phrases) {
+  assert.ok(!texte.includes("écran"), texte);
+  if (/gauche|droite/.test(texte)) assert.equal(fleche, texte.includes("gauche") ? "droite" : "gauche", texte);
+  if (/Tournez|Regardez|Revenez/.test(texte)) assert.equal(transform, "none");
+}
+await page.click("#resultat [data-vers=accueil]");
+await page.click("#sans-carte");
+await page.locator("[value=avant] + span").click();
+assert.ok(await page.isHidden("#aide-arriere"));
+await page.click("#avant-retour");
 
 // Carte fictive, sans portrait : la page dit quoi changer, et n'affiche rien de la carte
-await page.click("#resultat [data-vers=accueil]");
 await page.click("#avec-carte");
 assert.ok(await page.isDisabled("#carte-suite"));
 await page.setInputFiles("#piece", "tests/fixtures/piece_carte.jpg");

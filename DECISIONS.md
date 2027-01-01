@@ -630,3 +630,12 @@
 - **Taille inchangée** : chercher le visage dans une image plus petite serait plus rapide, mais l'avis pourrait différer de l'analyse finale.
 - **Journaux** : une image bien jugée n'écrit rien en temps normal. En mode DEBUG, sa netteté et la taille du visage, jamais l'image.
 - **Limites** : une seule analyse à la fois par défaut. Pendant un contrôle de carte (2 à 3 secondes), le guidage des autres personnes attend.
+
+## D-072 : Laisser choisir la caméra arrière
+- **Date** : 01/01/2027
+- **Statut** : Acceptée (demande de Jorgo)
+- **Pourquoi** : sur un téléphone simple, la caméra avant donne beaucoup d'images floues. La caméra arrière est souvent meilleure. La limite de netteté, elle, ne baisse pas : deux inconnus flous se ressemblent.
+- **Sans écran** : la personne ne le voit plus. La voix dit tout, plus souvent, et annonce la fin. Sans voix française sur le téléphone, la page conseille de se faire aider.
+- **Sans miroir** : l'image est montrée telle quelle, donc la flèche et l'arc changent de côté.
+- **Conseil automatique** : après environ 10 secondes d'images floues, la page propose la caméra arrière.
+- **Limites** : pas encore essayée sur un vrai téléphone. La caméra arrière sert aussi à filmer quelqu'un d'autre : la preuve de vie dit qu'une personne est présente, pas qu'elle est d'accord.

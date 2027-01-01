@@ -3,6 +3,10 @@
  * @ Email: ibralejorgo@gmail.com
  * @ Create Time: Vendredi 01 Janvier 2027 18:22
  * @ Description: Voix, sons et vibrations, pour guider une personne qui ne voit plus l'écran
+ *
+ * @ Modified by: Ibra Le Jorgo
+ * @ Email: ibralejorgo@gmail.com
+ * @ Modified time: Vendredi 01 Janvier 2027 19:58
  */
 let contexte = null, active = true;
 
@@ -21,6 +25,9 @@ export function preparer() {
 function voixLocale() {
   return speechSynthesis.getVoices().find(v => v.lang.startsWith("fr") && v.localService);
 }
+
+/** Dit si la voix peut guider seule, sans l'écran. */
+export const voixPossible = () => active && !!globalThis.speechSynthesis && !!voixLocale();
 
 /** Dit une phrase et attend sa fin. Sans voix, laisse le temps de la lire. */
 export function dire(texte) {
