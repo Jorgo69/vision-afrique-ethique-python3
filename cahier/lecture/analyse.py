@@ -5,6 +5,10 @@ Transforme le texte d'une page en lignes à confirmer.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:41
 @ Description: Règles fixes, sans IA. Ce qui n'est pas compris est illisible, jamais deviné
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 15:04
 """
 import datetime as dt
 from collections.abc import Iterable, Sequence
@@ -41,6 +45,8 @@ class Lecture:
 
     page: Page
     texte: tuple[str, ...]
+    # Lignes où un nombre a été vu, même illisible
+    chiffrees: int
 
 
 def analyser(lignes: Iterable[str], date_envoi: dt.date) -> Lecture:
@@ -56,6 +62,7 @@ def analyser(lignes: Iterable[str], date_envoi: dt.date) -> Lecture:
     total: Champ[Montant] = Manque.ABSENT
     # Une date seule vaut pour toutes les lignes qui suivent
     date: Champ[dt.date] = Manque.ABSENT
+    chiffrees = 0
 
     for brute in lignes:
         # Deux signes sans chiffre : un trait ou une tache, pas une ligne
@@ -72,8 +79,9 @@ def analyser(lignes: Iterable[str], date_envoi: dt.date) -> Lecture:
             # Deux totaux sur une page : impossible de savoir lequel est le bon
             total = _total(jetons) if total is Manque.ABSENT else Manque.ILLISIBLE
         else:
+            chiffrees += any(isinstance(j, Nombre | Illisible) for j in jetons)
             resultat.append(_ligne(jetons, date, lettres_corrigees(brute)))
-    return Lecture(Page(tuple(resultat), total), tuple(texte))
+    return Lecture(Page(tuple(resultat), total), tuple(texte), chiffrees)
 
 
 def _est_total(jetons: Sequence[Jeton]) -> bool:

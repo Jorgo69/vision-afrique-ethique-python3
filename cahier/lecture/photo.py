@@ -5,6 +5,10 @@ De la photo à la page proposée. La photo n'est jamais gardée (D-059).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:52
 @ Description: Copie propre, lecture, conseil si la photo est floue
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 15:04
 """
 import datetime as dt
 from dataclasses import dataclass
@@ -25,6 +29,9 @@ from services.copie_propre import ouvrir_proprement
 # Une page de cahier tient dans 2 000 pixels, et le moteur réduit de toute façon au-delà
 COTE_MAX = 2_000
 LIGNES_MAX = 100
+# Une ligne sur trois au moins doit porter un nombre. Mesuré : 21 % au plus sur des pages d'école et de notes,
+# 75 % au moins sur des pages de ventes, même mal lues (D-063)
+PART_CHIFFREE = 3
 # Entre un flou léger, lu sans faute sur les pages d'essai, et un flou qui fait perdre des sommes
 NETTETE_MIN = 0.002
 
@@ -50,7 +57,7 @@ def lire_photo(contenu: bytes, date_envoi: dt.date) -> PhotoLue:
     @param contenu - fichier reçu, quelconque
     @param date_envoi - jour du serveur
     @returns la page proposée
-    @throws ImageRefusee si la photo est piégée, sans texte, ou contient trop de lignes
+    @throws ImageRefusee si la photo est piégée, sans texte, sans ventes, ou contient trop de lignes
     """
     propre = ouvrir_proprement(contenu)
     propre.thumbnail((COTE_MAX, COTE_MAX))
@@ -60,6 +67,9 @@ def lire_photo(contenu: bytes, date_envoi: dt.date) -> PhotoLue:
 
     if not lecture.page.lignes and lecture.page.total is Manque.ABSENT:
         raise ImageRefusee(ErrorCode.NO_TEXT_FOUND)
+    # Une page d'école donnerait des dizaines de ventes vides à jeter une par une
+    if lecture.page.total is Manque.ABSENT and lecture.chiffrees * PART_CHIFFREE < len(lecture.page.lignes):
+        raise ImageRefusee(ErrorCode.NOT_A_SALES_PAGE)
     # Couper en silence ferait disparaître des ventes
     if len(lecture.page.lignes) > LIGNES_MAX:
         raise ImageRefusee(ErrorCode.TOO_MANY_LINES)

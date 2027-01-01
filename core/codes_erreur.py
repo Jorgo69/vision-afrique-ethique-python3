@@ -9,6 +9,10 @@ Codes d'erreur de l'API.
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 11:15
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 15:04
 """
 from enum import Enum
 
@@ -71,4 +75,5 @@ class ErrorCode(str, Enum):
     NOTEBOOK_FULL = "NOTEBOOK_FULL"
     PHOTO_ALREADY_SENT = "PHOTO_ALREADY_SENT"
     NO_TEXT_FOUND = "NO_TEXT_FOUND"
+    NOT_A_SALES_PAGE = "NOT_A_SALES_PAGE"
     TOO_MANY_LINES = "TOO_MANY_LINES"
