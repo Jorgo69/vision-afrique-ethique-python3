@@ -8,19 +8,25 @@ Banc de la preuve de vie : calculs vérifiés à la main, captures gardées et e
 
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
-@ Modified time: Vendredi 01 Janvier 2027 18:24
+@ Modified time: Vendredi 01 Janvier 2027 19:17
 """
+import datetime as dt
 from pathlib import Path
 
 import numpy as np
 import pytest
+from fastapi import UploadFile
 from fastapi.testclient import TestClient
 
+from api.endpoints import identite
+from api.endpoints.identite import ControleIdentite, PieceLue
 from bancs.vivant import capturer, rejouer
 from bancs.vivant.captures import Essai, compter, effacer, garder, relire
 from bancs.vivant.mesures import ACCEPTE, Resultat, barre, erreurs, rapport
 from bancs.vivant.rejouer import Reference
 from core.errors import ErrorCode
+from identite.decision import Verdict
+from identite.mrz import Format
 from services.controle_image import ImageRefusee
 from services.pose import Sens
 
@@ -156,3 +162,36 @@ def test_page_servie() -> None:
     for adresse in ("/", "/style.css", "/principal.js", "/camera.js", "/son.js", "/api.js"):
         assert page.get(adresse).status_code == 200
     assert page.get("/../capturer.py").status_code == 404
+
+
+def test_carte_du_pc_sans_rien_en_montrer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Le téléphone reçoit le verdict, jamais la carte ni ce qui est écrit dessus."""
+    page = TestClient(capturer.serveur)
+    envoi = [("photos", (f"{i}.jpg", b"x", "image/jpeg")) for i in range(4)]
+    assert page.get("/carte").json() == {"prete": False}
+    assert page.post("/api/essai/carte", data={"challenge": "c"}, files=envoi).status_code == 404
+
+    recu: dict[str, object] = {}
+
+    async def faux(reponse: object, challenge: str, photos: list[UploadFile], piece: UploadFile) -> ControleIdentite:
+        """Remplace le contrôle : note ce qu'il reçoit, et lit une carte fictive."""
+        recu.update(challenge=challenge, photos=len(photos), piece=await piece.read(), taille=piece.size)
+        jour = dt.date(1974, 8, 12)
+        lue = PieceLue(format=Format.CARTE, emetteur="UTO", numero="D23145890", nom="ERIKSSON", prenoms="ANNA", nationalite="UTO", naissance=jour, sexe="F", expiration=jour, nom_coupe=False)
+        return ControleIdentite(verdict=Verdict.CORRESPOND, raisons=[], piece=lue)
+
+    monkeypatch.setattr(capturer, "carte", b"ma carte")
+    monkeypatch.setattr(identite, "verifier", faux)
+    assert page.get("/carte").json() == {"prete": True}
+    reponse = page.post("/api/essai/carte", data={"challenge": "c"}, files=envoi)
+    assert reponse.json() == {"verdict": "correspond", "raisons": []}
+    assert recu == {"challenge": "c", "photos": 4, "piece": b"ma carte", "taille": 8}
+
+
+def test_carte_du_pc_refuse_un_faux_defi(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Les contrôles de l'API restent, avec son format d'erreur."""
+    monkeypatch.setattr(capturer, "carte", Path("tests/fixtures/piece_carte.jpg").read_bytes())
+    photo = Path("tests/fixtures/test_face.jpg").read_bytes()
+    envoi = [("photos", (f"{i}.jpg", photo, "image/jpeg")) for i in range(4)]
+    reponse = TestClient(capturer.serveur).post("/api/essai/carte", data={"challenge": "faux"}, files=envoi)
+    assert (reponse.status_code, reponse.json()["detail"]["error"]["code"]) == (400, "INVALID_CHALLENGE")

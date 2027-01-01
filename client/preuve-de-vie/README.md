@@ -21,6 +21,8 @@ Aucune bibliothèque. Un écran par étape. La caméra est jugée en direct, et 
 
 **Comparer avec sa carte d'identité** : choisir « Ma carte et mon visage », ajouter les deux côtés, puis suivre la voix. La page dit seulement si la carte correspond, et pourquoi. Elle n'affiche rien de ce qui est écrit dessus.
 
+**Avec le téléphone d'une autre personne** : ajouter `--carte <fichier>` à la commande. La carte reste sur le PC, et le téléphone ne reçoit que la réponse.
+
 **Vie privée** : la carte n'est jamais gardée. Sans la case d'accord, rien n'est gardé. Avec, les photos restent dans `donnees-privees/vivant/`, sous un code (`p01`), jamais un nom. Protocole complet dans [bancs/vivant](../../bancs/vivant/README.md).
 
 | Fichier | Rôle | Auteur | Date |
@@ -39,3 +41,5 @@ Aucune bibliothèque. Un écran par étape. La caméra est jugée en direct, et 
 01/01/2027 : essai avec un téléphone, photos lourdes réduites avant l'envoi (T-21).
 
 01/01/2027 : essayée par une vraie personne sur deux téléphones, 3 réussites sur 15. Page refaite (T-22).
+
+01/01/2027 : carte gardée sur le PC pendant un essai avec le téléphone d'un autre (T-24).

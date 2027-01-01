@@ -27,6 +27,7 @@ button { font:inherit; cursor:pointer; color:inherit }
 .choix, .depot { display:flex; align-items:center; gap:16px; width:100%; min-height:96px; padding:16px; text-align:left; border:2px solid var(--trait); border-radius:16px; background:var(--carte); cursor:pointer }
 .choix svg { flex:none; width:48px; fill:none; stroke:var(--vert); stroke-width:2.5; stroke-linecap:round }
 .choix b, .depot b { display:block; font-size:20px }
+.choix i { font-style:normal }
 .depot i { font-style:normal; color:var(--doux); font-size:16px }
 .depot input { position:absolute; opacity:0; pointer-events:none }
 .depot:focus-within { outline:3px solid var(--vert); outline-offset:3px }

@@ -23,7 +23,8 @@ const RAISONS = {
   piece_expiree: "La carte n'est plus valable.",
 };
 // route : ce que fera la prochaine prise de photos. token : visage enregistré, jusqu'à la fermeture de la page
-let route = "", token = null, apres = null;
+// carteSurPC : la carte a été donnée au lancement de l'outil, ce téléphone n'a pas à la fournir
+let route = "", token = null, apres = null, carteSurPC = false;
 
 /** Montre un seul écran, en haut. */
 function montrer(nom) {
@@ -43,7 +44,7 @@ function conclure(etat, titre, texte, bouton, action, raisons = []) {
 /** Explique ce qui va se passer, avant d'ouvrir la caméra. */
 function expliquer(prochaine) {
   route = prochaine;
-  $("avant-etape").textContent = { "/identite/verifier": "Étape 2 sur 2", "/face/enregistrer": "Première fois : on retient votre visage", "/face/verifier": "Deuxième fois : on vérifie que c'est vous" }[route];
+  $("avant-etape").textContent = { "/identite/verifier": "Étape 2 sur 2", "/essai/carte": "La carte est déjà sur le PC", "/face/enregistrer": "Première fois : on retient votre visage", "/face/verifier": "Deuxième fois : on vérifie que c'est vous" }[route];
   montrer("avant");
 }
 
@@ -69,7 +70,7 @@ function lire(reponse) {
     conclure("oui", "Votre visage est retenu", "Jusqu'à la fermeture de cette page. Vérifions maintenant qu'on vous reconnaît.", "Vérifier que c'est moi", () => expliquer("/face/verifier"));
   } else if (reponse.verdict) {
     const [etat, titre, texte] = VERDICTS[reponse.verdict];
-    const illisible = reponse.raisons.some(r => r.endsWith("illisible") || r.endsWith("illisibles"));
+    const illisible = route === "/identite/verifier" && reponse.raisons.some(r => r.endsWith("illisible") || r.endsWith("illisibles"));
     conclure(etat, titre, texte, illisible ? "Changer la photo de la carte" : "Recommencer", () => illisible ? montrer("carte") : expliquer(route), reponse.raisons.map(r => RAISONS[r]).filter(Boolean));
   } else if (reponse.match_found) conclure("oui", "C'est bien vous", "On vous a reconnu.", "Vérifier encore", () => expliquer(route));
   else conclure("non", "On ne vous reconnaît pas", "Ce visage n'est pas celui retenu la première fois.", "Recommencer", () => expliquer(route));
@@ -94,7 +95,7 @@ async function jouer() {
   }
 }
 
-$("avec-carte").onclick = () => montrer("carte");
+$("avec-carte").onclick = () => carteSurPC ? expliquer("/essai/carte") : montrer("carte");
 $("sans-carte").onclick = () => expliquer("/face/enregistrer");
 $("carte-suite").onclick = () => expliquer("/identite/verifier");
 $("avant-retour").onclick = () => montrer(route === "/identite/verifier" ? "carte" : "accueil");
@@ -112,3 +113,7 @@ $("voix").onclick = () => {
   $("voix").ariaPressed = oui; $("voix").textContent = oui ? "Voix activée" : "Voix coupée"; activerVoix(oui);
 };
 compter().then(afficherCompte).catch(() => {});
+fetch("carte").then(r => r.json()).then(c => {
+  carteSurPC = c.prete;
+  if (carteSurPC) $("avec-carte").querySelector("i").textContent = "La carte est déjà sur le PC, pas sur ce téléphone.";
+}).catch(() => {});
