@@ -27,6 +27,8 @@
 | `debit.py` | Compteurs par appareil et par adresse | Ibra Le Jorgo | 26/12/2026 |
 | `taille_requete.py` | Coupe un envoi trop gros pendant la réception | Ibra Le Jorgo | 26/12/2026 |
 | `controle_image.py` | Vrai format, dimensions, passes et blocs, sans ouvrir l'image | Ibra Le Jorgo | 26/12/2026 |
+| `conversion.py` | PDF, HEIC, AVIF, TIFF et BMP vers JPEG, pour les pièces d'identité | Ibra Le Jorgo | 01/01/2027 |
+| `conversion_isolee.py` | Le programme à part qui ouvre ces fichiers, limité et sans secret | Ibra Le Jorgo | 01/01/2027 |
 | `copie_propre.py` | Copie sans métadonnées, réduite si demandé. Sert à ouvrir les photos de cahier (T-04) | Ibra Le Jorgo | 26/12/2026 |
 | `face_extractor copy.py` | Ancienne copie, conservée, hors vérifications | Ibra Le Jorgo | 11/2025 |
 

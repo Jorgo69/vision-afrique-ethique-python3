@@ -260,16 +260,18 @@ Une image illisible ou un token faux n'usent pas le défi.
 
 Dit si une pièce d'identité est bien celle de la personne présente. Trois contrôles en une demande : preuve de vie, ressemblance avec le portrait, lecture des lignes codées (celles remplies de `<`).
 
-> ⚠️ **Ne reconnaît pas une fausse pièce bien imitée**, et a les mêmes limites que `/face/verifier`. Essayé seulement sur des pièces fictives : **la mesure sur de vraies pièces reste à faire**. Une pièce sans lignes codées donne toujours `a_verifier`.
+> ⚠️ **Ne reconnaît pas une fausse pièce bien imitée**, et a les mêmes limites que `/face/verifier`. Lecture essayée sur des pièces fictives et une seule vraie carte béninoise : **la mesure sur d'autres vraies pièces reste à faire**. Une pièce sans lignes codées donne toujours `a_verifier`.
 
 | Nom | Type | Requis | Description |
 |-----|------|--------|-------------|
 | `challenge` | String | ✅ Oui | Défi reçu de `/face/defis` |
 | `photos` | File × 4 | ✅ Oui | Une par mouvement, dans l'ordre |
-| `piece` | File | ✅ Oui | Face avec le portrait, **à l'endroit** |
+| `piece` | File | ✅ Oui | Face avec le portrait, ou un PDF avec les deux faces. Tous les sens sont acceptés |
 | `verso` | File | Non | L'autre face, si les lignes codées y sont. C'est le cas des cartes |
 
-Toutes les images ensemble : 10 Mo au plus. Même clé d'accès que `/face`.
+Tous les fichiers ensemble : 10 Mo au plus. Même clé d'accès que `/face`.
+
+**Formats de `piece` et `verso`** : JPEG, PNG, WebP, PDF (deux pages au plus, sans mot de passe), HEIC (iPhone), AVIF, TIFF et BMP. Un scan TIFF ou BMP non compressé dépasse vite 10 Mo : préférer le PDF. Les `photos` du défi restent en JPEG, PNG ou WebP.
 
 ```json
 {
@@ -292,7 +294,7 @@ Toutes les images ensemble : 10 Mo au plus. Même clé d'accès que `/face`.
 - Numéro et dates ont un chiffre de contrôle. **Le nom et les prénoms n'en ont pas** : les faire confirmer.
 - `nom_coupe` : la pièce manque de place pour un nom long et l'a peut-être coupé. Ne pas le comparer lettre à lettre.
 - Rien n'est conservé. `piece` vaut `null` si les lignes codées ne sont pas lues.
-- Erreurs : celles de `/face/verifier`. Un fichier refusé pour `piece` ou `verso` n'use pas le défi.
+- Erreurs : celles de `/face/verifier`, et `PDF_REFUSED` pour un PDF protégé, abîmé ou de plus de deux pages. Un fichier refusé pour `piece` ou `verso` n'use pas le défi.
 
 ---
 

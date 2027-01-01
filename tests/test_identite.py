@@ -5,6 +5,10 @@ Contrôle d'identité par l'API (T-17).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Vendredi 01 Janvier 2027 16:16
 @ Description: Contrat et cas de fraude avec de faux modèles, puis vrais modèles sur des pièces fictives
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 17:32
 """
 import datetime as dt
 from pathlib import Path
@@ -116,8 +120,8 @@ async def test_visage_melange_va_a_un_humain(
 
 async def test_refus(client: AsyncClient, modele: ModeleDeTetes, lue: dict[str, Piece | None], monkeypatch: pytest.MonkeyPatch) -> None:
     """Mauvais fichier, défi inventé, clé absente, envoi trop lourd."""
-    assert erreur(await controler(client, b"%PDF-1.4"))[:2] == (400, "INVALID_IMAGE_FORMAT")
-    assert erreur(await controler(client, photo(0), verso=b"%PDF-1.4"))[:2] == (400, "INVALID_IMAGE_FORMAT")
+    assert erreur(await controler(client, b"GIF89a"))[:2] == (400, "INVALID_IMAGE_FORMAT")
+    assert erreur(await controler(client, photo(0), verso=b"GIF89a"))[:2] == (400, "INVALID_IMAGE_FORMAT")
     assert erreur(await controler(client, photo(0), challenge="x"))[:2] == (400, "INVALID_CHALLENGE")
     monkeypatch.setattr("api.endpoints.identite.MAX_IMAGE_SIZE", 100)
     assert erreur(await controler(client, photo(0)))[:2] == (400, "IMAGE_TOO_LARGE")
@@ -155,7 +159,7 @@ def test_portrait_et_sa_copie(sample_image_bytes: bytes) -> None:
         fond[: copie.shape[0], largeur + 40 : largeur + 40 + copie.shape[1]] = copie
         contenu = cv2.imencode(".png", fond)[1].tobytes()
         if taille < 1:
-            assert _comparer(contenu, [empreinte_du_visage(sample_image_bytes)]) is Visage.IDENTIQUE
+            assert _comparer([contenu], [empreinte_du_visage(sample_image_bytes)]) is Visage.IDENTIQUE
         else:
             with pytest.raises(ImageRefusee) as refus:
                 analyser_visage(contenu, piece=True)

@@ -13,9 +13,9 @@ files = ["app.py", "security.py", "core", "services", "api/dependances.py", "api
 # Anciennes copies conservées telles quelles
 exclude = ' copy\.py$'
 
-# onnxruntime ne fournit pas de types : seule exception autorisée, pour bancs/visage.
+# Bibliothèques sans types : onnxruntime pour bancs/visage, les deux autres pour services/conversion_isolee.py seulement.
 [[tool.mypy.overrides]]
-module = ["onnxruntime.*"]
+module = ["onnxruntime.*", "pi_heif", "pypdfium2"]
 ignore_missing_imports = true
 
 # Any interdit dans le métier (D-005)

@@ -26,6 +26,20 @@ photos: file,tests/fixtures/test_face.jpg;
 piece: file,tests/fixtures/pieges/geante.png;
 HTTP 400
 
+# PDF abîmé : refus clair, et le défi reste utilisable
+POST {{base_url}}/identite/verifier
+X-Device-ID: {{appareil}}
+[Multipart]
+challenge: {{defi}}
+photos: file,tests/fixtures/test_face.jpg;
+photos: file,tests/fixtures/test_face.jpg;
+photos: file,tests/fixtures/test_face.jpg;
+photos: file,tests/fixtures/test_face.jpg;
+piece: file,tests/fixtures/pieges/faux.pdf;
+HTTP 400
+[Asserts]
+jsonpath "$.detail.error.code" == "PDF_REFUSED"
+
 # Une photo de la personne, montrée quatre fois avec une pièce juste : la preuve de vie arrête tout
 POST {{base_url}}/identite/verifier
 X-Device-ID: {{appareil}}
@@ -36,7 +50,7 @@ photos: file,tests/fixtures/test_face.jpg;
 photos: file,tests/fixtures/test_face.jpg;
 photos: file,tests/fixtures/test_face.jpg;
 piece: file,tests/fixtures/test_face.jpg;
-verso: file,tests/fixtures/piece_carte.jpg;
+verso: file,tests/fixtures/piece_carte.heic;
 HTTP 400
 [Asserts]
 jsonpath "$.detail.error.code" == "WRONG_HEAD_POSITION"

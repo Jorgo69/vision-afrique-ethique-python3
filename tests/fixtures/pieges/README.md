@@ -13,6 +13,7 @@
 
 | Fichier | Piège | Auteur | Date |
 |---|---|---|---|
+| `faux.pdf` | Début d'un PDF, sans rien derrière | Ibra Le Jorgo | 01/01/2027 |
 | `geante.png` | 10 000 × 5 001 pixels dans 48 Ko (E-011) | Ibra Le Jorgo | 26/12/2026 |
 | `passes.jpg` | 500 passes répétées (E-014) | Ibra Le Jorgo | 26/12/2026 |
 | `gif_deguise.jpg` | GIF renommé en JPEG | Ibra Le Jorgo | 26/12/2026 |

@@ -43,6 +43,7 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 | T-16 | `feat/acces-visage` | Clé d'accès pour les routes du visage, obligatoire en production (D-062) | Aucune route `/face` ne répond sans clé, prouvé par un test | Fait |
 | T-17 | `feat/identite` | Contrôle d'identité : pièce, portrait et personne présente (D-065) | Chaque verdict a son test, un doute va à un humain | Code terminé, mesure sur de vraies pièces à faire |
 | T-18 | `feat/installation` | Installation selon la machine, lecture précise en arrière-plan (D-066) | Le choix se change en une commande, sans toucher au code | Fait |
+| T-19 | `feat/identite-pdf` | PDF, HEIC, AVIF, TIFF et BMP pour une pièce d'identité (D-067) | Une vraie carte scannée est lue, un fichier piégé ne touche pas l'API | Fait |
 
 ## Définition de « terminé »
 1. Test écrit **avant** le code, et vu en échec.
@@ -102,3 +103,4 @@ Statuts : `À faire`, `En cours`, `Fait`, `Bloqué`, `Abandonné` (avec la raiso
 - **01/01/2027** : T-17, code terminé. `/identite/verifier` compare une pièce à la personne présente (D-065). 59 nouveaux tests ou cas, 14 erreurs volontaires : 10 repérées, puis toutes après ajout de contrôles. Suite complète : 948 tests et 109 requêtes hurl verts ; refus et accès vérifiés aussi dans Docker. **Il manque la mesure** sur de vraies pièces, avec l'accord des personnes.
 - **01/01/2027** : E-021 corrigé, numéros longs lus et noms coupés signalés.
 - **01/01/2027** : T-18 terminée. `python -m services.installer` choisit `leger` ou `precis` selon la machine (D-066). Lecture précise essayée en vrai dans Docker, 2 processeurs et 4 Go : 143 secondes, aucune faute sur une page de ventes simulée. 12 erreurs volontaires : 11 repérées, puis toutes après ajout d'un contrôle.
+- **01/01/2027** : T-19 terminée. Une pièce d'identité se lit aussi en PDF, HEIC, AVIF, TIFF et BMP (D-067). Une vraie carte béninoise essayée en local : lignes codées justes et portrait trouvé dans les 8 formats. Elle a révélé qu'un portrait couché n'était pas trouvé : corrigé. 8 erreurs volontaires : 5 repérées, 2 de plus après ajout de contrôles ; la dernière est arrêtée par un second contrôle.
