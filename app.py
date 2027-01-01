@@ -8,6 +8,10 @@ Point d'entrée de l'API : cycle de vie, documentation OpenAPI et routes de sant
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 11:04
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:15
 """
 import re
 from collections.abc import AsyncIterator
@@ -21,8 +25,8 @@ from limits import RateLimitItemPerHour, RateLimitItemPerMinute
 
 # Import du routeur et du texte de présentation
 from api.application import ADRESSE, PageDuCahier, est_la_page
-from api.description import DESCRIPTION
-from api.endpoints import appareil, cahiers, face, pages, parcours, photos, vivant
+from api.description import DESCRIPTION, ETIQUETTES
+from api.endpoints import appareil, cahiers, face, identite, pages, parcours, photos, vivant
 from api.erreurs_cahier import brancher
 from api.erreurs_saisie import saisie_refusee
 from cahier.lecture.moteur import verifier_modeles
@@ -154,32 +158,7 @@ app = FaceAuthAPI(
         "name": "MIT License",
         "url": "https://opensource.org/licenses/MIT"
     },
-    openapi_tags=[
-        {
-            "name": "Santé",
-            "description": "Endpoints de vérification du statut de l'API"
-        },
-        {
-            "name": "Appareils",
-            "description": "Numéro qui distingue deux appareils derrière la même adresse"
-        },
-        {
-            "name": "Visage",
-            "description": "Création d'un token à partir d'une photo, et vérification"
-        },
-        {
-            "name": "Preuve de vie",
-            "description": "Les mêmes services, avec quatre photos qui suivent des mouvements tirés au hasard"
-        },
-        {
-            "name": "Cahier",
-            "description": "Cahier de ventes et de dettes, protégé par une clé"
-        },
-        {
-            "name": "Parcours",
-            "description": "Écrans ouverts, gardés 90 jours et seulement avec l'accord de l'utilisateur"
-        }
-    ]
+    openapi_tags=ETIQUETTES,
 )
 
 # Les protections s'ajoutent de la dernière consultée à la première. Une demande rencontre donc :
@@ -190,7 +169,7 @@ app.add_middleware(Observateur)
 
 # Couper les envois énormes avant de les lire : 1 Mo de marge pour l'enveloppe du formulaire
 app.add_middleware(
-    LimiteTaille, photos=face.MAX_IMAGE_SIZE + 1024 * 1024, texte=256 * 1024, routes_photos=re.compile(r"/face/|/cahiers/[^/]+/photos$")
+    LimiteTaille, photos=face.MAX_IMAGE_SIZE + 1024 * 1024, texte=256 * 1024, routes_photos=re.compile(r"/face/|/identite/|/cahiers/[^/]+/photos$")
 )
 
 par_appelant = Debit(RateLimitItemPerMinute(settings.DEBIT_PAR_MINUTE))
@@ -217,6 +196,7 @@ app.add_middleware(Suivi)
 # Inclusion des routes
 app.include_router(face.router)
 app.include_router(vivant.router)
+app.include_router(identite.router)
 app.include_router(appareil.router)
 app.include_router(cahiers.router)
 app.include_router(pages.router)

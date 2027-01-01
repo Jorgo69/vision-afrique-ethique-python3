@@ -554,3 +554,16 @@
 - **Choix** : garder le moteur actuel. Le serveur visé a 2 processeurs et 2 Go : LightOn, GLM et Paddle n'y tiennent pas avec l'API, et Ovis n'est pas fiable.
 - **À reprendre** : avec un serveur de 4 Go, LightOn en tâche de fond, deux à trois minutes par page. Il inventait encore 2 années sur la page d'école, donc le commerçant devrait toujours tout confirmer.
 - **Limites** : deux pages seulement, aucune page de ventes, et Soma a tourné pendant que d'autres calculs occupaient le PC.
+
+## D-065 : Contrôle d'identité en réunissant les briques
+- **Date** : 01/01/2027
+- **Statut** : Acceptée (demande de Jorgo)
+- **Quoi** : `/identite/verifier` réunit la preuve de vie, la comparaison des visages et la lecture des lignes codées. Un exemple d'usage des trois axes, pas un nouveau centre du projet.
+- **Lignes codées seulement** : norme mondiale, avec des chiffres de contrôle. Le texte imprimé change d'un pays à l'autre, et rien ne dit s'il est mal lu.
+- **Numéro jamais corrigé** : un test sur du texte quelconque a montré qu'une correction de « O » en « 0 » pouvait valider un faux numéro.
+- **Trois réponses** : seul un visage différent est un refus. Le reste peut venir d'une mauvaise photo, donc un humain regarde.
+- **Deux portraits** : une pièce en porte souvent un petit en plus. Le grand est pris si l'autre fait moins de 70 % de sa largeur. Sinon refus : ce peut être la personne qui tient sa pièce.
+- **Séparé de l'API** : `identite/` n'a ni web ni base, pour pouvoir l'embarquer ailleurs.
+- **Mesuré** : 24 photos de pièces fictives sur 24 bien lues, floues, sombres, penchées ou à l'envers. Dans Docker avec 2 processeurs et 2 Go : environ 3 secondes de calcul par contrôle, 541 Mo au plus.
+- **Limites** : une fausse pièce bien imitée passe. Aucune vraie pièce essayée, et la présence de lignes codées sur la carte béninoise reste à confirmer.
+- **Loi** : numéro et visage ensemble, donc des données très sensibles. Même point à voir avec un juriste que D-045.

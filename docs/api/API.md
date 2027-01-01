@@ -15,6 +15,8 @@
 2. [Endpoints](#endpoints)
    - [Health Checks](#health-checks)
    - [Tokenization](#tokenization)
+   - [Preuve de vie](#preuve-de-vie)
+   - [Contrôle d'identité](#contrôle-didentité)
    - [Matching](#matching)
    - [Cahier](#cahier)
    - [Parcours](#parcours)
@@ -249,6 +251,46 @@ Mêmes codes que `/face/tokenize`, avec le champ `photo` : le numéro de la phot
 | 422 | | Pas exactement 4 photos | Corriger l'envoi, le défi reste valable |
 
 Une image illisible ou un token faux n'usent pas le défi.
+
+---
+
+### Contrôle d'identité
+
+#### POST `/identite/verifier`
+
+Dit si une pièce d'identité est bien celle de la personne présente. Trois contrôles en une demande : preuve de vie, ressemblance avec le portrait, lecture des lignes codées (celles remplies de `<`).
+
+> ⚠️ **Ne reconnaît pas une fausse pièce bien imitée**, et a les mêmes limites que `/face/verifier`. Essayé seulement sur des pièces fictives : **la mesure sur de vraies pièces reste à faire**. Une pièce sans lignes codées donne toujours `a_verifier`.
+
+| Nom | Type | Requis | Description |
+|-----|------|--------|-------------|
+| `challenge` | String | ✅ Oui | Défi reçu de `/face/defis` |
+| `photos` | File × 4 | ✅ Oui | Une par mouvement, dans l'ordre |
+| `piece` | File | ✅ Oui | Face avec le portrait, **à l'endroit** |
+| `verso` | File | Non | L'autre face, si les lignes codées y sont. C'est le cas des cartes |
+
+Toutes les images ensemble : 10 Mo au plus. Même clé d'accès que `/face`.
+
+```json
+{
+  "verdict": "a_verifier",
+  "raisons": ["piece_expiree"],
+  "piece": {
+    "format": "TD1", "emetteur": "UTO", "numero": "D23145890", "nom": "ERIKSSON", "prenoms": "ANNA MARIA",
+    "nationalite": "UTO", "naissance": "1974-08-12", "sexe": "F", "expiration": "2012-04-15"
+  }
+}
+```
+
+| Verdict | Quand | Que faire |
+|---|---|---|
+| `correspond` | Tout est lu, juste et valable | Continuer |
+| `ne_correspond_pas` | `visage_different` | Nouvel essai, puis un humain |
+| `a_verifier` | `visage_incertain`, `portrait_illisible`, `lignes_codees_illisibles` ou `piece_expiree` | **Un humain regarde** |
+
+- Numéro et dates ont un chiffre de contrôle. **Le nom et les prénoms n'en ont pas** : les faire confirmer.
+- Rien n'est conservé. `piece` vaut `null` si les lignes codées ne sont pas lues.
+- Erreurs : celles de `/face/verifier`. Un fichier refusé pour `piece` ou `verso` n'use pas le défi.
 
 ---
 

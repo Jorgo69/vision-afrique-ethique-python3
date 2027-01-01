@@ -28,6 +28,7 @@ hurl --test --jobs 1 --file-root . --max-time 120 --variable base_url=http://loc
 | `application.hurl` | Page du cahier, récupération par le seul code | Ibra Le Jorgo | 27/12/2026 |
 | `parcours.hurl` | Suivi avec et sans accord | Ibra Le Jorgo | 27/12/2026 |
 | `preuve-de-vie.hurl` | Défi : même photo quatre fois, rejeu, défi inventé, fichier piégé | Ibra Le Jorgo | 27/12/2026 |
+| `identite.hurl` | Contrôle d'identité : même photo quatre fois, fichier piégé, défi inventé | Ibra Le Jorgo | 01/01/2027 |
 | `vitesse.hurl` | Débit limité | Ibra Le Jorgo | 26/12/2026 |
 
 **Historique** : 26/12/2026, création (T-01, phase 3).

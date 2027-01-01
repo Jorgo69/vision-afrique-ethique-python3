@@ -5,6 +5,10 @@ Clé d'accès aux routes du visage.
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 11:15
 @ Description: Aucune route du visage ne répond sans clé, et le reste de l'API n'en demande pas (T-16)
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:18
 """
 import pytest
 from fastapi.routing import APIRoute
@@ -24,15 +28,17 @@ def ferme(monkeypatch):
 
 
 def routes_du_visage():
-    """@returns toutes les adresses sous /face, celles à venir comprises"""
-    from api.endpoints import face, vivant
+    """@returns toutes les adresses qui analysent un visage, celles à venir comprises"""
+    from api.endpoints import face, identite, vivant
 
-    return sorted({r.path for routeur in (face.router, vivant.router) for r in routeur.routes if isinstance(r, APIRoute)})
+    return sorted({r.path for routeur in (face.router, vivant.router, identite.router) for r in routeur.routes if isinstance(r, APIRoute)})
 
 
 def test_toutes_les_routes_sont_vues():
     """Si la liste était vide, le test suivant ne prouverait rien."""
-    assert set(routes_du_visage()) == {"/face/tokenize", "/face/match", "/face/defis", "/face/enregistrer", "/face/verifier"}
+    assert set(routes_du_visage()) == {
+        "/face/tokenize", "/face/match", "/face/defis", "/face/enregistrer", "/face/verifier", "/identite/verifier",
+    }
 
 
 @pytest.mark.parametrize("entete", [None, "", "Bearer", "Bearer ", "Bearer fausse", f"Bearer {UNE}x", f"Bearer {UNE[:-1]}",

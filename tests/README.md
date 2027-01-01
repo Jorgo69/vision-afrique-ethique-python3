@@ -50,6 +50,7 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 | `test_appareil.py` | Numéro d'appareil signé et falsifications | Ibra Le Jorgo | 26/12/2026 |
 | `test_acces_cahier.py` | Clé et code de secours d'un cahier, croisements entre cahiers | Ibra Le Jorgo | 27/12/2026 |
 | `test_acces_visage.py` | Clé d'accès aux routes du visage | Ibra Le Jorgo | 27/12/2026 |
+| `test_identite.py` | Contrôle d'identité : verdicts, refus, lecture de pièces fictives | Ibra Le Jorgo | 01/01/2027 |
 | `test_idempotence.py` | Envois répétés ou simultanés | Ibra Le Jorgo | 27/12/2026 |
 | `test_parcours_cahier.py` | Saisie, validation, corrections, dettes, refus | Ibra Le Jorgo | 27/12/2026 |
 | `test_saisie_cahier.py` | Saisies mal formées, doublons, noms proches | Ibra Le Jorgo | 27/12/2026 |
@@ -62,6 +63,7 @@ systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 venv/bin/python -m
 | `pieges.py` | Fabrique les fichiers piégés | Ibra Le Jorgo | 26/12/2026 |
 | `cahier/` | Tests du module cahier | Ibra Le Jorgo | 26/12/2026 |
 | `bancs/` | Tests des mesures des bancs d'essai | Ibra Le Jorgo | 26/12/2026 |
+| `identite/` | Tests de la brique identité | Ibra Le Jorgo | 01/01/2027 |
 | `http/` | Tests de bout en bout avec hurl | Ibra Le Jorgo | 26/12/2026 |
 | `fixtures/` | Photo de test et fichiers piégés | Ibra Le Jorgo | 11/2025 |
 

@@ -15,6 +15,7 @@
 |---|---|---|---|
 | `face.py` | `/face/tokenize`, `/face/match` | Ibra Le Jorgo | 11/2025, modifié le 27/12/2026 |
 | `vivant.py` | `/face/defis`, `/face/enregistrer`, `/face/verifier` | Ibra Le Jorgo | 27/12/2026 |
+| `identite.py` | `/identite/verifier` : pièce, portrait et personne présente | Ibra Le Jorgo | 01/01/2027 |
 | `appareil.py` | `/appareils` | Ibra Le Jorgo | 26/12/2026 |
 | `cahiers.py` | `/cahiers` : créer, changer la clé, récupérer, supprimer | Ibra Le Jorgo | 27/12/2026 |
 | `pages.py` | `/cahiers/{id}/…` : pages, écritures, dettes, export | Ibra Le Jorgo | 27/12/2026 |

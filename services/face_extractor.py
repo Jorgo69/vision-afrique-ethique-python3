@@ -9,6 +9,10 @@ Les modèles sont chargés à la première demande, pour économiser la mémoire
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 09:58
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:13
 """
 
 import threading
@@ -25,7 +29,7 @@ from core.errors import ErrorCode
 from core.logger import setup_logger
 from services.controle_image import ImageRefusee
 from services.modeles import SFACE, YUNET, verifier
-from services.qualite_visage import controler_nettete, controler_visages
+from services.qualite_visage import controler_nettete, controler_visages, portrait_principal
 
 logger = setup_logger(__name__)
 
@@ -167,11 +171,12 @@ def empreinte_du_visage(contenu: bytes) -> NDArray[np.float32]:
     return analyser_visage(contenu).empreinte
 
 
-def analyser_visage(contenu: bytes) -> Analyse:
+def analyser_visage(contenu: bytes, piece: bool = False) -> Analyse:
     """
     Trouve et décrit le seul visage d'une photo.
 
     @param contenu - fichier image déjà contrôlé
+    @param piece - True pour le portrait d'une pièce d'identité, à côté de sa copie plus petite
     @returns son empreinte et la position de ses points
     @throws ImageRefusee si la photo est inutilisable, avec la raison
     @throws RuntimeError si les modèles manquent ou tombent en panne
@@ -196,8 +201,13 @@ def analyser_visage(contenu: bytes) -> Analyse:
         raise RuntimeError("FACE_DETECTION_FAILED") from e
 
     # Tout refuser avant le calcul de l'empreinte, qui prend le plus de temps
-    controler_visages([visage.largeur for visage in visages])
-    redresse = modele.redresser(image, visages[0])
+    largeurs = [visage.largeur for visage in visages]
+    if piece:
+        visage = visages[portrait_principal(largeurs)]
+    else:
+        controler_visages(largeurs)
+        visage = visages[0]
+    redresse = modele.redresser(image, visage)
     controler_nettete(redresse)
 
     empreinte = np.asarray(modele.empreinte(redresse), np.float32)
@@ -208,7 +218,7 @@ def analyser_visage(contenu: bytes) -> Analyse:
 
     # Rien sur la personne ici : relié à une demande ou un appareil, cela la décrirait
     logger.info("Visage analysé")
-    return Analyse(empreinte / longueur, visages[0].position)
+    return Analyse(empreinte / longueur, visage.position)
 
 
 def preload_model() -> None:

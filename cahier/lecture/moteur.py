@@ -5,6 +5,10 @@ Lit le texte d'une image avec PP-OCRv6, sur le serveur, sans service extérieur 
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Dimanche 27 Décembre 2026 10:52
 @ Description: Position et texte de chaque morceau, page remise droite
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 16:13
 """
 import threading
 from collections.abc import Sequence
@@ -27,7 +31,7 @@ FILS = 2
 class Moteur(Protocol):
     """Ce que la lecture attend d'un moteur. Un autre peut le remplacer après T-02."""
 
-    def lire(self, image: MatLike) -> list[Morceau]:
+    def lire(self, image: MatLike, sens: bool = True) -> list[Morceau]:
         """@returns les morceaux de texte trouvés, dans un ordre quelconque"""
         ...
 
@@ -68,14 +72,15 @@ class PPOCR:
         # Le sens de la dernière page est gardé dans l'objet : une seule lecture à la fois
         self._verrou = threading.Lock()
 
-    def lire(self, image: MatLike) -> list[Morceau]:
+    def lire(self, image: MatLike, sens: bool = True) -> list[Morceau]:
         """
         @param image - photo en couleurs, dans l'ordre d'OpenCV
+        @param sens - False pour ne retourner aucun morceau : une ligne pleine de « < » paraît à l'envers
         @returns les morceaux, placés comme si la photo avait été prise droite
         """
         with self._verrou:
             self._ocr.envers = False
-            resultat = self._ocr(image)
+            resultat = self._ocr(image, use_cls=sens)
             envers = self._ocr.envers
         # Sans texte trouvé, les autres formes de résultat n'ont rien à lire
         if not isinstance(resultat, RapidOCROutput) or resultat.boxes is None or resultat.txts is None:
