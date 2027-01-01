@@ -9,6 +9,10 @@ Numéro de demande et journaux sans donnée personnelle (D-037).
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 10:26
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 18:07
 """
 import asyncio
 import json
@@ -130,7 +134,7 @@ def test_route_a_parametre_sans_sa_valeur():
     """Pour /cahier/{numero}, le journal garde le modèle et non le numéro demandé."""
     from services.suivi import _route
 
-    assert _route({"path": "/cahier/123", "route": SimpleNamespace(path="/cahier/{numero}")}) == "/cahier/{numero}"
+    assert _route({"path": "/cahier/123", "route": SimpleNamespace(path="/cahier/{numero}")}, "/cahier/123") == "/cahier/{numero}"
 
 
 def test_une_entree_reste_une_seule_ligne():

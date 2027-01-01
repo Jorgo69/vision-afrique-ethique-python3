@@ -5,6 +5,10 @@ Limite le nombre de demandes par adresse (F-08).
 @ Email: ibralejorgo@gmail.com
 @ Create Time: Samedi 26 Décembre 2026 22:06
 @ Description: Compteur par adresse en mémoire, et refus 429 avant de lire le contenu
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 18:03
 """
 import math
 import time
@@ -18,6 +22,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from core.errors import ErrorCode, get_error_response
+from services.adresse import chemin
 
 # La surveillance doit toujours répondre. Tout le reste compte, même une adresse inconnue :
 # une route ajoutée plus tard sera donc protégée sans y penser.
@@ -99,7 +104,7 @@ class LimiteDebit:
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         """Transmet la requête, ou répond 429 TOO_MANY_REQUESTS avec le délai à attendre."""
-        if scope["type"] == "http" and scope["path"] not in CHEMINS_LIBRES:
+        if scope["type"] == "http" and chemin(scope) not in CHEMINS_LIBRES:
             cle = self.cle(scope)
             attente = self.debit.attente(cle) if cle else None
             if attente is not None:

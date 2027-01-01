@@ -9,6 +9,10 @@ Crée et vérifie les numéros d'appareil (D-037).
 @ Modified by: Ibra Le Jorgo
 @ Email: ibralejorgo@gmail.com
 @ Modified time: Dimanche 27 Décembre 2026 10:34
+
+@ Modified by: Ibra Le Jorgo
+@ Email: ibralejorgo@gmail.com
+@ Modified time: Vendredi 01 Janvier 2027 18:03
 """
 import hashlib
 import hmac
@@ -22,6 +26,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from core.config import settings
 from core.errors import ErrorCode, get_error_response
 from core.logger import appareil_courant
+from services.adresse import chemin
 from services.debit import CHEMINS_LIBRES, cle_adresse
 
 ENTETE = b"x-device-id"
@@ -91,7 +96,7 @@ def cle_appelant(scope: Scope) -> str | None:
 
     @returns None pour la création d'un appareil, qui a sa propre limite
     """
-    if scope["path"] == CREATION:
+    if chemin(scope) == CREATION:
         return None
     appareil = scope.get("state", {}).get("appareil")
     return f"appareil:{appareil}" if appareil else cle_adresse(scope)
@@ -99,7 +104,7 @@ def cle_appelant(scope: Scope) -> str | None:
 
 def cle_creation(scope: Scope) -> str | None:
     """@returns l'adresse si la demande crée un appareil, sinon None"""
-    return cle_adresse(scope) if scope["path"] == CREATION else None
+    return cle_adresse(scope) if chemin(scope) == CREATION else None
 
 
 class ControleAppareil:
@@ -116,7 +121,7 @@ class ControleAppareil:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         """Transmet la demande, ou répond 401 INVALID_DEVICE_ID."""
         # La création reste ouverte : l'application doit pouvoir remplacer un numéro devenu faux
-        if scope["type"] != "http" or scope["path"] in (*CHEMINS_LIBRES, CREATION):
+        if scope["type"] != "http" or chemin(scope) in (*CHEMINS_LIBRES, CREATION):
             await self.app(scope, receive, send)
             return
 

@@ -26,6 +26,7 @@
 | `suivi.py` | Numéro de demande et ligne de fin dans les journaux | Ibra Le Jorgo | 26/12/2026 |
 | `appareil.py` | Crée, signe et vérifie un numéro d'appareil | Ibra Le Jorgo | 26/12/2026 |
 | `debit.py` | Compteurs par appareil et par adresse | Ibra Le Jorgo | 26/12/2026 |
+| `adresse.py` | Adresse d'une demande, où que l'API soit servie (E-022) | Ibra Le Jorgo | 01/01/2027 |
 | `taille_requete.py` | Coupe un envoi trop gros pendant la réception | Ibra Le Jorgo | 26/12/2026 |
 | `controle_image.py` | Vrai format, dimensions, passes et blocs, sans ouvrir l'image | Ibra Le Jorgo | 26/12/2026 |
 | `conversion.py` | PDF, HEIC, AVIF, TIFF et BMP vers JPEG, pour les pièces d'identité | Ibra Le Jorgo | 01/01/2027 |
